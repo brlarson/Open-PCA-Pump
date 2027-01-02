@@ -22,16 +22,19 @@ namespace DL_2.Drug_Library_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [182] << not (exists v~Item that
+P [186] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [181] ->
+S [185] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem wait_invariant : holds (cond% << wait_invariant : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -48,15 +51,18 @@ theorem wait_invariant : holds (cond% << wait_invariant : load_drug_library,get_
 `P implies Q` at every instant `now`.
 
 ```
-P [185] << DLL() >>
-S [184] ->
+P [189] << DLL() >>
+S [188] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem run_invariant : holds (cond% << run_invariant : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -73,16 +79,19 @@ theorem run_invariant : holds (cond% << run_invariant : load_drug_library,get_dr
 `P implies Q` at every instant `now`.
 
 ```
-P [179] << not (exists v~Item that
+P [183] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [190] ->
-Q [182] << not (exists v~Item that
+S [194] ->
+Q [186] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem dlt0 : holds (cond% << dlt0 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -100,7 +109,7 @@ theorem dlt0 : holds (cond% << dlt0 : load_drug_library,get_drug_record~Occurren
 ```
 From: Drug_Library_Thread.i::dlt1.1
 By: Accept
-P [182] << (not (exists v~Item that
+P [186] << (not (exists v~Item that
                    v in I[[Drug_Library_Thread::dl,now]]))
            and (load_drug_library@now and (exists v~Item that
                                              v in
@@ -110,14 +119,17 @@ P [182] << (not (exists v~Item that
                                                   v in
                                                I[[load_drug_library::incomingBuffer::elements,u]])))
                                                       >>
-S [199] ->
-Q [200] << not (exists v~Item that
+S [203] ->
+Q [204] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
 ``` -/
 theorem «dlt1.1.1» : holds (cond% << dlt1_1_1 : load_drug_library,get_drug_record,wait~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -138,15 +150,18 @@ theorem «dlt1.1.1» : holds (cond% << dlt1_1_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt1.2
 By: Assignment
-P [200] << not (exists v~Item that
+P [204] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
-S [203] ->
-Q [185] << (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
+S [207] ->
+Q [189] << (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
 ``` -/
 theorem «dlt1.2.1» : holds (cond% << dlt1_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -164,7 +179,7 @@ theorem «dlt1.2.1» : holds (cond% << dlt1_2_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt2.1
 By: Accept
-P [185] << DLL()
+P [189] << DLL()
            and (load_drug_library@now and (exists v~Item that
                                              v in
                                               I[[load_drug_library::incomingBuffer::elements,now]]))
@@ -175,13 +190,16 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [213] ->
-Q [214] << DLL() and load_drug_library@now >>
+S [217] ->
+Q [218] << DLL() and load_drug_library@now >>
 ``` -/
 theorem «dlt2.1.1» : holds (cond% << dlt2_1_1 : load_drug_library,get_drug_record,quit,run~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -204,14 +222,17 @@ theorem «dlt2.1.1» : holds (cond% << dlt2_1_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt2.2
 By: Assignment
-P [214] << DLL() and load_drug_library@now >>
-S [215] ->
-Q [185] << (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
+P [218] << DLL() and load_drug_library@now >>
+S [219] ->
+Q [189] << (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
 ``` -/
 theorem «dlt2.2.1» : holds (cond% << dlt2_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -229,7 +250,7 @@ theorem «dlt2.2.1» : holds (cond% << dlt2_2_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt3.1
 By: Accept
-P [185] << DLL()
+P [189] << DLL()
            and (get_drug_record@now and (exists v~Item that
                                            v in I[[get_drug_record::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -239,14 +260,17 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [225] ->
-Q [226] << (DLL() and get_drug_record@now)
+S [229] ->
+Q [230] << (DLL() and get_drug_record@now)
            and DLL() >>
 ``` -/
 theorem «dlt3.1.1» : holds (cond% << dlt3_1_1 : load_drug_library,get_drug_record,quit,run~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -270,15 +294,18 @@ theorem «dlt3.1.1» : holds (cond% << dlt3_1_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt3.2
 By: Assignment
-P [226] << (DLL() and get_drug_record@now)
+P [230] << (DLL() and get_drug_record@now)
            and DLL() >>
-S [228] ->
-Q [230] << I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [232] ->
+Q [234] << I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
 ``` -/
 theorem «dlt3.2.1» : holds (cond% << dlt3_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -298,15 +325,18 @@ theorem «dlt3.2.1» : holds (cond% << dlt3_2_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt3.3
 By: Assignment
-P [230] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
-S [232] ->
-Q [233] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [234] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [236] ->
+Q [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and 0 = 0 >>
 ``` -/
 theorem «dlt3.3.1» : holds (cond% << dlt3_3_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -326,16 +356,19 @@ theorem «dlt3.3.1» : holds (cond% << dlt3_3_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [233] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and I[[Drug_Library_Thread::k,now]] = 0 >>
-S [237] ->
-Q [239] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+S [241] ->
+Q [243] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
 ``` -/
 theorem «dlt3.4.1» : holds (cond% << dlt3_4_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -372,13 +405,13 @@ theorem «dlt3.4.1» : holds (cond% << dlt3_4_1 : load_drug_library,get_drug_rec
 ```
 From: Drug_Library_Thread.i::dlt3.4.2
 By: Assignment
-P [239] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
            and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)) >>
-S [247] ->
-Q [239] << (I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+S [251] ->
+Q [243] << (I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and (not (exists j~Nat that
                            j < valNat((I[[Drug_Library_Thread::k,now]] + 1))
                                and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -389,7 +422,10 @@ Q [239] << (I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now
 theorem «dlt3.4.2.1» : holds (cond% << dlt3_4_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -413,7 +449,7 @@ theorem «dlt3.4.2.1» : holds (cond% << dlt3_4_2_1 : load_drug_library,get_drug
   -- k is an integer n, 0 <= n < 500 (the loop's condition):  k + 1 <= the size, 500;  and no
   -- match before k + 1 -- none before k (NDF(k)), and none at k + 1, where dl's code, which is
   -- DRUG_LIBRARY's (the library loaded), is not dc, DRUG_CODE
-  obtain ⟨hRec, -, hk0, -, -, hSize⟩ := hA
+  obtain ⟨hRec, -, -, hk0, -, -, hSize⟩ := hA
   obtain ⟨⟨⟨hdc, hdl, hN⟩, -⟩, hne, hpos⟩ := hP
   have hdc' : _ = _ := hdc
   have hSize' : _ = _ := hSize
@@ -457,21 +493,24 @@ theorem «dlt3.4.2.1» : holds (cond% << dlt3_4_2_1 : load_drug_library,get_drug
 ```
 From: Drug_Library_Thread.i::dlt3.4.3
 By: Assignment
-P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)))
            and ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat(I[[Drug_Library_Thread::k,now]])) = V0) >>
-S [247] ->
-Q [244] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
+S [251] ->
+Q [248] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat((I[[Drug_Library_Thread::k,now]] + 1))) < V0 >>
 ``` -/
 theorem «dlt3.4.3.1» : holds (cond% << dlt3_4_3_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -491,7 +530,7 @@ theorem «dlt3.4.3.1» : holds (cond% << dlt3_4_3_1 : load_drug_library,get_drug
   simp only [holds, id]; intros; rename_i hA hP
   -- the bound, size - k, decreases:  k < 500, the size (the loop's condition), so
   -- size - (k + 1) < size - k, in natural numbers too
-  obtain ⟨-, -, hk0, -, -, hSize⟩ := hA
+  obtain ⟨-, -, -, hk0, -, -, hSize⟩ := hA
   obtain ⟨⟨-, -, hpos⟩, hV⟩ := hP
   have hSize' : _ = _ := hSize
   have hV' : _ = _ := hV
@@ -519,7 +558,7 @@ theorem «dlt3.4.3.1» : holds (cond% << dlt3_4_3_1 : load_drug_library,get_drug
 ```
 From: Drug_Library_Thread.i::dlt3.5.1.1
 By: Assignment
-P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -527,8 +566,8 @@ P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            and
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]]) >>
-S [252] ->
-Q [253] << DLL()
+S [256] ->
+Q [257] << DLL()
                and
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
@@ -536,7 +575,10 @@ Q [253] << DLL()
 theorem «dlt3.5.1.1.1» : holds (cond% << dlt3_5_1_1_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -570,14 +612,17 @@ theorem «dlt3.5.1.1.1» : holds (cond% << dlt3_5_1_1_1 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.1.2
 By: Assignment
-P [253] << DLL() and DRUG_RECORD_HAS_CODE() >>
-S [254] ->
-Q [255] << DLL() and I[[Drug_Library_Thread::dr::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
+P [257] << DLL() and DRUG_RECORD_HAS_CODE() >>
+S [258] ->
+Q [259] << DLL() and I[[Drug_Library_Thread::dr::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem «dlt3.5.1.2.1» : holds (cond% << dlt3_5_1_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -597,15 +642,18 @@ theorem «dlt3.5.1.2.1» : holds (cond% << dlt3_5_1_2_1 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.1.3
 By: SendEventPort
-P [255] << DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [259] << DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [258] ->
+S [262] ->
 Q [89] << I[[the_drug_record::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ``` -/
 theorem «dlt3.5.1.3.1» : holds (cond% << dlt3_5_1_3_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -624,17 +672,20 @@ theorem «dlt3.5.1.3.1» : holds (cond% << dlt3_5_1_3_1 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.1.3
 By: SendEventPort
-P [255] << (DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [259] << (DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]])
            and the_drug_record@now
            and Occurs(the_drug_record,now) >>
-S [258] ->
-Q [185] << DLL() >>
+S [262] ->
+Q [189] << DLL() >>
 ``` -/
 theorem «dlt3.5.1.3.2» : holds (cond% << dlt3_5_1_3_2 : load_drug_library,get_drug_record,the_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -654,7 +705,7 @@ theorem «dlt3.5.1.3.2» : holds (cond% << dlt3_5_1_3_2 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -664,14 +715,17 @@ P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (500 - I[[Drug_Library_Thread::k,now]] <= 0) >>
-S [261] ->
-Q [262] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+S [265] ->
+Q [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
 ``` -/
 theorem «dlt3.5.2.1» : holds (cond% << dlt3_5_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -695,7 +749,7 @@ theorem «dlt3.5.2.1» : holds (cond% << dlt3_5_2_1 : load_drug_library,get_drug
       and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) = valNat(I[[Drug_Library_Thread::k,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- the search ended without the code at 500 - k <= 0:  with k <= the size, 500, k is it
-  obtain ⟨-, -, hk0, -, -, hSize⟩ := hA
+  obtain ⟨-, -, -, hk0, -, -, hSize⟩ := hA
   obtain ⟨⟨⟨⟨⟨hdc, hdl, hN⟩, hle⟩, -⟩, -⟩, hneg⟩ := hP
   have hSize' : _ = _ := hSize
   obtain ⟨m, n, hm, hn, hmn⟩ := hk0
@@ -725,15 +779,18 @@ theorem «dlt3.5.2.1» : holds (cond% << dlt3_5_2_1 : load_drug_library,get_drug
 ```
 From: Drug_Library_Thread.i::dlt3.5.2.2
 By: SendEventPort
-P [262] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+P [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
-S [261] ->
+S [265] ->
 Q [95] << NDF(DLS()) >>
 ``` -/
 theorem «dlt3.5.2.2.1» : holds (cond% << dlt3_5_2_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -761,17 +818,20 @@ theorem «dlt3.5.2.2.1» : holds (cond% << dlt3_5_2_2_1 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.2.2
 By: SendEventPort
-P [262] << (INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+P [266] << (INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]))
            and no_drug_found@now
            and Occurs(no_drug_found,now) >>
-S [261] ->
-Q [265] << DLL() >>
+S [265] ->
+Q [269] << DLL() >>
 ``` -/
 theorem «dlt3.5.2.2.2» : holds (cond% << dlt3_5_2_2_2 : load_drug_library,get_drug_record,no_drug_found~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -794,7 +854,7 @@ theorem «dlt3.5.2.2.2» : holds (cond% << dlt3_5_2_2_2 : load_drug_library,get_
 ```
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -804,13 +864,16 @@ P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (not (500 - I[[Drug_Library_Thread::k,now]] <= 0)) >>
-S [259] ->
-Q [185] << DLL() >>
+S [263] ->
+Q [189] << DLL() >>
 ``` -/
 theorem «dlt3.5.2.3» : holds (cond% << dlt3_5_2_3 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -837,7 +900,7 @@ theorem «dlt3.5.2.3» : holds (cond% << dlt3_5_2_3 : load_drug_library,get_drug
 ```
 From: Drug_Library_Thread.i::dlt4.1
 By: Accept
-P [185] << DLL()
+P [189] << DLL()
            and (quit@now and (exists v~Item that
                                 v in I[[quit::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -847,13 +910,16 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [276] ->
-Q [277] << DLL() and quit@now >>
+S [280] ->
+Q [281] << DLL() and quit@now >>
 ``` -/
 theorem «dlt4.1.1» : holds (cond% << dlt4_1_1 : load_drug_library,get_drug_record,quit,run~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))

@@ -13,58 +13,82 @@
 --   ../iPCA_Peripherals.sysml, ../iPCA_Power.sysml, ../iPCA_Properties.sysml, ../iPCA_Safety.sysml,
 --   ../iPCA_Security.sysml, ../iPCA_Services.sysml, ../iPCA_Types.sysml
 
-Occurrences Failure_LED.i : illuminate, light, stop, powerOn, run, done_
-DataPort Failure_LED.i::light [112] << (I[[light::itm::value,now]] = true implies HW_FAILED())
-                                           and (HW_FAILED()
-                                           implies I[[light::itm::value,now]] = true) >>
-Assume Failure_LED.i [105] << (I[[illuminate::itm::value,now]] = true implies HW_FAILED())
-                                  and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true)
-                                  >>
+Occurrences Failure_LED.i : illuminate, light, stop, powerOn, run, lit, done_
+DataPort Failure_LED.i::light [111] << I[[light::itm::value,now]] = true implies HW_FAILED() >>
+Assume Failure_LED.i [105] << illuminate@now implies (HW_FAILED()) >>
 
 -- Failure_LED.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
 --   <<M(run)>> in its definition.
+--   trivially true:  Failure_LED.i has no invariant
+
+-- Failure_LED.i: <<M(lit)>> -> <<I>> from invariant I when complete state lit has Assertion
+--   <<M(lit)>> in its definition.
 --   trivially true:  Failure_LED.i has no invariant
 
 -- Failure_LED.i: Serban's Theorem:  disjunction of execute conditions leaving state powerOn,
 --   <<M(powerOn)>> -> <<e1 or e2 or . . . en>>
 --   trivially true:  led0 has no guard:  its execute condition is true
 
--- Failure_LED.i: <<M(powerOn) and x>> -> <<M(run)>> for led0: powerOn-[x]->run{}
---   trivially true:  M(run) is true
+-- Failure_LED.i: <<M(powerOn) and x>> A <<M(run)>> for led0: powerOn-[x]->run{A}
+Theorem Failure_LED.i::led0
+P [130] << seconds(now) = 0 >>
+S [142] first start;
+        then assign light.itm.value := false {
+          @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = false >>";} }
+        then send light.itm via light;
+        then done;
+Q [132] << I[[light::itm::value,now]] = false >>
 
--- Failure_LED.i: <<M(run) and x>> A <<M(run)>> for led1: run-[x]->run{A}
+-- Failure_LED.i: <<M(run) and x>> A <<M(lit)>> for led1: run-[x]->lit{A}
 Theorem Failure_LED.i::led1
-P [139] << (illuminate@now and (exists v~Item that
-                                  v in I[[illuminate::incomingBuffer::elements,now]]))
+P [132] << (I[[light::itm::value,now]] = false)
+           and (illuminate@now and (exists v~Item that
+                                      v in I[[illuminate::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
                                             v in I[[illuminate::incomingBuffer::elements,u]]))
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [143] first start;
-        then assign light.itm.value := illuminate.itm.value {  // BLESS light!(true)
-          @Assert{k=AssertKind::post; f="<< (I[[light::itm::value,now]] = true implies "+
-            "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";} }
+S [154] first start;
+        then accept AadlEvent via illuminate {
+          @Assert{k=AssertKind::post; f="<< HW_FAILED() >>";} }
+        then assign light.itm.value := true {  // BLESS light!(true)
+          @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = true and HW_FAILED() >>";} }
         then send light.itm via light;
         then done;
-Q [130] << true >>
+Q [135] << I[[light::itm::value,now]] = true and HW_FAILED() >>
 
 -- Failure_LED.i: <<M(run) and x>> A <<M(done_)>> for led2: run-[x]->done_{A}
 Theorem Failure_LED.i::led2
-P [152] << (stop@now and (exists v~Item that
-                            v in I[[stop::incomingBuffer::elements,now]]))
+P [132] << (I[[light::itm::value,now]] = false)
+           and (stop@now and (exists v~Item that
+                                v in I[[stop::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
                                             v in I[[illuminate::incomingBuffer::elements,u]]))
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [156] first start;
+S [168] first start;
         then accept AadlEvent via stop {
           @Assert{k=AssertKind::post; f="<< stop@now >>";} }
         then done;
-Q [131] << true >>
+Q [137] << true >>
+
+-- Failure_LED.i: <<M(lit) and x>> A <<M(done_)>> for led3: lit-[x]->done_{A}
+Theorem Failure_LED.i::led3
+P [135] << (I[[light::itm::value,now]] = true and HW_FAILED())
+           and (stop@now and (exists v~Item that
+                                v in I[[stop::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(lit) ., now are
+                  not (stop@u and (exists v~Item that
+                                     v in I[[stop::incomingBuffer::elements,u]]))) >>
+S [179] first start;
+        then accept AadlEvent via stop {
+          @Assert{k=AssertKind::post; f="<< stop@now >>";} }
+        then done;
+Q [137] << true >>
 
 -- Labelled assertions
 

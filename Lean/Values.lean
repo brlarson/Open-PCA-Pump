@@ -59,6 +59,7 @@ attribute [local instance 10000] Classical.propDecidable
 `prescription_checker` its occurrence) and the package's ghosts and properties. -/
 structure PCWiring (ep : PC.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop where
   iPCA_Assertions : eg.iPCA_Assertions = ep.iPCA_Assertions
+  HARD_LIMIT_VIOLATED : eg.HARD_LIMIT_VIOLATED = ep.HARD_LIMIT_VIOLATED
   RxOKAY : eg.RxOKAY = ep.RxOKAY
   prescription_checker : eg.prescription_checker = ep.Prescription_Checker
   myRx : eg.myRx = ep.myRx
@@ -145,7 +146,7 @@ every instant), is `pbr_value`'s source end's assertion of it. -/
 theorem pbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«patient_bolus_rate/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .pbr_value (realOf (GetIn ep.patient_bolus_rate ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -181,7 +182,7 @@ every instant), is `sbr_value`'s source end's assertion of it. -/
 theorem sbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«square_bolus_rate/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .sbr_value (realOf (GetIn ep.square_bolus_rate ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -217,7 +218,7 @@ every instant), is `bar_value`'s source end's assertion of it. -/
 theorem bar_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«basal_rate/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .bar_value (realOf (GetIn ep.basal_rate ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -253,7 +254,7 @@ every instant), is `vtb_value`'s source end's assertion of it. -/
 theorem vtb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .vtb_value (realOf (GetIn ep.vtbi ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -289,7 +290,7 @@ every instant), is `mdh_value`'s source end's assertion of it. -/
 theorem mdh_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per_hour/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .mdh_value (realOf (GetIn ep.max_drug_per_hour ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -325,7 +326,7 @@ every instant), is `pvt_value`'s source end's assertion of it. -/
 theorem pvt_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .pvt_value (realOf (GetIn ep.vtbi ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -361,7 +362,7 @@ every instant), is `pmd_value`'s source end's assertion of it. -/
 theorem pmd_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per_hour/V» ep t) :
     SYS.Operation_Thread_Group_i.source eg .pmd_value (realOf (GetIn ep.max_drug_per_hour ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,
@@ -397,7 +398,7 @@ every instant), is `mtbb_value`'s source end's assertion of it. -/
 theorem mtbb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«oksoft.7/Q» ep t) :
     SYS.Operation_Thread_Group_i.source eg .mtbb_value (realOf (GetIn ep.minimum_time_between_bolus ep.itm ep.value t)) t := by
   have hA := ep.assume t
-  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
+  simp only [SYS.Operation_Thread_Group_i.source, w.iPCA_Assertions, w.HARD_LIMIT_VIOLATED, w.RxOKAY, w.prescription_checker, w.myRx, w.code, w.myDrugRecord,
       w.drug_name, w.name, w.concentration, w.vtbi_lower_hard, w.vtbi_feature,
       w.vtbi_upper_hard, w.basal_rate_lower_hard, w.basal_flow_rate, w.basal_rate_upper_hard,
       w.CLINICIAN_APPROVED_SOFT_LIMIT, w.vtbi_lower_soft, w.vtbi_upper_soft,

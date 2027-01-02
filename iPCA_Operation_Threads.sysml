@@ -119,6 +119,10 @@ package iPCA_Operation_Threads {
       "realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = "+
       "realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >>";
       doc /* what the ghost DRUG_IN_LAST_HOUR is:  total */}
+    @Assert{k=AssertKind::'assume'; n="MAX_DOSE"; f="<< MAX_DOSE : : PATIENT_AT_MAX_DRUG_PER_HOUR() "+
+      "implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true >>";
+      doc /* what the ghost MAX_DOSE_INFUSED is, which Alarm_Thread assumes when told:  the drug in
+        * the last hour is at its limit (2027-01-01) */}
 
     attribute samples : iPCA_Types::FlowRate[0..3600] ordered nonunique {
       doc /* the infusion rate at each second of the last hour, the latest first */ }
@@ -1798,6 +1802,10 @@ package iPCA_Operation_Threads {
       "(I[[iPCA_Assertions::RxOKAY,now]] = true implies Rx_APPROVED()) and "+
       "(Rx_APPROVED() implies I[[iPCA_Assertions::RxOKAY,now]] = true) >>";
       doc /* equivalence of the Boolean ghost RxOKAY:  RxOKAY iff Rx_APPROVED() */}
+    @Assert{k=AssertKind::'assume'; f="<< HARD_LIMIT_VIOLATED() implies "+
+      "I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true >>";
+      doc /* what the ghost HARD_LIMIT_VIOLATED is, which Alarm_Thread assumes when told:
+        * HARD_LIMIT_VIOLATED(), of this thread's variables (2027-01-01) */}
     @Assert{n="AXIOM_Rx_IS_INTENDED_PRESCRIPTION"; f="<< AXIOM_Rx_IS_INTENDED_PRESCRIPTION : : "+
       "I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] = "+
         "I[[Prescription_Checker::myDrugRecord::square_bolus_rate_typical,now]] and "+

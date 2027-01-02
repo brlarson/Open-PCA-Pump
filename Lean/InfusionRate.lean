@@ -25,7 +25,7 @@ chains the proofs on to the patient:
    `infusion_flow_rate` to `pump.rate`, plain connections, whose data the model gives no
    semantics:  stated), and its contract, Mechanical_Pump_func's guaranty (not in BLESS,
    2026-12-08):  it infuses at the rate it is given, `INFUSION_RATE`;
-4. **to the patient** (`SYS.Open_PCA_Context_i`, `infusion_set_value`):  the pump system's
+4. **to the patient** (`SYS.Open_PCA_Context_i`, `infusion_set_1_value`):  the pump system's
    `drug_outlet` puts the drug out at `INFUSION_RATE` (a contract, not in BLESS), what the
    patient's `infused_drug` may assume.  All of them are volume flow rates
    (`iPCA_Types::FlowRate`, `Physical_Types::FluidFlow`), read in m³/s (2026-12-28).
@@ -76,7 +76,7 @@ structure Wiring (er : PCA.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   Maximum_Bolus_Duration : es.Maximum_Bolus_Duration = er.Maximum_Bolus_Duration
   KVO_Rate : es.KVO_Rate = er.KVO_Rate
 
-/-- `Open_PCA_Context.i`'s connection `infusion_set_value` reads the same ghost `INFUSION_RATE`. -/
+/-- `Open_PCA_Context.i`'s connection `infusion_set_1_value` reads the same ghost `INFUSION_RATE`. -/
 structure ContextWiring (es : SYS.PCA_Function_i.Env) (ec : SYS.Open_PCA_Context_i.Env) : Prop where
   iPCA_Assertions : ec.iPCA_Assertions = es.iPCA_Assertions
   INFUSION_RATE : ec.INFUSION_RATE = es.INFUSION_RATE
@@ -117,20 +117,20 @@ theorem o_sa_source (w : Wiring er es) {t : Time} (hV : PCA.«infusion_flow_rate
 instant `t` when the value at `infusion_flow_rate` is what its value assertion says, what the
 pump's `rate` assumes of it holds (`o_sa_1_value`'s target end:  `PUMP_RATE()` over the ghost
 `LAST_ACTION_A`), and with the pump's contract, what the patient's `infused_drug` assumes of the
-drug infused holds of that same value (`infusion_set_value`'s target end:  it is
+drug infused holds of that same value (`infusion_set_1_value`'s target end:  it is
 `INFUSION_RATE`). -/
 theorem rate_reaches_patient_at (w : Wiring er es) (wc : ContextWiring es ec) (p : Pump er es)
     {t : Time} (hV : PCA.«infusion_flow_rate/V» er t) :
     SYS.PCA_Function_i.target es .o_sa_1_value
         (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t ∧
-      SYS.Open_PCA_Context_i.target ec .infusion_set_value
+      SYS.Open_PCA_Context_i.target ec .infusion_set_1_value
         (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t := by
-  have hs : SYS.Open_PCA_Context_i.source ec .infusion_set_value
+  have hs : SYS.Open_PCA_Context_i.source ec .infusion_set_1_value
       (realOf (GetIn er.infusion_flow_rate er.itm er.value t)) t := by
     simp only [SYS.Open_PCA_Context_i.source, wc.iPCA_Assertions, wc.INFUSION_RATE, PO.dsl_eq]
     rw [p.contract t, p.delivered t]
   exact ⟨SYS.PCA_Function_i.PCA_Function_i_correct es .o_sa_1_value _ _ (o_sa_source w hV),
-    SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct ec .infusion_set_value _ _ hs⟩
+    SYS.Open_PCA_Context_i.Open_PCA_Context_i_correct ec .infusion_set_1_value _ _ hs⟩
 
 /-- **The rate reaches the patient.**  In every run of Rate_Controller that starts in `powerOn`
 with its assertion true, whenever a transition that sets the infusion flow rate is taken, it sends
@@ -194,7 +194,7 @@ theorem rate_reaches_patient (w : Wiring er es) (wc : ContextWiring es ec) (p : 
     ∃ snd : Occurrence,
       SYS.PCA_Function_i.target es .o_sa_1_value
           (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) ∧
-        SYS.Open_PCA_Context_i.target ec .infusion_set_value
+        SYS.Open_PCA_Context_i.target ec .infusion_set_1_value
           (realOf (GetIn er.infusion_flow_rate er.itm er.value (birth snd))) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«infusion_flow_rate/V» er (birth snd) := by
     rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h

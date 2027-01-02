@@ -180,7 +180,13 @@ package iPCA_Hardware {
 
   //connection point on the surface of the PVA pump where the infusion set attaches.
   #blackbox part def Infusion_Set_Connector :> Device {
-    port drug_outlet : Physical_Types::FluidFlowPort { doc /* drug to patient */ }
+    port drug_outlet : Physical_Types::FluidFlowPort {
+      doc /* drug to patient */
+      @Assert{k=AssertKind::value; f="<< drug_outletValue : := "+
+        "realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]) >>";
+        doc /* the device's contract, relied on (2027-01-01):  the drug flows out at the infusion
+          * rate, as at the function's drug_outlet, which is this device's work */}
+    }
     port drug_intake : Physical_Types::'~FluidFlowPort' { doc /* drug from downstream monitor */ }
     //flows: isc_flow: flow path Drug_Intake -> drug_outlet;
   }

@@ -24,12 +24,12 @@ Clinician_Reauthenticator.i: <<M(ready) and x>> A <<M(timed_out)>> for pause: re
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3113] << (long_pause@now and (exists v~Item that
+P [3121] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (long_pause@u and (exists v~Item that
                                             v in I[[long_pause::incomingBuffer::elements,u]]))) >>
-S [3117] first start;
+S [3125] first start;
          then accept AadlEvent via long_pause {
            @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
@@ -37,7 +37,7 @@ S [3117] first start;
              "Message::Inactivity_Timeout >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [3102] << true >>
+Q [3110] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::pause`):  no theorem.  As a theorem
@@ -52,10 +52,10 @@ Clinician_Reauthenticator.i: <<M(timed_out) and x>> A <<M(scanning)>> for ask: t
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3128] << TimedOut({long_pause},3.0,now)
+P [3136] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [3132] first start;
+S [3140] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -64,7 +64,7 @@ S [3132] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3103] << true >>
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::ask`):  no theorem.  As a theorem
@@ -79,18 +79,18 @@ Clinician_Reauthenticator.i: <<M(scanning) and x>> A <<M(authenticating)>> for s
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3144] << (scan_done@now and (exists v~Item that
+P [3152] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3148] first start;
+S [3156] first start;
          then accept AadlEvent via scan_done {
            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
          then send new AadlEvent() via authenticate_clinician;
          then done;
-Q [3104] << true >>
+Q [3112] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::scanned`):  no theorem.  As a theorem
@@ -105,12 +105,12 @@ Clinician_Reauthenticator.i: <<M(scanning) and x>> A <<M(scanning)>> for check_s
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3156] << TimedOut({do_scan},60.0,now)
+P [3164] << TimedOut({do_scan},60.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3160] first start;
+S [3168] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge_Or_Check_Scanner >>";} }
@@ -119,7 +119,7 @@ S [3160] first start;
              "Message::Scan_Badge_Or_Check_Scanner >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3103] << true >>
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::check_scanner`):  no theorem.  As a theorem
@@ -134,7 +134,7 @@ Clinician_Reauthenticator.i: <<M(authenticating) and x>> A <<M(ready)>> for pass
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3172] << (authentication_pass@now and (exists v~Item that
+P [3180] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -143,10 +143,10 @@ P [3172] << (authentication_pass@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3176] first start;
+S [3184] first start;
          then accept AadlEvent via authentication_pass;
          then done;
-Q [3101] << true >>
+Q [3109] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::pass`):  no theorem.  As a theorem
@@ -161,7 +161,7 @@ Clinician_Reauthenticator.i: <<M(authenticating) and x>> A <<M(refused)>> for fa
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3182] << (authentication_fail@now and (exists v~Item that
+P [3190] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -170,7 +170,7 @@ P [3182] << (authentication_fail@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3186] first start;
+S [3194] first start;
          then accept AadlEvent via authentication_fail {
            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
@@ -178,7 +178,7 @@ S [3186] first start;
              "Message::Clinician_Not_Authenticated >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [3105] << true >>
+Q [3113] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::fail`):  no theorem.  As a theorem
@@ -193,10 +193,10 @@ Clinician_Reauthenticator.i: <<M(refused) and x>> A <<M(scanning)>> for ask_agai
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3197] << TimedOut({authentication_fail},3.0,now)
+P [3205] << TimedOut({authentication_fail},3.0,now)
             and (forall u~Instant in birth(refused) ., now are
                    not TimedOut({authentication_fail},3.0,u)) >>
-S [3201] first start;
+S [3209] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -205,7 +205,7 @@ S [3201] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3103] << true >>
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::ask_again`):  no theorem.  As a theorem
@@ -220,14 +220,14 @@ Clinician_Reauthenticator.i: <<M(authenticating) and x>> A <<M(scanning)>> for n
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [3213] << TimedOut({authenticate_clinician},180.0,now)
+P [3221] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3217] first start;
+S [3225] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -236,7 +236,7 @@ S [3217] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3103] << true >>
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_1` (its obligations derived from `Clinician_Reauthenticator.i::no_answer`):  no theorem.  As a theorem

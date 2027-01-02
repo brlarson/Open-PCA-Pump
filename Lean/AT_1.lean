@@ -26,12 +26,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.1
 By: reduce succession
-P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [674] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [691] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [692] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [693] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [694] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.1.1`):  no theorem.  As a theorem
@@ -48,9 +48,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.1
 By: reduce succession
-P [692] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [694] send alarm.itm via alarm
-Q [690] << true >>
+P [694] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [696] send alarm.itm via alarm
+Q [692] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.1.2`):  no theorem.  As a theorem
@@ -67,12 +67,12 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.2
 By: reduce succession
-P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [674] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [699] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [700] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [701] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [702] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.2.1`):  no theorem.  As a theorem
@@ -89,9 +89,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::go.2
 By: reduce succession
-P [700] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [702] send warning.itm via warning
-Q [698] << true >>
+P [702] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [704] send warning.itm via warning
+Q [700] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::go.2.2`):  no theorem.  As a theorem
@@ -108,7 +108,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md
 By: reduce succession
-P [712] << (max_dose_warning@now and (exists v~Item that
+P [714] << (max_dose_warning@now and (exists v~Item that
                                         v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -335,8 +335,8 @@ P [712] << (max_dose_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [717] accept AadlEvent via max_dose_warning
-Q [718] << max_dose_warning@now >>
+S [719] accept AadlEvent via max_dose_warning
+Q [720] << max_dose_warning@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.1`):  no theorem.  As a theorem
@@ -353,9 +353,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md
 By: reduce succession
-P [718] << max_dose_warning@now >>
-S [719] send new AadlEvent() via pump_at_KVO_rate
-Q [720] << max_dose_warning@now >>
+P [720] << max_dose_warning@now >>
+S [721] send new AadlEvent() via pump_at_KVO_rate
+Q [722] << max_dose_warning@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.2`):  no theorem.  As a theorem
@@ -372,10 +372,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [720] << max_dose_warning@now
+P [722] << max_dose_warning@now
            and (not (I[[Alarm_Thread::issued_max_dose,now]] = true)) >>
-S [722] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [723] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [724] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [725] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.3.1.1`):  no theorem.  As a theorem
@@ -392,9 +392,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [723] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [725] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [726] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [725] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [727] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [728] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
@@ -412,10 +412,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [726] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [728] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
-S [729] send warning.itm via warning
-Q [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [731] send warning.itm via warning
+Q [732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.3.1.3`):  no theorem.  As a theorem
@@ -432,10 +432,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [732] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [734] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
             currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [734] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+Q [736] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.3.1.4`):  no theorem.  As a theorem
@@ -452,9 +452,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [734] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
-S [736] send log_fault.itm via log_fault
-Q [737] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+P [736] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+S [738] send log_fault.itm via log_fault
+Q [739] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.3.1.5`):  no theorem.  As a theorem
@@ -471,9 +471,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::md.3.1
 By: reduce succession
-P [737] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
-S [739] assign issued_max_dose := true
-Q [676] << true >>
+P [739] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+S [741] assign issued_max_dose := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::md.3.1.6`):  no theorem.  As a theorem
@@ -490,7 +490,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [745] << (bolus_withheld@now and (exists v~Item that
+P [747] << (bolus_withheld@now and (exists v~Item that
                                       v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -717,8 +717,8 @@ P [745] << (bolus_withheld@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [750] accept AadlEvent via bolus_withheld
-Q [751] << bolus_withheld@now >>
+S [752] accept AadlEvent via bolus_withheld
+Q [753] << bolus_withheld@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.1`):  no theorem.  As a theorem
@@ -735,9 +735,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [751] << bolus_withheld@now >>
-S [752] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [753] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+P [753] << bolus_withheld@now >>
+S [754] assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [755] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.2`):  no theorem.  As a theorem
@@ -754,9 +754,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [753] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [755] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
-Q [756] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [755] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [757] assign warning.itm.value := iPCA_Types::WarningType::at_max_drug_per_hour
+Q [758] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
@@ -774,10 +774,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [756] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [758] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour >>
-S [759] send warning.itm via warning
-Q [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [761] send warning.itm via warning
+Q [762] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.4`):  no theorem.  As a theorem
@@ -794,10 +794,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [762] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [762] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [764] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [764] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+Q [766] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.5`):  no theorem.  As a theorem
@@ -814,9 +814,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bw
 By: reduce succession
-P [764] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
-S [766] send log_fault.itm via log_fault
-Q [676] << true >>
+P [766] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+S [768] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bw.6`):  no theorem.  As a theorem
@@ -833,7 +833,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [771] << (hard_limit_violation@now and (exists v~Item that
+P [773] << (hard_limit_violation@now and (exists v~Item that
                                             v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -1061,8 +1061,8 @@ P [771] << (hard_limit_violation@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [776] accept AadlEvent via hard_limit_violation
-Q [777] << hard_limit_violation@now >>
+S [778] accept AadlEvent via hard_limit_violation
+Q [779] << hard_limit_violation@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.1`):  no theorem.  As a theorem
@@ -1079,9 +1079,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [777] << hard_limit_violation@now >>
-S [778] assign currentWarning := iPCA_Types::WarningType::hard_limit_violated
-Q [779] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+P [779] << hard_limit_violation@now >>
+S [780] assign currentWarning := iPCA_Types::WarningType::hard_limit_violated
+Q [781] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.2`):  no theorem.  As a theorem
@@ -1098,9 +1098,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [779] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [781] assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated
-Q [782] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [781] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [783] assign warning.itm.value := iPCA_Types::WarningType::hard_limit_violated
+Q [784] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
 ```
 
@@ -1118,10 +1118,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [782] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [784] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and I[[warning::itm::value,now]] = WarningType::hard_limit_violated >>
-S [785] send warning.itm via warning
-Q [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [787] send warning.itm via warning
+Q [788] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.4`):  no theorem.  As a theorem
@@ -1138,10 +1138,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [788] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [788] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [790] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [790] << I[[log_fault::itm::value::warning,now]] = WarningType::hard_limit_violated >>
+Q [792] << I[[log_fault::itm::value::warning,now]] = WarningType::hard_limit_violated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.5`):  no theorem.  As a theorem
@@ -1158,9 +1158,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::hlv
 By: reduce succession
-P [790] << I[[log_fault::itm::value::warning,now]] = WarningType::hard_limit_violated >>
-S [792] send log_fault.itm via log_fault
-Q [676] << true >>
+P [792] << I[[log_fault::itm::value::warning,now]] = WarningType::hard_limit_violated >>
+S [794] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::hlv.6`):  no theorem.  As a theorem
@@ -1177,7 +1177,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [797] << (drug_not_in_library@now and (exists v~Item that
+P [799] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -1405,8 +1405,8 @@ P [797] << (drug_not_in_library@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [802] accept AadlEvent via drug_not_in_library
-Q [803] << drug_not_in_library@now >>
+S [804] accept AadlEvent via drug_not_in_library
+Q [805] << drug_not_in_library@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dnl.1`):  no theorem.  As a theorem
@@ -1423,9 +1423,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [803] << drug_not_in_library@now >>
-S [804] assign currentWarning := iPCA_Types::WarningType::drug_not_in_library
-Q [805] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+P [805] << drug_not_in_library@now >>
+S [806] assign currentWarning := iPCA_Types::WarningType::drug_not_in_library
+Q [807] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dnl.2`):  no theorem.  As a theorem
@@ -1442,9 +1442,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [805] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [807] assign warning.itm.value := iPCA_Types::WarningType::drug_not_in_library
-Q [808] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [807] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [809] assign warning.itm.value := iPCA_Types::WarningType::drug_not_in_library
+Q [810] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and I[[warning::itm::value,now]] = WarningType::drug_not_in_library >>
 ```
 
@@ -1462,10 +1462,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [808] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [810] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and I[[warning::itm::value,now]] = WarningType::drug_not_in_library >>
-S [811] send warning.itm via warning
-Q [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [813] send warning.itm via warning
+Q [814] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dnl.4`):  no theorem.  As a theorem
@@ -1482,10 +1482,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [814] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [814] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [816] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [816] << I[[log_fault::itm::value::warning,now]] = WarningType::drug_not_in_library >>
+Q [818] << I[[log_fault::itm::value::warning,now]] = WarningType::drug_not_in_library >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dnl.5`):  no theorem.  As a theorem
@@ -1502,9 +1502,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dnl
 By: reduce succession
-P [816] << I[[log_fault::itm::value::warning,now]] = WarningType::drug_not_in_library >>
-S [818] send log_fault.itm via log_fault
-Q [676] << true >>
+P [818] << I[[log_fault::itm::value::warning,now]] = WarningType::drug_not_in_library >>
+S [820] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dnl.6`):  no theorem.  As a theorem
@@ -1521,7 +1521,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [823] << (security_fault@now and (exists v~Item that
+P [825] << (security_fault@now and (exists v~Item that
                                       v in I[[security_fault::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1748,8 +1748,8 @@ P [823] << (security_fault@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [828] accept AadlEvent via security_fault
-Q [829] << security_fault@now >>
+S [830] accept AadlEvent via security_fault
+Q [831] << security_fault@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sec.1`):  no theorem.  As a theorem
@@ -1766,9 +1766,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [829] << security_fault@now >>
-S [830] assign currentWarning := iPCA_Types::WarningType::Security_Fault
-Q [831] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+P [831] << security_fault@now >>
+S [832] assign currentWarning := iPCA_Types::WarningType::Security_Fault
+Q [833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sec.2`):  no theorem.  As a theorem
@@ -1785,9 +1785,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [831] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [833] assign warning.itm.value := iPCA_Types::WarningType::Security_Fault
-Q [834] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [835] assign warning.itm.value := iPCA_Types::WarningType::Security_Fault
+Q [836] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and I[[warning::itm::value,now]] = WarningType::Security_Fault >>
 ```
 
@@ -1805,10 +1805,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [834] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [836] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and I[[warning::itm::value,now]] = WarningType::Security_Fault >>
-S [837] send warning.itm via warning
-Q [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [839] send warning.itm via warning
+Q [840] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sec.4`):  no theorem.  As a theorem
@@ -1825,10 +1825,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [840] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [840] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [842] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [842] << I[[log_fault::itm::value::warning,now]] = WarningType::Security_Fault >>
+Q [844] << I[[log_fault::itm::value::warning,now]] = WarningType::Security_Fault >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sec.5`):  no theorem.  As a theorem
@@ -1845,9 +1845,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sec
 By: reduce succession
-P [842] << I[[log_fault::itm::value::warning,now]] = WarningType::Security_Fault >>
-S [844] send log_fault.itm via log_fault
-Q [676] << true >>
+P [844] << I[[log_fault::itm::value::warning,now]] = WarningType::Security_Fault >>
+S [846] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sec.6`):  no theorem.  As a theorem
@@ -1864,7 +1864,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [849] << (empty_res@now and (exists v~Item that
+P [851] << (empty_res@now and (exists v~Item that
                                  v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2091,8 +2091,8 @@ P [849] << (empty_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [854] accept AadlEvent via empty_res
-Q [855] << empty_res@now >>
+S [856] accept AadlEvent via empty_res
+Q [857] << empty_res@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.1`):  no theorem.  As a theorem
@@ -2109,9 +2109,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [855] << empty_res@now >>
-S [856] send new AadlEvent() via stop_pumping_completely
-Q [857] << empty_res@now >>
+P [857] << empty_res@now >>
+S [858] send new AadlEvent() via stop_pumping_completely
+Q [859] << empty_res@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.2`):  no theorem.  As a theorem
@@ -2128,9 +2128,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [857] << empty_res@now >>
-S [858] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
-Q [859] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+P [859] << empty_res@now >>
+S [860] assign currentAlarm := iPCA_Types::AlarmType::Empty_Reservoir
+Q [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.3`):  no theorem.  As a theorem
@@ -2147,9 +2147,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [859] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [861] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
-Q [862] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [863] assign alarm.itm.value := iPCA_Types::AlarmType::Empty_Reservoir
+Q [864] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
 ```
 
@@ -2167,10 +2167,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [862] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [864] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir >>
-S [865] send alarm.itm via alarm
-Q [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [867] send alarm.itm via alarm
+Q [868] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.5`):  no theorem.  As a theorem
@@ -2187,10 +2187,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [868] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [868] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [870] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [870] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Empty_Reservoir >>
+Q [872] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Empty_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.6`):  no theorem.  As a theorem
@@ -2207,9 +2207,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::er
 By: reduce succession
-P [870] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Empty_Reservoir >>
-S [872] send log_fault.itm via log_fault
-Q [676] << true >>
+P [872] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Empty_Reservoir >>
+S [874] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::er.7`):  no theorem.  As a theorem
@@ -2226,7 +2226,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [877] << (low_res@now and (exists v~Item that
+P [879] << (low_res@now and (exists v~Item that
                                v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2453,8 +2453,8 @@ P [877] << (low_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [882] accept AadlEvent via low_res
-Q [883] << low_res@now >>
+S [884] accept AadlEvent via low_res
+Q [885] << low_res@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.1`):  no theorem.  As a theorem
@@ -2471,9 +2471,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [883] << low_res@now >>
-S [884] send new AadlEvent() via pump_at_KVO_rate
-Q [885] << low_res@now >>
+P [885] << low_res@now >>
+S [886] send new AadlEvent() via pump_at_KVO_rate
+Q [887] << low_res@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.2`):  no theorem.  As a theorem
@@ -2490,9 +2490,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [885] << low_res@now >>
-S [886] assign currentWarning := iPCA_Types::WarningType::Low_Reservoir
-Q [887] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+P [887] << low_res@now >>
+S [888] assign currentWarning := iPCA_Types::WarningType::Low_Reservoir
+Q [889] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.3`):  no theorem.  As a theorem
@@ -2509,9 +2509,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [887] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [889] assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir
-Q [890] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [889] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [891] assign warning.itm.value := iPCA_Types::WarningType::Low_Reservoir
+Q [892] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
 ```
 
@@ -2529,10 +2529,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [890] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [892] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and I[[warning::itm::value,now]] = WarningType::Low_Reservoir >>
-S [893] send warning.itm via warning
-Q [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [895] send warning.itm via warning
+Q [896] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.5`):  no theorem.  As a theorem
@@ -2549,10 +2549,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [896] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [896] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [898] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [898] << I[[log_fault::itm::value::warning,now]] = WarningType::Low_Reservoir >>
+Q [900] << I[[log_fault::itm::value::warning,now]] = WarningType::Low_Reservoir >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.6`):  no theorem.  As a theorem
@@ -2569,9 +2569,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lr
 By: reduce succession
-P [898] << I[[log_fault::itm::value::warning,now]] = WarningType::Low_Reservoir >>
-S [900] send log_fault.itm via log_fault
-Q [676] << true >>
+P [900] << I[[log_fault::itm::value::warning,now]] = WarningType::Low_Reservoir >>
+S [902] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lr.7`):  no theorem.  As a theorem
@@ -2588,7 +2588,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [905] << (priming_failure@now and (exists v~Item that
+P [907] << (priming_failure@now and (exists v~Item that
                                        v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2815,8 +2815,8 @@ P [905] << (priming_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [910] accept AadlEvent via priming_failure
-Q [911] << priming_failure@now >>
+S [912] accept AadlEvent via priming_failure
+Q [913] << priming_failure@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.1`):  no theorem.  As a theorem
@@ -2833,9 +2833,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [911] << priming_failure@now >>
-S [912] assign currentWarning := iPCA_Types::WarningType::Priming_Failure
-Q [913] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+P [913] << priming_failure@now >>
+S [914] assign currentWarning := iPCA_Types::WarningType::Priming_Failure
+Q [915] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.2`):  no theorem.  As a theorem
@@ -2852,9 +2852,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [913] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [915] assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure
-Q [916] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [915] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [917] assign warning.itm.value := iPCA_Types::WarningType::Priming_Failure
+Q [918] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
 ```
 
@@ -2872,10 +2872,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [916] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [918] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and I[[warning::itm::value,now]] = WarningType::Priming_Failure >>
-S [919] send warning.itm via warning
-Q [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [921] send warning.itm via warning
+Q [922] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.4`):  no theorem.  As a theorem
@@ -2892,10 +2892,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [922] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [922] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [924] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [924] << I[[log_fault::itm::value::warning,now]] = WarningType::Priming_Failure >>
+Q [926] << I[[log_fault::itm::value::warning,now]] = WarningType::Priming_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.5`):  no theorem.  As a theorem
@@ -2912,9 +2912,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::pf
 By: reduce succession
-P [924] << I[[log_fault::itm::value::warning,now]] = WarningType::Priming_Failure >>
-S [926] send log_fault.itm via log_fault
-Q [676] << true >>
+P [926] << I[[log_fault::itm::value::warning,now]] = WarningType::Priming_Failure >>
+S [928] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::pf.6`):  no theorem.  As a theorem
@@ -2931,7 +2931,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [931] << (pump_hpt@now and (exists v~Item that
+P [933] << (pump_hpt@now and (exists v~Item that
                                 v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -3158,8 +3158,8 @@ P [931] << (pump_hpt@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [936] accept AadlEvent via pump_hpt
-Q [937] << pump_hpt@now >>
+S [938] accept AadlEvent via pump_hpt
+Q [939] << pump_hpt@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.1`):  no theorem.  As a theorem
@@ -3176,9 +3176,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [937] << pump_hpt@now >>
-S [938] send new AadlEvent() via stop_pumping_completely
-Q [939] << pump_hpt@now >>
+P [939] << pump_hpt@now >>
+S [940] send new AadlEvent() via stop_pumping_completely
+Q [941] << pump_hpt@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.2`):  no theorem.  As a theorem
@@ -3195,9 +3195,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [939] << pump_hpt@now >>
-S [940] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
-Q [941] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+P [941] << pump_hpt@now >>
+S [942] assign currentAlarm := iPCA_Types::AlarmType::Pump_Overheated
+Q [943] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.3`):  no theorem.  As a theorem
@@ -3214,9 +3214,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [941] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [943] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
-Q [944] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [943] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [945] assign alarm.itm.value := iPCA_Types::AlarmType::Pump_Overheated
+Q [946] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
 ```
 
@@ -3234,10 +3234,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [944] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [946] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated >>
-S [947] send alarm.itm via alarm
-Q [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [949] send alarm.itm via alarm
+Q [950] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.5`):  no theorem.  As a theorem
@@ -3254,10 +3254,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [950] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [950] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [952] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
           currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [952] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Pump_Overheated >>
+Q [954] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Pump_Overheated >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.6`):  no theorem.  As a theorem
@@ -3274,9 +3274,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ph
 By: reduce succession
-P [952] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Pump_Overheated >>
-S [954] send log_fault.itm via log_fault
-Q [676] << true >>
+P [954] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Pump_Overheated >>
+S [956] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ph.7`):  no theorem.  As a theorem
@@ -3293,7 +3293,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d
 By: reduce succession
-P [959] << (defective_btty@now and (exists v~Item that
+P [961] << (defective_btty@now and (exists v~Item that
                                       v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -3520,8 +3520,8 @@ P [959] << (defective_btty@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [964] accept AadlEvent via defective_btty
-Q [965] << defective_btty@now >>
+S [966] accept AadlEvent via defective_btty
+Q [967] << defective_btty@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.1`):  no theorem.  As a theorem
@@ -3538,10 +3538,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [965] << defective_btty@now
+P [967] << defective_btty@now
            and (not (I[[Alarm_Thread::issued_defective_battery,now]] = true)) >>
-S [967] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
-Q [968] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [969] assign currentAlarm := iPCA_Types::AlarmType::Defective_Battery
+Q [970] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.1`):  no theorem.  As a theorem
@@ -3558,9 +3558,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [968] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [970] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
-Q [971] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [970] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [972] assign alarm.itm.value := iPCA_Types::AlarmType::Defective_Battery
+Q [973] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                and I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
 ```
 
@@ -3578,10 +3578,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [971] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [973] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                and I[[alarm::itm::value,now]] = AlarmType::Defective_Battery >>
-S [974] send alarm.itm via alarm
-Q [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [976] send alarm.itm via alarm
+Q [977] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.3`):  no theorem.  As a theorem
@@ -3598,10 +3598,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [977] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [977] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [979] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
             currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [979] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+Q [981] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.4`):  no theorem.  As a theorem
@@ -3618,9 +3618,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [979] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
-S [981] send log_fault.itm via log_fault
-Q [982] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+P [981] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+S [983] send log_fault.itm via log_fault
+Q [984] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.5`):  no theorem.  As a theorem
@@ -3637,9 +3637,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::d.2.1
 By: reduce succession
-P [982] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
-S [984] assign issued_defective_battery := true
-Q [676] << true >>
+P [984] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+S [986] assign issued_defective_battery := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::d.2.1.6`):  no theorem.  As a theorem
@@ -3656,7 +3656,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo
 By: reduce succession
-P [990] << (low_battery_warning@now and (exists v~Item that
+P [992] << (low_battery_warning@now and (exists v~Item that
                                            v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -3884,8 +3884,8 @@ P [990] << (low_battery_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [995] accept AadlEvent via low_battery_warning
-Q [996] << low_battery_warning@now >>
+S [997] accept AadlEvent via low_battery_warning
+Q [998] << low_battery_warning@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.1`):  no theorem.  As a theorem
@@ -3902,9 +3902,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo
 By: reduce succession
-P [996] << low_battery_warning@now >>
-S [997] send new AadlEvent() via pump_at_KVO_rate
-Q [998] << low_battery_warning@now >>
+P [998] << low_battery_warning@now >>
+S [999] send new AadlEvent() via pump_at_KVO_rate
+Q [1000] << low_battery_warning@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.2`):  no theorem.  As a theorem
@@ -3921,10 +3921,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [998] << low_battery_warning@now
-           and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
-S [1000] assign currentAlarm := iPCA_Types::AlarmType::Low_Battery
-Q [1001] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+P [1000] << low_battery_warning@now
+            and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
+S [1002] assign currentAlarm := iPCA_Types::AlarmType::Low_Battery
+Q [1003] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.3.1.1`):  no theorem.  As a theorem
@@ -3941,9 +3941,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [1001] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1003] assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery
-Q [1004] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1003] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1005] assign alarm.itm.value := iPCA_Types::AlarmType::Low_Battery
+Q [1006] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
 ```
 
@@ -3961,10 +3961,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [1004] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1006] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and I[[alarm::itm::value,now]] = AlarmType::Low_Battery >>
-S [1007] send alarm.itm via alarm
-Q [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1009] send alarm.itm via alarm
+Q [1010] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.3.1.3`):  no theorem.  As a theorem
@@ -3981,10 +3981,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1010] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1010] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1012] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1012] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+Q [1014] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.3.1.4`):  no theorem.  As a theorem
@@ -4001,9 +4001,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [1012] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
-S [1014] send log_fault.itm via log_fault
-Q [1015] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+P [1014] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+S [1016] send log_fault.itm via log_fault
+Q [1017] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.3.1.5`):  no theorem.  As a theorem
@@ -4020,9 +4020,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::btlo.3.1
 By: reduce succession
-P [1015] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
-S [1017] assign issued_low_battery := true
-Q [676] << true >>
+P [1017] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+S [1019] assign issued_low_battery := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::btlo.3.1.6`):  no theorem.  As a theorem
@@ -4039,7 +4039,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo
 By: reduce succession
-P [1023] << (voltage_oor@now and (exists v~Item that
+P [1025] << (voltage_oor@now and (exists v~Item that
                                     v in I[[voltage_oor::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4251,8 +4251,8 @@ P [1023] << (voltage_oor@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1028] accept AadlEvent via voltage_oor
-Q [1029] << voltage_oor@now >>
+S [1030] accept AadlEvent via voltage_oor
+Q [1031] << voltage_oor@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.1`):  no theorem.  As a theorem
@@ -4269,10 +4269,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1029] << voltage_oor@now
+P [1031] << voltage_oor@now
             and (not (I[[Alarm_Thread::issued_voltage_oor,now]] = true)) >>
-S [1031] assign currentWarning := iPCA_Types::WarningType::voltage_oor
-Q [1032] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1033] assign currentWarning := iPCA_Types::WarningType::voltage_oor
+Q [1034] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.2.1.1`):  no theorem.  As a theorem
@@ -4289,9 +4289,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1032] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1034] assign warning.itm.value := iPCA_Types::WarningType::voltage_oor
-Q [1035] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1034] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1036] assign warning.itm.value := iPCA_Types::WarningType::voltage_oor
+Q [1037] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and I[[warning::itm::value,now]] = WarningType::voltage_oor >>
 ```
 
@@ -4309,10 +4309,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1035] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1037] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and I[[warning::itm::value,now]] = WarningType::voltage_oor >>
-S [1038] send warning.itm via warning
-Q [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1040] send warning.itm via warning
+Q [1041] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.2.1.3`):  no theorem.  As a theorem
@@ -4329,10 +4329,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1041] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1041] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1043] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1043] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+Q [1045] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.2.1.4`):  no theorem.  As a theorem
@@ -4349,9 +4349,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1043] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
-S [1045] send log_fault.itm via log_fault
-Q [1046] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+P [1045] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+S [1047] send log_fault.itm via log_fault
+Q [1048] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.2.1.5`):  no theorem.  As a theorem
@@ -4368,9 +4368,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::voo.2.1
 By: reduce succession
-P [1046] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
-S [1048] assign issued_voltage_oor := true
-Q [676] << true >>
+P [1048] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+S [1050] assign issued_voltage_oor := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::voo.2.1.6`):  no theorem.  As a theorem
@@ -4387,7 +4387,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf
 By: reduce succession
-P [1054] << (supply_failure@now and (exists v~Item that
+P [1056] << (supply_failure@now and (exists v~Item that
                                        v in I[[supply_failure::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4599,8 +4599,8 @@ P [1054] << (supply_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1059] accept AadlEvent via supply_failure
-Q [1060] << supply_failure@now >>
+S [1061] accept AadlEvent via supply_failure
+Q [1062] << supply_failure@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.1`):  no theorem.  As a theorem
@@ -4617,10 +4617,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1060] << supply_failure@now
+P [1062] << supply_failure@now
             and (not (I[[Alarm_Thread::issued_supply_failure,now]] = true)) >>
-S [1062] assign currentAlarm := iPCA_Types::AlarmType::Power_Supply_Failure
-Q [1063] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1064] assign currentAlarm := iPCA_Types::AlarmType::Power_Supply_Failure
+Q [1065] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.2.1.1`):  no theorem.  As a theorem
@@ -4637,9 +4637,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1063] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1065] assign alarm.itm.value := iPCA_Types::AlarmType::Power_Supply_Failure
-Q [1066] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1065] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1067] assign alarm.itm.value := iPCA_Types::AlarmType::Power_Supply_Failure
+Q [1068] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and I[[alarm::itm::value,now]] = AlarmType::Power_Supply_Failure >>
 ```
 
@@ -4657,10 +4657,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1066] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1068] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and I[[alarm::itm::value,now]] = AlarmType::Power_Supply_Failure >>
-S [1069] send alarm.itm via alarm
-Q [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1071] send alarm.itm via alarm
+Q [1072] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.2.1.3`):  no theorem.  As a theorem
@@ -4677,10 +4677,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1072] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1072] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1074] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1074] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+Q [1076] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.2.1.4`):  no theorem.  As a theorem
@@ -4697,9 +4697,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1074] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1076] send log_fault.itm via log_fault
-Q [1077] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+P [1076] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1078] send log_fault.itm via log_fault
+Q [1079] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.2.1.5`):  no theorem.  As a theorem
@@ -4716,9 +4716,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::psf.2.1
 By: reduce succession
-P [1077] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1079] assign issued_supply_failure := true
-Q [676] << true >>
+P [1079] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1081] assign issued_supply_failure := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::psf.2.1.6`):  no theorem.  As a theorem
@@ -4735,7 +4735,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu
 By: reduce succession
-P [1085] << (battery_backup@now and (exists v~Item that
+P [1087] << (battery_backup@now and (exists v~Item that
                                        v in I[[battery_backup::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4947,8 +4947,8 @@ P [1085] << (battery_backup@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1090] accept AadlEvent via battery_backup
-Q [1091] << battery_backup@now >>
+S [1092] accept AadlEvent via battery_backup
+Q [1093] << battery_backup@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.1`):  no theorem.  As a theorem
@@ -4965,10 +4965,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1091] << battery_backup@now
+P [1093] << battery_backup@now
             and (not (I[[Alarm_Thread::issued_battery_backup,now]] = true)) >>
-S [1093] assign currentWarning := iPCA_Types::WarningType::Battery_Backup
-Q [1094] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1095] assign currentWarning := iPCA_Types::WarningType::Battery_Backup
+Q [1096] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.2.1.1`):  no theorem.  As a theorem
@@ -4985,9 +4985,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1094] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1096] assign warning.itm.value := iPCA_Types::WarningType::Battery_Backup
-Q [1097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1096] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1098] assign warning.itm.value := iPCA_Types::WarningType::Battery_Backup
+Q [1099] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and I[[warning::itm::value,now]] = WarningType::Battery_Backup >>
 ```
 
@@ -5005,10 +5005,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1099] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and I[[warning::itm::value,now]] = WarningType::Battery_Backup >>
-S [1100] send warning.itm via warning
-Q [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1102] send warning.itm via warning
+Q [1103] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.2.1.3`):  no theorem.  As a theorem
@@ -5025,10 +5025,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1103] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1103] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1105] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1105] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+Q [1107] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.2.1.4`):  no theorem.  As a theorem
@@ -5045,9 +5045,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1105] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
-S [1107] send log_fault.itm via log_fault
-Q [1108] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+P [1107] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+S [1109] send log_fault.itm via log_fault
+Q [1110] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.2.1.5`):  no theorem.  As a theorem
@@ -5064,9 +5064,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bbu.2.1
 By: reduce succession
-P [1108] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
-S [1110] assign issued_battery_backup := true
-Q [676] << true >>
+P [1110] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+S [1112] assign issued_battery_backup := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bbu.2.1.6`):  no theorem.  As a theorem
@@ -5083,7 +5083,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::np
 By: reduce succession
-P [1116] << (no_power@now and (exists v~Item that
+P [1118] << (no_power@now and (exists v~Item that
                                  v in I[[no_power::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -5295,8 +5295,8 @@ P [1116] << (no_power@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1121] accept AadlEvent via no_power
-Q [1122] << no_power@now >>
+S [1123] accept AadlEvent via no_power
+Q [1124] << no_power@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::np.1`):  no theorem.  As a theorem
@@ -5313,9 +5313,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::np
 By: reduce succession
-P [1122] << no_power@now >>
-S [1123] send new AadlEvent() via stop_pumping_completely
-Q [1124] << no_power@now >>
+P [1124] << no_power@now >>
+S [1125] send new AadlEvent() via stop_pumping_completely
+Q [1126] << no_power@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::np.2`):  no theorem.  As a theorem
@@ -5332,7 +5332,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1129] << (upstream_occlusion@now and (exists v~Item that
+P [1131] << (upstream_occlusion@now and (exists v~Item that
                                            v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5545,8 +5545,8 @@ P [1129] << (upstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1134] accept AadlEvent via upstream_occlusion
-Q [1135] << upstream_occlusion@now >>
+S [1136] accept AadlEvent via upstream_occlusion
+Q [1137] << upstream_occlusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.1`):  no theorem.  As a theorem
@@ -5563,9 +5563,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1135] << upstream_occlusion@now >>
-S [1136] send new AadlEvent() via stop_pumping_completely
-Q [1137] << upstream_occlusion@now >>
+P [1137] << upstream_occlusion@now >>
+S [1138] send new AadlEvent() via stop_pumping_completely
+Q [1139] << upstream_occlusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.2`):  no theorem.  As a theorem
@@ -5582,9 +5582,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1137] << upstream_occlusion@now >>
-S [1138] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
-Q [1139] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+P [1139] << upstream_occlusion@now >>
+S [1140] assign currentAlarm := iPCA_Types::AlarmType::upstream_occlusion
+Q [1141] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.3`):  no theorem.  As a theorem
@@ -5601,9 +5601,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1139] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1141] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
-Q [1142] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1141] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1143] assign alarm.itm.value := iPCA_Types::AlarmType::upstream_occlusion
+Q [1144] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
 ```
 
@@ -5621,10 +5621,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1142] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1144] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion >>
-S [1145] send alarm.itm via alarm
-Q [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1147] send alarm.itm via alarm
+Q [1148] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.5`):  no theorem.  As a theorem
@@ -5641,10 +5641,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1148] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1148] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1150] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1150] << I[[log_fault::itm::value::alarm,now]] = AlarmType::upstream_occlusion >>
+Q [1152] << I[[log_fault::itm::value::alarm,now]] = AlarmType::upstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.6`):  no theorem.  As a theorem
@@ -5661,9 +5661,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::uso
 By: reduce succession
-P [1150] << I[[log_fault::itm::value::alarm,now]] = AlarmType::upstream_occlusion >>
-S [1152] send log_fault.itm via log_fault
-Q [676] << true >>
+P [1152] << I[[log_fault::itm::value::alarm,now]] = AlarmType::upstream_occlusion >>
+S [1154] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::uso.7`):  no theorem.  As a theorem
@@ -5680,7 +5680,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1157] << (downstream_occlusion@now and (exists v~Item that
+P [1159] << (downstream_occlusion@now and (exists v~Item that
                                              v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5893,8 +5893,8 @@ P [1157] << (downstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1162] accept AadlEvent via downstream_occlusion
-Q [1163] << downstream_occlusion@now >>
+S [1164] accept AadlEvent via downstream_occlusion
+Q [1165] << downstream_occlusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.1`):  no theorem.  As a theorem
@@ -5911,9 +5911,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1163] << downstream_occlusion@now >>
-S [1164] send new AadlEvent() via stop_pumping_completely
-Q [1165] << downstream_occlusion@now >>
+P [1165] << downstream_occlusion@now >>
+S [1166] send new AadlEvent() via stop_pumping_completely
+Q [1167] << downstream_occlusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.2`):  no theorem.  As a theorem
@@ -5930,9 +5930,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1165] << downstream_occlusion@now >>
-S [1166] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
-Q [1167] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+P [1167] << downstream_occlusion@now >>
+S [1168] assign currentAlarm := iPCA_Types::AlarmType::downstream_occlusion
+Q [1169] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.3`):  no theorem.  As a theorem
@@ -5949,9 +5949,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1167] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1169] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
-Q [1170] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1169] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1171] assign alarm.itm.value := iPCA_Types::AlarmType::downstream_occlusion
+Q [1172] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
 ```
 
@@ -5969,10 +5969,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1170] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1172] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion >>
-S [1173] send alarm.itm via alarm
-Q [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1175] send alarm.itm via alarm
+Q [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.5`):  no theorem.  As a theorem
@@ -5989,10 +5989,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1176] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1178] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1178] << I[[log_fault::itm::value::alarm,now]] = AlarmType::downstream_occlusion >>
+Q [1180] << I[[log_fault::itm::value::alarm,now]] = AlarmType::downstream_occlusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.6`):  no theorem.  As a theorem
@@ -6009,9 +6009,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::dso
 By: reduce succession
-P [1178] << I[[log_fault::itm::value::alarm,now]] = AlarmType::downstream_occlusion >>
-S [1180] send log_fault.itm via log_fault
-Q [676] << true >>
+P [1180] << I[[log_fault::itm::value::alarm,now]] = AlarmType::downstream_occlusion >>
+S [1182] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::dso.7`):  no theorem.  As a theorem
@@ -6028,7 +6028,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1185] << (bubble@now and (exists v~Item that
+P [1187] << (bubble@now and (exists v~Item that
                                v in I[[bubble::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6240,8 +6240,8 @@ P [1185] << (bubble@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1190] accept AadlEvent via bubble
-Q [1191] << bubble@now >>
+S [1192] accept AadlEvent via bubble
+Q [1193] << bubble@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.1`):  no theorem.  As a theorem
@@ -6258,9 +6258,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1191] << bubble@now >>
-S [1192] send new AadlEvent() via stop_pumping_completely
-Q [1193] << bubble@now >>
+P [1193] << bubble@now >>
+S [1194] send new AadlEvent() via stop_pumping_completely
+Q [1195] << bubble@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.2`):  no theorem.  As a theorem
@@ -6277,9 +6277,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1193] << bubble@now >>
-S [1194] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
-Q [1195] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+P [1195] << bubble@now >>
+S [1196] assign currentAlarm := iPCA_Types::AlarmType::Air_In_Line
+Q [1197] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.3`):  no theorem.  As a theorem
@@ -6296,9 +6296,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1195] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1197] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
-Q [1198] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1197] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1199] assign alarm.itm.value := iPCA_Types::AlarmType::Air_In_Line
+Q [1200] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
 ```
 
@@ -6316,10 +6316,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1198] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1200] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and I[[alarm::itm::value,now]] = AlarmType::Air_In_Line >>
-S [1201] send alarm.itm via alarm
-Q [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1203] send alarm.itm via alarm
+Q [1204] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.5`):  no theorem.  As a theorem
@@ -6336,10 +6336,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1204] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1204] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1206] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1206] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Air_In_Line >>
+Q [1208] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Air_In_Line >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.6`):  no theorem.  As a theorem
@@ -6356,9 +6356,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bub
 By: reduce succession
-P [1206] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Air_In_Line >>
-S [1208] send log_fault.itm via log_fault
-Q [676] << true >>
+P [1208] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Air_In_Line >>
+S [1210] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bub.7`):  no theorem.  As a theorem
@@ -6375,7 +6375,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door
 By: reduce succession
-P [1213] << (door_opened@now and (exists v~Item that
+P [1215] << (door_opened@now and (exists v~Item that
                                     v in I[[door_opened::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6587,8 +6587,8 @@ P [1213] << (door_opened@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1218] accept AadlEvent via door_opened
-Q [1219] << door_opened@now >>
+S [1220] accept AadlEvent via door_opened
+Q [1221] << door_opened@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::door.1`):  no theorem.  As a theorem
@@ -6605,10 +6605,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door.2.1
 By: reduce succession
-P [1219] << door_opened@now
+P [1221] << door_opened@now
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1221] assign currentAlarm := iPCA_Types::AlarmType::Open_Door
-Q [1222] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1223] assign currentAlarm := iPCA_Types::AlarmType::Open_Door
+Q [1224] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::door.2.1.1`):  no theorem.  As a theorem
@@ -6625,9 +6625,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door.2.1
 By: reduce succession
-P [1222] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1224] assign alarm.itm.value := iPCA_Types::AlarmType::Open_Door
-Q [1225] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1224] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1226] assign alarm.itm.value := iPCA_Types::AlarmType::Open_Door
+Q [1227] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and I[[alarm::itm::value,now]] = AlarmType::Open_Door >>
 ```
 
@@ -6645,10 +6645,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door.2.1
 By: reduce succession
-P [1225] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1227] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and I[[alarm::itm::value,now]] = AlarmType::Open_Door >>
-S [1228] send alarm.itm via alarm
-Q [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1230] send alarm.itm via alarm
+Q [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::door.2.1.3`):  no theorem.  As a theorem
@@ -6665,10 +6665,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door.2.1
 By: reduce succession
-P [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1231] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1233] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1233] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Open_Door >>
+Q [1235] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Open_Door >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::door.2.1.4`):  no theorem.  As a theorem
@@ -6685,9 +6685,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::door.2.1
 By: reduce succession
-P [1233] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Open_Door >>
-S [1235] send log_fault.itm via log_fault
-Q [676] << true >>
+P [1235] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Open_Door >>
+S [1237] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::door.2.1.5`):  no theorem.  As a theorem
@@ -6704,7 +6704,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1241] << (alert_stop_start@now and (exists v~Item that
+P [1243] << (alert_stop_start@now and (exists v~Item that
                                          v in I[[alert_stop_start::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6916,8 +6916,8 @@ P [1241] << (alert_stop_start@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1246] accept AadlEvent via alert_stop_start
-Q [1247] << alert_stop_start@now >>
+S [1248] accept AadlEvent via alert_stop_start
+Q [1249] << alert_stop_start@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.1`):  no theorem.  As a theorem
@@ -6934,9 +6934,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1247] << alert_stop_start@now >>
-S [1248] send new AadlEvent() via stop_pumping_completely
-Q [1249] << alert_stop_start@now >>
+P [1249] << alert_stop_start@now >>
+S [1250] send new AadlEvent() via stop_pumping_completely
+Q [1251] << alert_stop_start@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.2`):  no theorem.  As a theorem
@@ -6953,9 +6953,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1249] << alert_stop_start@now >>
-S [1250] assign currentAlarm := iPCA_Types::AlarmType::Alert_Stop_Start
-Q [1251] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+P [1251] << alert_stop_start@now >>
+S [1252] assign currentAlarm := iPCA_Types::AlarmType::Alert_Stop_Start
+Q [1253] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.3`):  no theorem.  As a theorem
@@ -6972,9 +6972,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1251] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1253] assign alarm.itm.value := iPCA_Types::AlarmType::Alert_Stop_Start
-Q [1254] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1253] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1255] assign alarm.itm.value := iPCA_Types::AlarmType::Alert_Stop_Start
+Q [1256] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and I[[alarm::itm::value,now]] = AlarmType::Alert_Stop_Start >>
 ```
 
@@ -6992,10 +6992,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1254] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1256] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and I[[alarm::itm::value,now]] = AlarmType::Alert_Stop_Start >>
-S [1257] send alarm.itm via alarm
-Q [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1259] send alarm.itm via alarm
+Q [1260] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.5`):  no theorem.  As a theorem
@@ -7012,10 +7012,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1260] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1260] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1262] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1262] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Alert_Stop_Start >>
+Q [1264] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Alert_Stop_Start >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.6`):  no theorem.  As a theorem
@@ -7032,9 +7032,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::ass
 By: reduce succession
-P [1262] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1264] send log_fault.itm via log_fault
-Q [676] << true >>
+P [1264] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1266] send log_fault.itm via log_fault
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::ass.7`):  no theorem.  As a theorem
@@ -7051,7 +7051,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1269] << (long_pause@now and (exists v~Item that
+P [1271] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -7263,8 +7263,8 @@ P [1269] << (long_pause@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1274] accept AadlEvent via long_pause
-Q [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1276] accept AadlEvent via long_pause
+Q [1277] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.1`):  no theorem.  As a theorem
@@ -7281,9 +7281,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1276] assign currentWarning := iPCA_Types::WarningType::Long_Pause
-Q [1277] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1277] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1278] assign currentWarning := iPCA_Types::WarningType::Long_Pause
+Q [1279] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -7301,10 +7301,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1277] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1279] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1279] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
-Q [1280] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1281] assign warning.itm.value := iPCA_Types::WarningType::Long_Pause
+Q [1282] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[warning::itm::value,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
@@ -7323,11 +7323,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1280] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1282] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[warning::itm::value,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1283] send warning.itm via warning
-Q [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1285] send warning.itm via warning
+Q [1286] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -7345,11 +7345,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1286] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1286] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+S [1288] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
            currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1288] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+Q [1290] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
@@ -7367,10 +7367,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp
 By: reduce succession
-P [1288] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+P [1290] << I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1290] send log_fault.itm via log_fault
-Q [1291] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1292] send log_fault.itm via log_fault
+Q [1293] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.6`):  no theorem.  As a theorem
@@ -7387,10 +7387,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::lp.7
 By: reduce if
-P [1291] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+P [1293] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1292] send new AadlEvent() via pump_at_KVO_rate
-Q [676] << true >>
+S [1294] send new AadlEvent() via pump_at_KVO_rate
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::lp.7.1`):  no theorem.  As a theorem
@@ -7407,7 +7407,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso
 By: reduce succession
-P [1297] << (basal_overinfusion@now and (exists v~Item that
+P [1299] << (basal_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[basal_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -7620,8 +7620,8 @@ P [1297] << (basal_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1302] accept AadlEvent via basal_overinfusion
-Q [1303] << basal_overinfusion@now >>
+S [1304] accept AadlEvent via basal_overinfusion
+Q [1305] << basal_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.1`):  no theorem.  As a theorem
@@ -7638,9 +7638,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso
 By: reduce succession
-P [1303] << basal_overinfusion@now >>
-S [1304] send new AadlEvent() via pump_at_KVO_rate
-Q [1305] << basal_overinfusion@now >>
+P [1305] << basal_overinfusion@now >>
+S [1306] send new AadlEvent() via pump_at_KVO_rate
+Q [1307] << basal_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.2`):  no theorem.  As a theorem
@@ -7657,10 +7657,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1305] << basal_overinfusion@now
+P [1307] << basal_overinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_over,now]] = true)) >>
-S [1307] assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion
-Q [1308] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1309] assign currentAlarm := iPCA_Types::AlarmType::basal_overinfusion
+Q [1310] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.3.1.1`):  no theorem.  As a theorem
@@ -7677,9 +7677,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1308] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1310] assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion
-Q [1311] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1310] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1312] assign alarm.itm.value := iPCA_Types::AlarmType::basal_overinfusion
+Q [1313] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
 ```
 
@@ -7697,10 +7697,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1311] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1313] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion >>
-S [1314] send alarm.itm via alarm
-Q [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1316] send alarm.itm via alarm
+Q [1317] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.3.1.3`):  no theorem.  As a theorem
@@ -7717,10 +7717,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1317] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1317] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1319] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1319] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+Q [1321] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.3.1.4`):  no theorem.  As a theorem
@@ -7737,9 +7737,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1319] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
-S [1321] send log_fault.itm via log_fault
-Q [1322] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+P [1321] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+S [1323] send log_fault.itm via log_fault
+Q [1324] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.3.1.5`):  no theorem.  As a theorem
@@ -7756,9 +7756,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::baso.3.1
 By: reduce succession
-P [1322] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
-S [1324] assign issued_basal_over := true
-Q [676] << true >>
+P [1324] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+S [1326] assign issued_basal_over := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::baso.3.1.6`):  no theorem.  As a theorem
@@ -7775,7 +7775,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo
 By: reduce succession
-P [1330] << (bolus_overinfusion@now and (exists v~Item that
+P [1332] << (bolus_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -7988,8 +7988,8 @@ P [1330] << (bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1335] accept AadlEvent via bolus_overinfusion
-Q [1336] << bolus_overinfusion@now >>
+S [1337] accept AadlEvent via bolus_overinfusion
+Q [1338] << bolus_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.1`):  no theorem.  As a theorem
@@ -8006,9 +8006,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo
 By: reduce succession
-P [1336] << bolus_overinfusion@now >>
-S [1337] send new AadlEvent() via pump_at_KVO_rate
-Q [1338] << bolus_overinfusion@now >>
+P [1338] << bolus_overinfusion@now >>
+S [1339] send new AadlEvent() via pump_at_KVO_rate
+Q [1340] << bolus_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.2`):  no theorem.  As a theorem
@@ -8025,10 +8025,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1338] << bolus_overinfusion@now
+P [1340] << bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_over,now]] = true)) >>
-S [1340] assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion
-Q [1341] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1342] assign currentAlarm := iPCA_Types::AlarmType::bolus_overinfusion
+Q [1343] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.3.1.1`):  no theorem.  As a theorem
@@ -8045,9 +8045,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1341] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1343] assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion
-Q [1344] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1343] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1345] assign alarm.itm.value := iPCA_Types::AlarmType::bolus_overinfusion
+Q [1346] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
 ```
 
@@ -8065,10 +8065,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1344] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1346] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion >>
-S [1347] send alarm.itm via alarm
-Q [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1349] send alarm.itm via alarm
+Q [1350] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.3.1.3`):  no theorem.  As a theorem
@@ -8085,10 +8085,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1350] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1350] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1352] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1352] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+Q [1354] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.3.1.4`):  no theorem.  As a theorem
@@ -8105,9 +8105,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1352] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
-S [1354] send log_fault.itm via log_fault
-Q [1355] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+P [1354] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+S [1356] send log_fault.itm via log_fault
+Q [1357] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.3.1.5`):  no theorem.  As a theorem
@@ -8124,9 +8124,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolo.3.1
 By: reduce succession
-P [1355] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
-S [1357] assign issued_bolus_over := true
-Q [676] << true >>
+P [1357] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+S [1359] assign issued_bolus_over := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolo.3.1.6`):  no theorem.  As a theorem
@@ -8143,7 +8143,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo
 By: reduce succession
-P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
+P [1365] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
                                       I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -8356,8 +8356,8 @@ P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1368] accept AadlEvent via square_bolus_overinfusion
-Q [1369] << square_bolus_overinfusion@now >>
+S [1370] accept AadlEvent via square_bolus_overinfusion
+Q [1371] << square_bolus_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.1`):  no theorem.  As a theorem
@@ -8374,9 +8374,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo
 By: reduce succession
-P [1369] << square_bolus_overinfusion@now >>
-S [1370] send new AadlEvent() via pump_at_KVO_rate
-Q [1371] << square_bolus_overinfusion@now >>
+P [1371] << square_bolus_overinfusion@now >>
+S [1372] send new AadlEvent() via pump_at_KVO_rate
+Q [1373] << square_bolus_overinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.2`):  no theorem.  As a theorem
@@ -8393,10 +8393,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1371] << square_bolus_overinfusion@now
+P [1373] << square_bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_over,now]] = true)) >>
-S [1373] assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion
-Q [1374] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1375] assign currentAlarm := iPCA_Types::AlarmType::square_bolus_overinfusion
+Q [1376] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.3.1.1`):  no theorem.  As a theorem
@@ -8413,9 +8413,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1374] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1376] assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion
-Q [1377] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1376] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1378] assign alarm.itm.value := iPCA_Types::AlarmType::square_bolus_overinfusion
+Q [1379] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
@@ -8433,10 +8433,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1377] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1379] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion >>
-S [1380] send alarm.itm via alarm
-Q [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1382] send alarm.itm via alarm
+Q [1383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.3.1.3`):  no theorem.  As a theorem
@@ -8453,10 +8453,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1383] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1385] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1385] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+Q [1387] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.3.1.4`):  no theorem.  As a theorem
@@ -8473,9 +8473,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1385] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1387] send log_fault.itm via log_fault
-Q [1388] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+P [1387] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1389] send log_fault.itm via log_fault
+Q [1390] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.3.1.5`):  no theorem.  As a theorem
@@ -8492,9 +8492,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbo.3.1
 By: reduce succession
-P [1388] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1390] assign issued_square_bolus_over := true
-Q [676] << true >>
+P [1390] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1392] assign issued_square_bolus_over := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbo.3.1.6`):  no theorem.  As a theorem
@@ -8511,7 +8511,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu
 By: reduce succession
-P [1396] << (basal_underinfusion@now and (exists v~Item that
+P [1398] << (basal_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -8724,8 +8724,8 @@ P [1396] << (basal_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1401] accept AadlEvent via basal_underinfusion
-Q [1402] << basal_underinfusion@now >>
+S [1403] accept AadlEvent via basal_underinfusion
+Q [1404] << basal_underinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.1`):  no theorem.  As a theorem
@@ -8742,10 +8742,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1402] << basal_underinfusion@now
+P [1404] << basal_underinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_under,now]] = true)) >>
-S [1404] assign currentWarning := iPCA_Types::WarningType::basal_underinfusion
-Q [1405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1406] assign currentWarning := iPCA_Types::WarningType::basal_underinfusion
+Q [1407] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.1`):  no theorem.  As a theorem
@@ -8762,9 +8762,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1407] assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion
-Q [1408] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1407] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1409] assign warning.itm.value := iPCA_Types::WarningType::basal_underinfusion
+Q [1410] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
 ```
 
@@ -8782,10 +8782,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1408] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1410] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::basal_underinfusion >>
-S [1411] send warning.itm via warning
-Q [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1413] send warning.itm via warning
+Q [1414] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.3`):  no theorem.  As a theorem
@@ -8802,10 +8802,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1414] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1414] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1416] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1416] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+Q [1418] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.4`):  no theorem.  As a theorem
@@ -8822,9 +8822,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1416] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
-S [1418] send log_fault.itm via log_fault
-Q [1419] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+P [1418] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+S [1420] send log_fault.itm via log_fault
+Q [1421] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.5`):  no theorem.  As a theorem
@@ -8841,9 +8841,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::basu.2.1
 By: reduce succession
-P [1419] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
-S [1421] assign issued_basal_under := true
-Q [676] << true >>
+P [1421] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+S [1423] assign issued_basal_under := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::basu.2.1.6`):  no theorem.  As a theorem
@@ -8860,7 +8860,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu
 By: reduce succession
-P [1427] << (bolus_underinfusion@now and (exists v~Item that
+P [1429] << (bolus_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -9073,8 +9073,8 @@ P [1427] << (bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1432] accept AadlEvent via bolus_underinfusion
-Q [1433] << bolus_underinfusion@now >>
+S [1434] accept AadlEvent via bolus_underinfusion
+Q [1435] << bolus_underinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.1`):  no theorem.  As a theorem
@@ -9091,10 +9091,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1433] << bolus_underinfusion@now
+P [1435] << bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_under,now]] = true)) >>
-S [1435] assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion
-Q [1436] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1437] assign currentWarning := iPCA_Types::WarningType::bolus_underinfusion
+Q [1438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.1`):  no theorem.  As a theorem
@@ -9111,9 +9111,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1436] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1438] assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion
-Q [1439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1440] assign warning.itm.value := iPCA_Types::WarningType::bolus_underinfusion
+Q [1441] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
 ```
 
@@ -9131,10 +9131,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1441] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::bolus_underinfusion >>
-S [1442] send warning.itm via warning
-Q [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1444] send warning.itm via warning
+Q [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.3`):  no theorem.  As a theorem
@@ -9151,10 +9151,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1445] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1447] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1447] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+Q [1449] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.4`):  no theorem.  As a theorem
@@ -9171,9 +9171,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1447] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
-S [1449] send log_fault.itm via log_fault
-Q [1450] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+P [1449] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+S [1451] send log_fault.itm via log_fault
+Q [1452] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.5`):  no theorem.  As a theorem
@@ -9190,9 +9190,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::bolu.2.1
 By: reduce succession
-P [1450] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
-S [1452] assign issued_bolus_under := true
-Q [676] << true >>
+P [1452] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+S [1454] assign issued_bolus_under := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::bolu.2.1.6`):  no theorem.  As a theorem
@@ -9209,7 +9209,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu
 By: reduce succession
-P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
+P [1460] << (square_bolus_underinfusion@now and (exists v~Item that
                   v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9421,8 +9421,8 @@ P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1463] accept AadlEvent via square_bolus_underinfusion
-Q [1464] << square_bolus_underinfusion@now >>
+S [1465] accept AadlEvent via square_bolus_underinfusion
+Q [1466] << square_bolus_underinfusion@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.1`):  no theorem.  As a theorem
@@ -9439,10 +9439,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1464] << square_bolus_underinfusion@now
+P [1466] << square_bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_under,now]] = true)) >>
-S [1466] assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion
-Q [1467] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1468] assign currentWarning := iPCA_Types::WarningType::square_bolus_underinfusion
+Q [1469] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.1`):  no theorem.  As a theorem
@@ -9459,9 +9459,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1467] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1469] assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion
-Q [1470] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1469] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1471] assign warning.itm.value := iPCA_Types::WarningType::square_bolus_underinfusion
+Q [1472] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
@@ -9479,10 +9479,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1470] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1472] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion >>
-S [1473] send warning.itm via warning
-Q [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1475] send warning.itm via warning
+Q [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.3`):  no theorem.  As a theorem
@@ -9499,10 +9499,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1476] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
+P [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1478] assign log_fault.itm.value := new iPCA_Types::FaultRecord(
              currentAlarm, currentWarning, seconds(localClock.currentTime))
-Q [1478] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+Q [1480] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.4`):  no theorem.  As a theorem
@@ -9519,9 +9519,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1478] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
-S [1480] send log_fault.itm via log_fault
-Q [1481] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+P [1480] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+S [1482] send log_fault.itm via log_fault
+Q [1483] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.5`):  no theorem.  As a theorem
@@ -9538,9 +9538,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::sbu.2.1
 By: reduce succession
-P [1481] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
-S [1483] assign issued_square_bolus_under := true
-Q [676] << true >>
+P [1483] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+S [1485] assign issued_square_bolus_under := true
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::sbu.2.1.6`):  no theorem.  As a theorem
@@ -9557,7 +9557,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::reset
 By: reduce succession
-P [1489] << (cp_reset_alarm@now and (exists v~Item that
+P [1491] << (cp_reset_alarm@now and (exists v~Item that
                                        v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9769,8 +9769,8 @@ P [1489] << (cp_reset_alarm@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1494] accept AadlEvent via cp_reset_alarm
-Q [677] << true >>
+S [1496] accept AadlEvent via cp_reset_alarm
+Q [679] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::reset.1`):  no theorem.  As a theorem
@@ -9787,7 +9787,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::stop
 By: reduce succession
-P [1499] << (stop_button_pressed@now and (exists v~Item that
+P [1501] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -10000,8 +10000,8 @@ P [1499] << (stop_button_pressed@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1504] accept AadlEvent via stop_button_pressed
-Q [677] << true >>
+S [1506] accept AadlEvent via stop_button_pressed
+Q [679] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::stop.1`):  no theorem.  As a theorem
@@ -10018,9 +10018,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1509] << true >>
-S [1513] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
-Q [1514] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+P [1511] << true >>
+S [1515] assign currentAlarm := iPCA_Types::AlarmType::No_Alarm
+Q [1516] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.1`):  no theorem.  As a theorem
@@ -10037,9 +10037,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1514] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
-S [1516] assign currentWarning := iPCA_Types::WarningType::No_Warning
-Q [1517] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+P [1516] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [1518] assign currentWarning := iPCA_Types::WarningType::No_Warning
+Q [1519] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.2`):  no theorem.  As a theorem
@@ -10056,9 +10056,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1517] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-S [1519] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
-Q [1520] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+P [1519] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [1521] assign alarm.itm.value := iPCA_Types::AlarmType::No_Alarm
+Q [1522] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.3`):  no theorem.  As a theorem
@@ -10075,9 +10075,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1520] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [1522] send alarm.itm via alarm
-Q [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+P [1522] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1524] send alarm.itm via alarm
+Q [1525] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.4`):  no theorem.  As a theorem
@@ -10094,9 +10094,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [1525] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
-Q [1526] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+P [1525] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1527] assign warning.itm.value := iPCA_Types::WarningType::No_Warning
+Q [1528] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.5`):  no theorem.  As a theorem
@@ -10113,9 +10113,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1526] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [1528] send warning.itm via warning
-Q [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+P [1528] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1530] send warning.itm via warning
+Q [1531] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.6`):  no theorem.  As a theorem
@@ -10132,9 +10132,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [1531] assign issued_max_dose := false
-Q [1532] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
+P [1531] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1533] assign issued_max_dose := false
+Q [1534] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.7`):  no theorem.  As a theorem
@@ -10151,9 +10151,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1532] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
-S [1533] assign issued_defective_battery := false
-Q [1534] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
+P [1534] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
+S [1535] assign issued_defective_battery := false
+Q [1536] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.8`):  no theorem.  As a theorem
@@ -10170,9 +10170,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1534] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
-S [1536] assign issued_low_battery := false
-Q [1537] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
+P [1536] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
+S [1538] assign issued_low_battery := false
+Q [1539] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.9`):  no theorem.  As a theorem
@@ -10189,9 +10189,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1537] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
-S [1539] assign issued_voltage_oor := false
-Q [1540] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
+P [1539] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
+S [1541] assign issued_voltage_oor := false
+Q [1542] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.10`):  no theorem.  As a theorem
@@ -10208,9 +10208,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1540] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
-S [1542] assign issued_supply_failure := false
-Q [1543] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
+P [1542] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
+S [1544] assign issued_supply_failure := false
+Q [1545] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.11`):  no theorem.  As a theorem
@@ -10227,9 +10227,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1543] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
-S [1545] assign issued_battery_backup := false
-Q [1546] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
+P [1545] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
+S [1547] assign issued_battery_backup := false
+Q [1548] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.12`):  no theorem.  As a theorem
@@ -10246,9 +10246,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1546] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
-S [1548] assign issued_basal_over := false
-Q [1549] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
+P [1548] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
+S [1550] assign issued_basal_over := false
+Q [1551] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.13`):  no theorem.  As a theorem
@@ -10265,9 +10265,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1549] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
-S [1551] assign issued_bolus_over := false
-Q [1552] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
+P [1551] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
+S [1553] assign issued_bolus_over := false
+Q [1554] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.14`):  no theorem.  As a theorem
@@ -10284,9 +10284,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1552] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
-S [1554] assign issued_square_bolus_over := false
-Q [1555] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
+P [1554] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
+S [1556] assign issued_square_bolus_over := false
+Q [1557] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.15`):  no theorem.  As a theorem
@@ -10303,9 +10303,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1555] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
-S [1557] assign issued_basal_under := false
-Q [1558] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
+P [1557] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
+S [1559] assign issued_basal_under := false
+Q [1560] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.16`):  no theorem.  As a theorem
@@ -10322,9 +10322,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1558] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
-S [1560] assign issued_bolus_under := false
-Q [1561] << I[[Alarm_Thread::issued_bolus_under,now]] = false >>
+P [1560] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
+S [1562] assign issued_bolus_under := false
+Q [1563] << I[[Alarm_Thread::issued_bolus_under,now]] = false >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.17`):  no theorem.  As a theorem
@@ -10341,9 +10341,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::clear
 By: reduce succession
-P [1561] << I[[Alarm_Thread::issued_bolus_under,now]] = false >>
-S [1563] assign issued_square_bolus_under := false
-Q [676] << true >>
+P [1563] << I[[Alarm_Thread::issued_bolus_under,now]] = false >>
+S [1565] assign issued_square_bolus_under := false
+Q [678] << true >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::clear.18`):  no theorem.  As a theorem
@@ -10360,7 +10360,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alarm_Thread.i::quit_normal
 By: reduce succession
-P [1568] << (quit@now and (exists v~Item that
+P [1570] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -10572,8 +10572,8 @@ P [1568] << (quit@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1573] accept AadlEvent via quit
-Q [1574] << quit@now >>
+S [1575] accept AadlEvent via quit
+Q [1576] << quit@now >>
 ```
 
 Reduced in `AT_2` (its obligations derived from `Alarm_Thread.i::quit_normal.1`):  no theorem.  As a theorem

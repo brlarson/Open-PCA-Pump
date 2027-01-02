@@ -149,6 +149,10 @@ package iPCA_Drug_Library {
       doc /* the library loaded has DRUG_LIBRARY's records:  BLESS's value semantics, where
         * dl = DRUG_LIBRARY gives dl[j].code = DRUG_LIBRARY[j].code;  SFS's featureAccess has no
         * such law, equal values not making their features equal */}
+    @Assert{k=AssertKind::'assume'; f="<< NDF(DLS()) implies "+
+      "I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true >>";
+      doc /* what the ghost DRUG_NOT_IN_LIBRARY is, which Alarm_Thread assumes when told:  no record
+        * of the library has the drug code (2027-01-01) */}
 
     // BLESS variables
     attribute dl : iPCA_Types::DrugLibrary { doc /* the drug library;  BLESS := null */ }

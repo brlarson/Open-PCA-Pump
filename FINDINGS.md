@@ -1,7 +1,7 @@
 # Findings
 
 Errors found in the pump's design, requirements and use case maps while its artifacts were being
-linked to each other, in the last days of December 2026: what was wrong, how it was found, and what
+linked to each other, in the last days of December 2026, and since: what was wrong, how it was found, and what
 was done. None had contradicted a proof. Each thread that had a specification met it; the errors lay
 between the specifications, or in what nothing specified.
 
@@ -19,6 +19,9 @@ testing, as nothing has been built.
 | 7 | [Start, after an alarm, was logged as resuming](#7-start-after-an-alarm-was-logged-as-resuming) | drawing EC13's map | `7d32be2`, `6f121e4` |
 | 8 | [Nothing compares the vial with the label scanned](#8-nothing-compares-the-vial-with-the-label-scanned) | writing the error model | **not fixed** |
 | 9 | [A requirement contradicted the design](#9-a-requirement-contradicted-the-design) | citing a new theorem | `6f121e4` |
+| 10 | [An alarm stopped the pump, but not its controller](#10-an-alarm-stopped-the-pump-but-not-its-controller) | looking for endless loops | 2027-01-01 |
+| 11 | [The failure LED was never lit](#11-the-failure-led-was-never-lit) | looking for endless loops | 2027-01-01 |
+| 12 | [Nobody guaranteed what the alarms assume](#12-nobody-guaranteed-what-the-alarms-assume) | correcting a check | 2027-01-01 |
 
 ## 1. The pump never began to infuse
 
@@ -136,6 +139,60 @@ exception. After an alarm it deliberately does not (finding 7).
 
 **Fixed.** The requirement has the exception. This departs from the original Requirements, as a comment there
 says.
+
+## 10. An alarm stopped the pump, but not its controller
+
+**Wrong.** `Alarm_Thread`'s `stop_pumping_completely` was connected to the mechanical pump's `halt`, and to
+nothing else. `Rate_Controller` and `Boss_Thread` have transitions for it, but on their port came only the
+network's stop. So the pump halted while `Rate_Controller` still commanded the rate it had, and
+`Boss_Thread` still thought it was infusing.
+
+**Found** by following each event from thread to thread, to see whether any could go round for ever. None
+can.
+
+**Fixed.** `PCA_Alarm_Process.i` has the connection `spo`, to the operation subsystem. The rest of the way was
+there already.
+
+**Now proved.** `StopPump.alarm_thread_tells_operation`: whatever stops the pump by an alarm arrives at both.
+
+## 11. The failure LED was never lit
+
+**Wrong.** `Failure_LED` waits for an event at `illuminate`, as its BLESS does (`on dispatch illuminate`), but
+`illuminate` was a data port, as in the AADL, and no event arrives at a data port. So the one transition that
+lights the LED was never taken. It was proved correct: whenever it was taken, the light was right.
+
+**Found** by the same check, which also lists transitions that can never be taken, and confirmed by executing
+the LED.
+
+**Fixed.** `illuminate` is an event port, by which the error detector says that hardware has failed. The LED is
+dark at first. When it hears the event it lights, and stays lit.
+
+**Now proved.** `FL.FL_correct`: in the state `lit`, which hearing the event leads to, the LED is lit and
+hardware has failed. Its port `light` now guarantees that it is lit only if hardware has failed. Before, it
+also said that it is lit whenever hardware has failed, which an event, that takes time to arrive, cannot give.
+
+## 12. Nobody guaranteed what the alarms assume
+
+**Wrong.** What a thread assumes of an event must follow from what the sender guarantees. For 20 events that
+other parts send `Alarm_Thread`, no obligation had been written to prove it. VCgen stopped following a connection
+where a feature group was passed on whole. With that corrected, nine of them could not be proved:
+
+- maximum dose, hard limit and drug not in library: the sender guaranteed a formula, and `Alarm_Thread`
+  assumed a ghost that nothing said was the same;
+- priming failure: `Boss_Thread` guaranteed nothing;
+- air in line, the upstream and downstream occlusions, and an overheated pump: the devices guaranteed nothing;
+- reset: `Alarm_Thread` assumed that there was no alarm and no warning. The clinician resets an alarm because there is one.
+
+Nor could what the patient assumes of the flow from the board's tube connector, of which the connector said nothing.
+
+**Found** by sorting out which of `Alarm_Thread`'s assumptions no obligation covered, after the loop check.
+
+**Fixed.** Each of the first four senders says what its ghost means, as others did for `LONG_PAUSE` and
+`DRUG_IN_LAST_HOUR`. `Boss_Thread` guarantees `PRIME_FAIL`. The four devices and the connector have contracts,
+which are relied on, not proved. The assumption about reset is gone; no proof needed it.
+
+**Now proved.** All 88 obligations of the whole system (`SYS`), 24 more than before. VCgen warns when a thread assumes
+something of a port that no connection leads to.
 
 ## Smaller ones
 

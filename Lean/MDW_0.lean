@@ -22,8 +22,8 @@ namespace MDW_0.Max_Drug_Per_Hour_Watcher.i
 `P implies Q` at every instant `now`.
 
 ```
-P [137] << LAST_HOUR() >>
-S [136] ->
+P [141] << LAST_HOUR() >>
+S [140] ->
 Q [106] << WINDOW(0) >>
 ``` -/
 theorem watching_invariant : holds (cond% << watching_invariant :  :
@@ -31,6 +31,9 @@ theorem watching_invariant : holds (cond% << watching_invariant :  :
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -87,9 +90,9 @@ theorem watching_invariant : holds (cond% << watching_invariant :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [139] << WINDOW(1) >>
-S [138] ->
-Q [156] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
+P [143] << WINDOW(1) >>
+S [142] ->
+Q [160] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]))
            or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
@@ -99,6 +102,9 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -146,9 +152,9 @@ theorem check_max_serban : holds (cond% << check_max_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [141] << WINDOW(1) >>
-S [140] ->
-Q [174] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
+P [145] << WINDOW(1) >>
+S [144] ->
+Q [178] << (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95)
            or (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
@@ -158,6 +164,9 @@ theorem check_near_serban : holds (cond% << check_near_serban :  :
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -205,9 +214,9 @@ theorem check_near_serban : holds (cond% << check_near_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [143] << WINDOW(1) >>
-S [142] ->
-Q [194] << (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600)
+P [147] << WINDOW(1) >>
+S [146] ->
+Q [198] << (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600)
            or (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600) >>
 ``` -/
 theorem sample_serban : holds (cond% << sample_serban :  :
@@ -215,6 +224,9 @@ theorem sample_serban : holds (cond% << sample_serban :  :
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -255,7 +267,7 @@ theorem sample_serban : holds (cond% << sample_serban :  :
     ((I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) or
       (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  obtain ⟨hRate, -, -, ⟨m, k, hm, hk, h0k⟩, -, -, -, hSPH⟩ := hA
+  obtain ⟨hRate, -, -, -, ⟨m, k, hm, hk, h0k⟩, -, -, -, hSPH⟩ := hA
   obtain ⟨-, -, -, hle⟩ := hP
   -- at most 3600 samples, a natural number k:  fewer, or 3600
   have hN : _ = (3600 : ℕ) := (congrArg valNat hSPH).trans (valNat_ofInt 3600)
@@ -274,17 +286,20 @@ theorem sample_serban : holds (cond% << sample_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [131] << I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 0
+P [135] << I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 0
                and realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) = 0 and (forall s~Nat are
                      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-s) = 0) >>
-S [147] ->
-Q [137] << LAST_HOUR() >>
+S [151] ->
+Q [141] << LAST_HOUR() >>
 ``` -/
 theorem begin : holds (cond% << begin :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -339,7 +354,7 @@ theorem begin : holds (cond% << begin :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [137] << (((forall s~Nat are
+P [141] << (((forall s~Nat are
                 s < (valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]))
                     implies realOf(I[[Max_Drug_Per_Hour_Watcher::samples,now]]#(s + 1)) =
                     (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-((s + 0) + 1)))
@@ -357,14 +372,17 @@ P [137] << (((forall s~Nat are
            and (forall u~Instant in birth(watching) ., now are
                   not ElapsedSince(watching,realOf(I[[Max_Drug_Per_Hour_Watcher::period_s,u]]),u))
                       >>
-S [151] ->
-Q [139] << WINDOW(1) >>
+S [155] ->
+Q [143] << WINDOW(1) >>
 ``` -/
 theorem each_second : holds (cond% << each_second : watching~Occurrence :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -428,16 +446,16 @@ Max_Drug_Per_Hour_Watcher.i: <<M(check_max) and x>> A <<M(check_near)>> for at_m
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [139] << WINDOW(1)
+P [143] << WINDOW(1)
            and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
-S [160] first start;
+S [164] first start;
         then assign at_max_drug_per_hour.itm.value := true {
           @Assert{k=AssertKind::post;
             f="<< WINDOW(1) and PATIENT_AT_MAX_DRUG_PER_HOUR() >>";} }
         then send at_max_drug_per_hour.itm via at_max_drug_per_hour;
         then done;
-Q [141] << WINDOW(1) >>
+Q [145] << WINDOW(1) >>
 ```
 
 Reduced in `MDW_1` (its obligations derived from `Max_Drug_Per_Hour_Watcher.i::at_max`):  no theorem.  As a theorem
@@ -450,17 +468,20 @@ effect by its action's rules from `MDW_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [139] << WINDOW(1)
+P [143] << WINDOW(1)
            and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]])) >>
-S [169] ->
-Q [141] << WINDOW(1) >>
+S [173] ->
+Q [145] << WINDOW(1) >>
 ``` -/
 theorem below_max : holds (cond% << below_max :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -519,16 +540,16 @@ Max_Drug_Per_Hour_Watcher.i: <<M(check_near) and x>> A <<M(sample)>> for near_ma
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [141] << WINDOW(1)
+P [145] << WINDOW(1)
            and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) >=
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
-S [179] first start;
+S [183] first start;
         then assign near_max_drug_per_hour.itm.value := true {
           @Assert{k=AssertKind::post;
             f="<< WINDOW(1) and PATIENT_NEAR_MAX_DRUG_PER_HOUR() >>";} }
         then send near_max_drug_per_hour.itm via near_max_drug_per_hour;
         then done;
-Q [143] << WINDOW(1) >>
+Q [147] << WINDOW(1) >>
 ```
 
 Reduced in `MDW_1` (its obligations derived from `Max_Drug_Per_Hour_Watcher.i::near_max`):  no theorem.  As a theorem
@@ -541,17 +562,20 @@ effect by its action's rules from `MDW_1`'s obligations, as a proof of the part 
 `P implies Q` at every instant `now`.
 
 ```
-P [141] << WINDOW(1)
+P [145] << WINDOW(1)
            and (realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]) <
                realOf(I[[max_drug_per_hour::itm::value,now]]) * 0.95) >>
-S [188] ->
-Q [143] << WINDOW(1) >>
+S [192] ->
+Q [147] << WINDOW(1) >>
 ``` -/
 theorem below_near : holds (cond% << below_near :  :
     ((realOf(I[[infusion_flow_rate::itm::value,now]]) = (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^0)
       and (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) =
       (realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))^0) and
       (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) = realOf(I[[Max_Drug_Per_Hour_Watcher::total,now]]))
+      and ((((sumof i~Nat in 1 .. valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) that
+      (realOf(I[[iPCA_Assertions::INFUSION_RATE,now]]))^(-i))) >= realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]))
+      implies I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true)
       and (0 <= I[[Max_Drug_Per_Hour_Watcher::num_samples,now]])
       and (realOf(I[[infusion_flow_rate::itm::value,now]]) = ((if
       (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::SafetyStopPump
@@ -610,9 +634,9 @@ Max_Drug_Per_Hour_Watcher.i: <<M(sample) and x>> A <<M(watching)>> for fill: sam
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [143] << WINDOW(1)
+P [147] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] < 3600) >>
-S [198] first start;
+S [202] first start;
         then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
@@ -641,7 +665,7 @@ S [198] first start;
               "valNat(I[[iPCA_Properties::Samples_Per_Hour,now]]) >>";} }
         then assign num_samples := num_samples + 1;
         then done;
-Q [137] << LAST_HOUR() >>
+Q [141] << LAST_HOUR() >>
 ```
 
 Reduced in `MDW_1` (its obligations derived from `Max_Drug_Per_Hour_Watcher.i::fill`):  no theorem.  As a theorem
@@ -656,9 +680,9 @@ Max_Drug_Per_Hour_Watcher.i: <<M(sample) and x>> A <<M(watching)>> for slide: sa
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [143] << WINDOW(1)
+P [147] << WINDOW(1)
            and (I[[Max_Drug_Per_Hour_Watcher::num_samples,now]] = 3600) >>
-S [234] first start;
+S [238] first start;
         then assign total := total + infusion_flow_rate.itm.value * 1 [SI::s] - samples#(num_samples) * 1 [SI::s] {
           @Assert{k=AssertKind::post;
             f="<< HOLD(valNat(I[[Max_Drug_Per_Hour_Watcher::num_samples,now]]), 1) and "+
@@ -679,7 +703,7 @@ S [234] first start;
         then assign samples := (infusion_flow_rate.itm.value,
           subsequence(samples, 1, (num_samples - 1) as Positive));
         then done;
-Q [137] << LAST_HOUR() >>
+Q [141] << LAST_HOUR() >>
 ```
 
 Reduced in `MDW_1` (its obligations derived from `Max_Drug_Per_Hour_Watcher.i::slide`):  no theorem.  As a theorem

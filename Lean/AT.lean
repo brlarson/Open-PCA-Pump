@@ -47,7 +47,6 @@ structure Env where
   bubble : Occurrence
   door_opened : Occurrence
   priming_failure : Occurrence
-  cp_reset_alarm : Occurrence
   drug_not_in_library : Occurrence
   defective_btty : Occurrence
   low_battery_warning : Occurrence
@@ -76,8 +75,6 @@ structure Env where
   AIR_IN_LINE : KerML.Root.Element
   DOOR_OPEN : KerML.Root.Element
   PRIME_FAIL : KerML.Root.Element
-  NO_ALARM : KerML.Root.Element
-  NO_WARNING : KerML.Root.Element
   DRUG_NOT_IN_LIBRARY : KerML.Root.Element
   BATTERY_VOLTAGE : KerML.Root.Element
   Defective_Battery_Voltage : KerML.Root.Element
@@ -120,6 +117,9 @@ structure Env where
   LAST_ACTION_A : KerML.Root.Element
   currentAlarm : KerML.Root.Element
   currentWarning : KerML.Root.Element
+  NO_ALARM : KerML.Root.Element
+  NO_WARNING : KerML.Root.Element
+  cp_reset_alarm : Occurrence
   stop_button_pressed : Occurrence
   quit : Occurrence
   incomingBuffer : KerML.Root.Element
@@ -153,28 +153,26 @@ structure Env where
     condNow → Assert.DSLEq.eq (Get iPCA_Assertions DOOR_OPEN condNow) trueItem) (Assert.DSLAnd.conj
     (interpAt (Assert.DSLCond.toCond priming_failure) condNow → Assert.DSLEq.eq (Get iPCA_Assertions
     PRIME_FAIL condNow) trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
-    cp_reset_alarm) condNow → Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions NO_ALARM
-    condNow) trueItem) (Assert.DSLEq.eq (Get iPCA_Assertions NO_WARNING condNow) trueItem))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond drug_not_in_library) condNow →
-    Assert.DSLEq.eq (Get iPCA_Assertions DRUG_NOT_IN_LIBRARY condNow) trueItem) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond defective_btty) condNow → Assert.DSLLt.lt (realOf (Get
-    iPCA_Assertions BATTERY_VOLTAGE condNow)) (realOf (Get iPCA_Properties Defective_Battery_Voltage
-    condNow))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond low_battery_warning) condNow →
+    drug_not_in_library) condNow → Assert.DSLEq.eq (Get iPCA_Assertions DRUG_NOT_IN_LIBRARY condNow)
+    trueItem) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond defective_btty) condNow →
     Assert.DSLLt.lt (realOf (Get iPCA_Assertions BATTERY_VOLTAGE condNow)) (realOf (Get
-    iPCA_Properties Low_Battery_Voltage condNow))) (Assert.DSLAnd.conj (interpAt
-    (Assert.DSLCond.toCond voltage_oor) condNow → Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get
-    iPCA_Assertions POWER_VOLTAGE condNow)) (realOf (Get iPCA_Properties Minimum_Power_Voltage
-    condNow))) (Assert.DSLLt.lt (realOf (Get iPCA_Properties Maximum_Power_Voltage condNow)) (realOf
-    (Get iPCA_Assertions POWER_VOLTAGE condNow)))) (Assert.DSLAnd.conj (interpAt
-    (Assert.DSLCond.toCond supply_failure) condNow → Assert.DSLLt.lt (realOf (Get iPCA_Assertions
-    POWER_VOLTAGE condNow)) (realOf (Get iPCA_Properties Power_Failure_Voltage condNow)))
-    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond battery_backup) condNow → Assert.DSLLt.lt
-    (0 : ℕ) (realOf (Get iPCA_Assertions BATTERY_CURRENT condNow))) (Assert.DSLAnd.conj (interpAt
-    (Assert.DSLCond.toCond no_power) condNow → Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get
-    iPCA_Assertions BATTERY_VOLTAGE condNow)) (realOf (Get iPCA_Properties Defective_Battery_Voltage
-    condNow))) (Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get iPCA_Assertions POWER_VOLTAGE
-    condNow)) (realOf (Get iPCA_Properties Minimum_Power_Voltage condNow))) (Assert.DSLLt.lt (realOf
-    (Get iPCA_Properties Maximum_Power_Voltage condNow)) (realOf (Get iPCA_Assertions POWER_VOLTAGE
+    iPCA_Properties Defective_Battery_Voltage condNow))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond low_battery_warning) condNow → Assert.DSLLt.lt (realOf (Get
+    iPCA_Assertions BATTERY_VOLTAGE condNow)) (realOf (Get iPCA_Properties Low_Battery_Voltage
+    condNow))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond voltage_oor) condNow →
+    Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get iPCA_Assertions POWER_VOLTAGE condNow)) (realOf
+    (Get iPCA_Properties Minimum_Power_Voltage condNow))) (Assert.DSLLt.lt (realOf (Get
+    iPCA_Properties Maximum_Power_Voltage condNow)) (realOf (Get iPCA_Assertions POWER_VOLTAGE
+    condNow)))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond supply_failure) condNow →
+    Assert.DSLLt.lt (realOf (Get iPCA_Assertions POWER_VOLTAGE condNow)) (realOf (Get
+    iPCA_Properties Power_Failure_Voltage condNow))) (Assert.DSLAnd.conj (interpAt
+    (Assert.DSLCond.toCond battery_backup) condNow → Assert.DSLLt.lt (0 : ℕ) (realOf (Get
+    iPCA_Assertions BATTERY_CURRENT condNow))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond
+    no_power) condNow → Assert.DSLAnd.conj (Assert.DSLLt.lt (realOf (Get iPCA_Assertions
+    BATTERY_VOLTAGE condNow)) (realOf (Get iPCA_Properties Defective_Battery_Voltage condNow)))
+    (Assert.DSLOr.disj (Assert.DSLLt.lt (realOf (Get iPCA_Assertions POWER_VOLTAGE condNow)) (realOf
+    (Get iPCA_Properties Minimum_Power_Voltage condNow))) (Assert.DSLLt.lt (realOf (Get
+    iPCA_Properties Maximum_Power_Voltage condNow)) (realOf (Get iPCA_Assertions POWER_VOLTAGE
     condNow))))) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond basal_overinfusion) condNow →
     Assert.DSLEq.eq (Get iPCA_Assertions BASAL_OVER_INFUSION condNow) trueItem) (Assert.DSLAnd.conj
     (interpAt (Assert.DSLCond.toCond bolus_overinfusion) condNow → Assert.DSLEq.eq (Get
@@ -236,7 +234,7 @@ structure Env where
     "LastAction" "ResumeSquareBolus")) then enumItem "PumpingMode" "Clinician_Bolus" else if
     Assert.DSLEq.eq (Get iPCA_Assertions LAST_ACTION_A condNow) (enumItem "LastAction"
     "StartPriming") then enumItem "PumpingMode" "Priming" else enumItem "PumpingMode"
-    "Basal")))))))))))))))))))))))))))))))))))))))))
+    "Basal"))))))))))))))))))))))))))))))))))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -3532,7 +3530,7 @@ open AT_2.Alarm_Thread.i in
 section
 theorem «tri:go.1.1» (e : Env) (a : Occurrence) (h : «sem:go.1.1» e a) :
     Triple (M_powerOn e) a («go.1.1/Q» e) :=
-  reduce_assignment h (fun t h => («go.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («go.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:go.1.2» (e : Env) (a : Occurrence) (h : «sem:go.1.2» e a) :
     Triple («go.1.1/Q» e) a (fun _ => True) :=
@@ -3544,7 +3542,7 @@ theorem «tri:go.1» (e : Env) (a : Occurrence) (h : «sem:go.1» e a) :
 
 theorem «tri:go.2.1» (e : Env) (a : Occurrence) (h : «sem:go.2.1» e a) :
     Triple (M_powerOn e) a («go.2.1/Q» e) :=
-  reduce_assignment h (fun t h => («go.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («go.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:go.2.2» (e : Env) (a : Occurrence) (h : «sem:go.2.2» e a) :
     Triple («go.2.1/Q» e) a (fun _ => True) :=
@@ -3565,7 +3563,7 @@ theorem «tri:md.1» (e : Env) (a : Occurrence) (h : «sem:md.1» e a) :
 theorem «tri:md.2» (e : Env) (a : Occurrence) (h : «sem:md.2» e a) :
     Triple («md.1/Q» e) a («md.1/Q» e) :=
   (reduce_send_event_port (M := («md.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («md.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («md.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:md.3» (e : Env) (a : Occurrence) (h : «sem:md.3» e a) :
     Triple («md.1/Q» e) a (fun _ => True) :=
@@ -3581,20 +3579,20 @@ theorem «tri:bw.1» (e : Env) (a : Occurrence) (h : «sem:bw.1» e a) :
 
 theorem «tri:bw.2» (e : Env) (a : Occurrence) (h : «sem:bw.2» e a) :
     Triple («bw.1/Q» e) a («bw.2/Q» e) :=
-  reduce_assignment h (fun t h => («bw.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bw.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bw.3» (e : Env) (a : Occurrence) (h : «sem:bw.3» e a) :
     Triple («bw.2/Q» e) a («bw.3/Q» e) :=
-  reduce_assignment h (fun t h => («bw.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bw.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bw.4» (e : Env) (a : Occurrence) (h : «sem:bw.4» e a) :
     Triple («bw.3/Q» e) a («bw.2/Q» e) :=
   (reduce_send_event_port (M := («bw.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bw.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bw.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bw.5» (e : Env) (a : Occurrence) (h : «sem:bw.5» e a) :
     Triple («bw.2/Q» e) a («bw.5/Q» e) :=
-  reduce_assignment h (fun t h => («bw.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bw.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bw.6» (e : Env) (a : Occurrence) (h : «sem:bw.6» e a) :
     Triple («bw.5/Q» e) a (fun _ => True) :=
@@ -3610,20 +3608,20 @@ theorem «tri:hlv.1» (e : Env) (a : Occurrence) (h : «sem:hlv.1» e a) :
 
 theorem «tri:hlv.2» (e : Env) (a : Occurrence) (h : «sem:hlv.2» e a) :
     Triple («hlv.1/Q» e) a («hlv.2/Q» e) :=
-  reduce_assignment h (fun t h => («hlv.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («hlv.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:hlv.3» (e : Env) (a : Occurrence) (h : «sem:hlv.3» e a) :
     Triple («hlv.2/Q» e) a («hlv.3/Q» e) :=
-  reduce_assignment h (fun t h => («hlv.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («hlv.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:hlv.4» (e : Env) (a : Occurrence) (h : «sem:hlv.4» e a) :
     Triple («hlv.3/Q» e) a («hlv.2/Q» e) :=
   (reduce_send_event_port (M := («hlv.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («hlv.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («hlv.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:hlv.5» (e : Env) (a : Occurrence) (h : «sem:hlv.5» e a) :
     Triple («hlv.2/Q» e) a («hlv.5/Q» e) :=
-  reduce_assignment h (fun t h => («hlv.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («hlv.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:hlv.6» (e : Env) (a : Occurrence) (h : «sem:hlv.6» e a) :
     Triple («hlv.5/Q» e) a (fun _ => True) :=
@@ -3639,20 +3637,20 @@ theorem «tri:dnl.1» (e : Env) (a : Occurrence) (h : «sem:dnl.1» e a) :
 
 theorem «tri:dnl.2» (e : Env) (a : Occurrence) (h : «sem:dnl.2» e a) :
     Triple («dnl.1/Q» e) a («dnl.2/Q» e) :=
-  reduce_assignment h (fun t h => («dnl.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dnl.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dnl.3» (e : Env) (a : Occurrence) (h : «sem:dnl.3» e a) :
     Triple («dnl.2/Q» e) a («dnl.3/Q» e) :=
-  reduce_assignment h (fun t h => («dnl.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dnl.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dnl.4» (e : Env) (a : Occurrence) (h : «sem:dnl.4» e a) :
     Triple («dnl.3/Q» e) a («dnl.2/Q» e) :=
   (reduce_send_event_port (M := («dnl.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («dnl.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («dnl.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:dnl.5» (e : Env) (a : Occurrence) (h : «sem:dnl.5» e a) :
     Triple («dnl.2/Q» e) a («dnl.5/Q» e) :=
-  reduce_assignment h (fun t h => («dnl.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dnl.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dnl.6» (e : Env) (a : Occurrence) (h : «sem:dnl.6» e a) :
     Triple («dnl.5/Q» e) a (fun _ => True) :=
@@ -3668,20 +3666,20 @@ theorem «tri:sec.1» (e : Env) (a : Occurrence) (h : «sem:sec.1» e a) :
 
 theorem «tri:sec.2» (e : Env) (a : Occurrence) (h : «sem:sec.2» e a) :
     Triple («sec.1/Q» e) a («sec.2/Q» e) :=
-  reduce_assignment h (fun t h => («sec.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («sec.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:sec.3» (e : Env) (a : Occurrence) (h : «sem:sec.3» e a) :
     Triple («sec.2/Q» e) a («sec.3/Q» e) :=
-  reduce_assignment h (fun t h => («sec.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («sec.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:sec.4» (e : Env) (a : Occurrence) (h : «sem:sec.4» e a) :
     Triple («sec.3/Q» e) a («sec.2/Q» e) :=
   (reduce_send_event_port (M := («sec.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («sec.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («sec.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:sec.5» (e : Env) (a : Occurrence) (h : «sem:sec.5» e a) :
     Triple («sec.2/Q» e) a («sec.5/Q» e) :=
-  reduce_assignment h (fun t h => («sec.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («sec.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:sec.6» (e : Env) (a : Occurrence) (h : «sem:sec.6» e a) :
     Triple («sec.5/Q» e) a (fun _ => True) :=
@@ -3698,24 +3696,24 @@ theorem «tri:er.1» (e : Env) (a : Occurrence) (h : «sem:er.1» e a) :
 theorem «tri:er.2» (e : Env) (a : Occurrence) (h : «sem:er.2» e a) :
     Triple («er.1/Q» e) a («er.1/Q» e) :=
   (reduce_send_event_port (M := («er.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («er.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («er.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:er.3» (e : Env) (a : Occurrence) (h : «sem:er.3» e a) :
     Triple («er.1/Q» e) a («er.3/Q» e) :=
-  reduce_assignment h (fun t h => («er.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («er.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:er.4» (e : Env) (a : Occurrence) (h : «sem:er.4» e a) :
     Triple («er.3/Q» e) a («er.4/Q» e) :=
-  reduce_assignment h (fun t h => («er.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («er.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:er.5» (e : Env) (a : Occurrence) (h : «sem:er.5» e a) :
     Triple («er.4/Q» e) a («er.3/Q» e) :=
   (reduce_send_event_port (M := («er.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («er.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («er.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:er.6» (e : Env) (a : Occurrence) (h : «sem:er.6» e a) :
     Triple («er.3/Q» e) a («er.6/Q» e) :=
-  reduce_assignment h (fun t h => («er.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («er.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:er.7» (e : Env) (a : Occurrence) (h : «sem:er.7» e a) :
     Triple («er.6/Q» e) a (fun _ => True) :=
@@ -3732,24 +3730,24 @@ theorem «tri:lr.1» (e : Env) (a : Occurrence) (h : «sem:lr.1» e a) :
 theorem «tri:lr.2» (e : Env) (a : Occurrence) (h : «sem:lr.2» e a) :
     Triple («lr.1/Q» e) a («lr.1/Q» e) :=
   (reduce_send_event_port (M := («lr.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lr.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («lr.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lr.3» (e : Env) (a : Occurrence) (h : «sem:lr.3» e a) :
     Triple («lr.1/Q» e) a («lr.3/Q» e) :=
-  reduce_assignment h (fun t h => («lr.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lr.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lr.4» (e : Env) (a : Occurrence) (h : «sem:lr.4» e a) :
     Triple («lr.3/Q» e) a («lr.4/Q» e) :=
-  reduce_assignment h (fun t h => («lr.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lr.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lr.5» (e : Env) (a : Occurrence) (h : «sem:lr.5» e a) :
     Triple («lr.4/Q» e) a («lr.3/Q» e) :=
   (reduce_send_event_port (M := («lr.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lr.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («lr.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lr.6» (e : Env) (a : Occurrence) (h : «sem:lr.6» e a) :
     Triple («lr.3/Q» e) a («lr.6/Q» e) :=
-  reduce_assignment h (fun t h => («lr.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lr.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lr.7» (e : Env) (a : Occurrence) (h : «sem:lr.7» e a) :
     Triple («lr.6/Q» e) a (fun _ => True) :=
@@ -3765,20 +3763,20 @@ theorem «tri:pf.1» (e : Env) (a : Occurrence) (h : «sem:pf.1» e a) :
 
 theorem «tri:pf.2» (e : Env) (a : Occurrence) (h : «sem:pf.2» e a) :
     Triple («pf.1/Q» e) a («pf.2/Q» e) :=
-  reduce_assignment h (fun t h => («pf.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («pf.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:pf.3» (e : Env) (a : Occurrence) (h : «sem:pf.3» e a) :
     Triple («pf.2/Q» e) a («pf.3/Q» e) :=
-  reduce_assignment h (fun t h => («pf.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («pf.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:pf.4» (e : Env) (a : Occurrence) (h : «sem:pf.4» e a) :
     Triple («pf.3/Q» e) a («pf.2/Q» e) :=
   (reduce_send_event_port (M := («pf.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («pf.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («pf.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:pf.5» (e : Env) (a : Occurrence) (h : «sem:pf.5» e a) :
     Triple («pf.2/Q» e) a («pf.5/Q» e) :=
-  reduce_assignment h (fun t h => («pf.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («pf.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:pf.6» (e : Env) (a : Occurrence) (h : «sem:pf.6» e a) :
     Triple («pf.5/Q» e) a (fun _ => True) :=
@@ -3795,24 +3793,24 @@ theorem «tri:ph.1» (e : Env) (a : Occurrence) (h : «sem:ph.1» e a) :
 theorem «tri:ph.2» (e : Env) (a : Occurrence) (h : «sem:ph.2» e a) :
     Triple («ph.1/Q» e) a («ph.1/Q» e) :=
   (reduce_send_event_port (M := («ph.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («ph.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («ph.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:ph.3» (e : Env) (a : Occurrence) (h : «sem:ph.3» e a) :
     Triple («ph.1/Q» e) a («ph.3/Q» e) :=
-  reduce_assignment h (fun t h => («ph.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ph.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ph.4» (e : Env) (a : Occurrence) (h : «sem:ph.4» e a) :
     Triple («ph.3/Q» e) a («ph.4/Q» e) :=
-  reduce_assignment h (fun t h => («ph.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ph.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ph.5» (e : Env) (a : Occurrence) (h : «sem:ph.5» e a) :
     Triple («ph.4/Q» e) a («ph.3/Q» e) :=
   (reduce_send_event_port (M := («ph.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («ph.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («ph.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:ph.6» (e : Env) (a : Occurrence) (h : «sem:ph.6» e a) :
     Triple («ph.3/Q» e) a («ph.6/Q» e) :=
-  reduce_assignment h (fun t h => («ph.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ph.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ph.7» (e : Env) (a : Occurrence) (h : «sem:ph.7» e a) :
     Triple («ph.6/Q» e) a (fun _ => True) :=
@@ -3833,7 +3831,7 @@ theorem «tri:btlo.1» (e : Env) (a : Occurrence) (h : «sem:btlo.1» e a) :
 theorem «tri:btlo.2» (e : Env) (a : Occurrence) (h : «sem:btlo.2» e a) :
     Triple («btlo.1/Q» e) a («btlo.1/Q» e) :=
   (reduce_send_event_port (M := («btlo.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («btlo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («btlo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:btlo.3» (e : Env) (a : Occurrence) (h : «sem:btlo.3» e a) :
     Triple («btlo.1/Q» e) a (fun _ => True) :=
@@ -3862,7 +3860,7 @@ theorem «tri:np.1» (e : Env) (a : Occurrence) (h : «sem:np.1» e a) :
 theorem «tri:np.2» (e : Env) (a : Occurrence) (h : «sem:np.2» e a) :
     Triple («np.1/Q» e) a («np.1/Q» e) :=
   (reduce_send_event_port (M := («np.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («np.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («np.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:np» (e : Env) (a : Occurrence) (h : «sem:np» e a) :
     Triple («np.1/Q» e) a (fun _ => True) :=
@@ -3875,24 +3873,24 @@ theorem «tri:uso.1» (e : Env) (a : Occurrence) (h : «sem:uso.1» e a) :
 theorem «tri:uso.2» (e : Env) (a : Occurrence) (h : «sem:uso.2» e a) :
     Triple («uso.1/Q» e) a («uso.1/Q» e) :=
   (reduce_send_event_port (M := («uso.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («uso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («uso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:uso.3» (e : Env) (a : Occurrence) (h : «sem:uso.3» e a) :
     Triple («uso.1/Q» e) a («uso.3/Q» e) :=
-  reduce_assignment h (fun t h => («uso.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («uso.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:uso.4» (e : Env) (a : Occurrence) (h : «sem:uso.4» e a) :
     Triple («uso.3/Q» e) a («uso.4/Q» e) :=
-  reduce_assignment h (fun t h => («uso.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («uso.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:uso.5» (e : Env) (a : Occurrence) (h : «sem:uso.5» e a) :
     Triple («uso.4/Q» e) a («uso.3/Q» e) :=
   (reduce_send_event_port (M := («uso.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («uso.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («uso.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:uso.6» (e : Env) (a : Occurrence) (h : «sem:uso.6» e a) :
     Triple («uso.3/Q» e) a («uso.6/Q» e) :=
-  reduce_assignment h (fun t h => («uso.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («uso.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:uso.7» (e : Env) (a : Occurrence) (h : «sem:uso.7» e a) :
     Triple («uso.6/Q» e) a (fun _ => True) :=
@@ -3909,24 +3907,24 @@ theorem «tri:dso.1» (e : Env) (a : Occurrence) (h : «sem:dso.1» e a) :
 theorem «tri:dso.2» (e : Env) (a : Occurrence) (h : «sem:dso.2» e a) :
     Triple («dso.1/Q» e) a («dso.1/Q» e) :=
   (reduce_send_event_port (M := («dso.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («dso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («dso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:dso.3» (e : Env) (a : Occurrence) (h : «sem:dso.3» e a) :
     Triple («dso.1/Q» e) a («dso.3/Q» e) :=
-  reduce_assignment h (fun t h => («dso.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dso.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dso.4» (e : Env) (a : Occurrence) (h : «sem:dso.4» e a) :
     Triple («dso.3/Q» e) a («dso.4/Q» e) :=
-  reduce_assignment h (fun t h => («dso.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dso.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dso.5» (e : Env) (a : Occurrence) (h : «sem:dso.5» e a) :
     Triple («dso.4/Q» e) a («dso.3/Q» e) :=
   (reduce_send_event_port (M := («dso.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («dso.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («dso.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:dso.6» (e : Env) (a : Occurrence) (h : «sem:dso.6» e a) :
     Triple («dso.3/Q» e) a («dso.6/Q» e) :=
-  reduce_assignment h (fun t h => («dso.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dso.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dso.7» (e : Env) (a : Occurrence) (h : «sem:dso.7» e a) :
     Triple («dso.6/Q» e) a (fun _ => True) :=
@@ -3943,24 +3941,24 @@ theorem «tri:bub.1» (e : Env) (a : Occurrence) (h : «sem:bub.1» e a) :
 theorem «tri:bub.2» (e : Env) (a : Occurrence) (h : «sem:bub.2» e a) :
     Triple («bub.1/Q» e) a («bub.1/Q» e) :=
   (reduce_send_event_port (M := («bub.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bub.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bub.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bub.3» (e : Env) (a : Occurrence) (h : «sem:bub.3» e a) :
     Triple («bub.1/Q» e) a («bub.3/Q» e) :=
-  reduce_assignment h (fun t h => («bub.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bub.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bub.4» (e : Env) (a : Occurrence) (h : «sem:bub.4» e a) :
     Triple («bub.3/Q» e) a («bub.4/Q» e) :=
-  reduce_assignment h (fun t h => («bub.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bub.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bub.5» (e : Env) (a : Occurrence) (h : «sem:bub.5» e a) :
     Triple («bub.4/Q» e) a («bub.3/Q» e) :=
   (reduce_send_event_port (M := («bub.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bub.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bub.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bub.6» (e : Env) (a : Occurrence) (h : «sem:bub.6» e a) :
     Triple («bub.3/Q» e) a («bub.6/Q» e) :=
-  reduce_assignment h (fun t h => («bub.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («bub.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:bub.7» (e : Env) (a : Occurrence) (h : «sem:bub.7» e a) :
     Triple («bub.6/Q» e) a (fun _ => True) :=
@@ -3981,24 +3979,24 @@ theorem «tri:ass.1» (e : Env) (a : Occurrence) (h : «sem:ass.1» e a) :
 theorem «tri:ass.2» (e : Env) (a : Occurrence) (h : «sem:ass.2» e a) :
     Triple («ass.1/Q» e) a («ass.1/Q» e) :=
   (reduce_send_event_port (M := («ass.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («ass.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («ass.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:ass.3» (e : Env) (a : Occurrence) (h : «sem:ass.3» e a) :
     Triple («ass.1/Q» e) a («ass.3/Q» e) :=
-  reduce_assignment h (fun t h => («ass.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ass.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ass.4» (e : Env) (a : Occurrence) (h : «sem:ass.4» e a) :
     Triple («ass.3/Q» e) a («ass.4/Q» e) :=
-  reduce_assignment h (fun t h => («ass.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ass.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ass.5» (e : Env) (a : Occurrence) (h : «sem:ass.5» e a) :
     Triple («ass.4/Q» e) a («ass.3/Q» e) :=
   (reduce_send_event_port (M := («ass.4/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («ass.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («ass.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:ass.6» (e : Env) (a : Occurrence) (h : «sem:ass.6» e a) :
     Triple («ass.3/Q» e) a («ass.6/Q» e) :=
-  reduce_assignment h (fun t h => («ass.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («ass.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:ass.7» (e : Env) (a : Occurrence) (h : «sem:ass.7» e a) :
     Triple («ass.6/Q» e) a (fun _ => True) :=
@@ -4014,25 +4012,25 @@ theorem «tri:lp.1» (e : Env) (a : Occurrence) (h : «sem:lp.1» e a) :
 
 theorem «tri:lp.2» (e : Env) (a : Occurrence) (h : «sem:lp.2» e a) :
     Triple («lp.1/Q» e) a («lp.2/Q» e) :=
-  reduce_assignment h (fun t h => («lp.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lp.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.3» (e : Env) (a : Occurrence) (h : «sem:lp.3» e a) :
     Triple («lp.2/Q» e) a («lp.3/Q» e) :=
-  reduce_assignment h (fun t h => («lp.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lp.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.4» (e : Env) (a : Occurrence) (h : «sem:lp.4» e a) :
     Triple («lp.3/Q» e) a («lp.2/Q» e) :=
   (reduce_send_event_port (M := («lp.3/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lp.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («lp.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lp.5» (e : Env) (a : Occurrence) (h : «sem:lp.5» e a) :
     Triple («lp.2/Q» e) a («lp.5/Q» e) :=
-  reduce_assignment h (fun t h => («lp.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («lp.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:lp.6» (e : Env) (a : Occurrence) (h : «sem:lp.6» e a) :
     Triple («lp.5/Q» e) a («lp.1/Q» e) :=
   (reduce_send_event_port (M := («lp.5/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («lp.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («lp.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:lp.7» (e : Env) (a : Occurrence) (h : «sem:lp.7» e a) :
     Triple («lp.1/Q» e) a (fun _ => True) :=
@@ -4049,7 +4047,7 @@ theorem «tri:baso.1» (e : Env) (a : Occurrence) (h : «sem:baso.1» e a) :
 theorem «tri:baso.2» (e : Env) (a : Occurrence) (h : «sem:baso.2» e a) :
     Triple («baso.1/Q» e) a («baso.1/Q» e) :=
   (reduce_send_event_port (M := («baso.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («baso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («baso.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:baso.3» (e : Env) (a : Occurrence) (h : «sem:baso.3» e a) :
     Triple («baso.1/Q» e) a (fun _ => True) :=
@@ -4066,7 +4064,7 @@ theorem «tri:bolo.1» (e : Env) (a : Occurrence) (h : «sem:bolo.1» e a) :
 theorem «tri:bolo.2» (e : Env) (a : Occurrence) (h : «sem:bolo.2» e a) :
     Triple («bolo.1/Q» e) a («bolo.1/Q» e) :=
   (reduce_send_event_port (M := («bolo.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («bolo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («bolo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:bolo.3» (e : Env) (a : Occurrence) (h : «sem:bolo.3» e a) :
     Triple («bolo.1/Q» e) a (fun _ => True) :=
@@ -4083,7 +4081,7 @@ theorem «tri:sbo.1» (e : Env) (a : Occurrence) (h : «sem:sbo.1» e a) :
 theorem «tri:sbo.2» (e : Env) (a : Occurrence) (h : «sem:sbo.2» e a) :
     Triple («sbo.1/Q» e) a («sbo.1/Q» e) :=
   (reduce_send_event_port (M := («sbo.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («sbo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («sbo.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:sbo.3» (e : Env) (a : Occurrence) (h : «sem:sbo.3» e a) :
     Triple («sbo.1/Q» e) a (fun _ => True) :=
@@ -4115,73 +4113,73 @@ theorem «tri:stop» (e : Env) (a : Occurrence) (h : «sem:stop» e a) :
 
 theorem «tri:clear.1» (e : Env) (a : Occurrence) (h : «sem:clear.1» e a) :
     Triple (fun _ => True) a («clear.1/Q» e) :=
-  reduce_assignment h (fun t h => («clear.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t)))
+  reduce_assignment h (fun t h => («clear.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t)))
 
 theorem «tri:clear.2» (e : Env) (a : Occurrence) (h : «sem:clear.2» e a) :
     Triple («clear.1/Q» e) a («clear.2/Q» e) :=
-  reduce_assignment h (fun t h => («clear.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.3» (e : Env) (a : Occurrence) (h : «sem:clear.3» e a) :
     Triple («clear.2/Q» e) a («go.1.1/Q» e) :=
-  reduce_assignment h (fun t h => («clear.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.4» (e : Env) (a : Occurrence) (h : «sem:clear.4» e a) :
     Triple («go.1.1/Q» e) a («go.1.1/Q» e) :=
   (reduce_send_event_port (M := («go.1.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («clear.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («clear.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:clear.5» (e : Env) (a : Occurrence) (h : «sem:clear.5» e a) :
     Triple («go.1.1/Q» e) a («go.2.1/Q» e) :=
-  reduce_assignment h (fun t h => («clear.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.5.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.6» (e : Env) (a : Occurrence) (h : «sem:clear.6» e a) :
     Triple («go.2.1/Q» e) a («go.2.1/Q» e) :=
   (reduce_send_event_port (M := («go.2.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («clear.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («clear.6.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:clear.7» (e : Env) (a : Occurrence) (h : «sem:clear.7» e a) :
     Triple («go.2.1/Q» e) a («clear.7/Q» e) :=
-  reduce_assignment h (fun t h => («clear.7.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.7.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.8» (e : Env) (a : Occurrence) (h : «sem:clear.8» e a) :
     Triple («clear.7/Q» e) a («clear.8/Q» e) :=
-  reduce_assignment h (fun t h => («clear.8.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.8.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.9» (e : Env) (a : Occurrence) (h : «sem:clear.9» e a) :
     Triple («clear.8/Q» e) a («clear.9/Q» e) :=
-  reduce_assignment h (fun t h => («clear.9.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.9.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.10» (e : Env) (a : Occurrence) (h : «sem:clear.10» e a) :
     Triple («clear.9/Q» e) a («clear.10/Q» e) :=
-  reduce_assignment h (fun t h => («clear.10.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.10.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.11» (e : Env) (a : Occurrence) (h : «sem:clear.11» e a) :
     Triple («clear.10/Q» e) a («clear.11/Q» e) :=
-  reduce_assignment h (fun t h => («clear.11.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.11.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.12» (e : Env) (a : Occurrence) (h : «sem:clear.12» e a) :
     Triple («clear.11/Q» e) a («clear.12/Q» e) :=
-  reduce_assignment h (fun t h => («clear.12.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.12.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.13» (e : Env) (a : Occurrence) (h : «sem:clear.13» e a) :
     Triple («clear.12/Q» e) a («clear.13/Q» e) :=
-  reduce_assignment h (fun t h => («clear.13.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.13.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.14» (e : Env) (a : Occurrence) (h : «sem:clear.14» e a) :
     Triple («clear.13/Q» e) a («clear.14/Q» e) :=
-  reduce_assignment h (fun t h => («clear.14.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.14.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.15» (e : Env) (a : Occurrence) (h : «sem:clear.15» e a) :
     Triple («clear.14/Q» e) a («clear.15/Q» e) :=
-  reduce_assignment h (fun t h => («clear.15.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.15.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.16» (e : Env) (a : Occurrence) (h : «sem:clear.16» e a) :
     Triple («clear.15/Q» e) a («clear.16/Q» e) :=
-  reduce_assignment h (fun t h => («clear.16.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.16.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.17» (e : Env) (a : Occurrence) (h : «sem:clear.17» e a) :
     Triple («clear.16/Q» e) a («clear.17/Q» e) :=
-  reduce_assignment h (fun t h => («clear.17.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («clear.17.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:clear.18» (e : Env) (a : Occurrence) (h : «sem:clear.18» e a) :
     Triple («clear.17/Q» e) a (fun _ => True) :=
@@ -4232,7 +4230,7 @@ theorem «out:go.2.2@go» (e : Env) (a : Occurrence) (h : «sem:go» e a) (hP : 
 
 theorem «out:md.2@md.2» (e : Env) (a : Occurrence) (h : «sem:md.2» e a) (hP : («md.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («md.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («md.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:md.2@md» (e : Env) (a : Occurrence) (h : «sem:md» e a) (hP : («md.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -4355,7 +4353,7 @@ theorem «out:sec.6@sec» (e : Env) (a : Occurrence) (h : «sem:sec» e a) (hP :
 
 theorem «out:er.2@er.2» (e : Env) (a : Occurrence) (h : «sem:er.2» e a) (hP : («er.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («er.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («er.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:er.2@er» (e : Env) (a : Occurrence) (h : «sem:er» e a) (hP : («er.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4396,7 +4394,7 @@ theorem «out:er.7@er» (e : Env) (a : Occurrence) (h : «sem:er» e a) (hP : (�
 
 theorem «out:lr.2@lr.2» (e : Env) (a : Occurrence) (h : «sem:lr.2» e a) (hP : («lr.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («lr.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («lr.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:lr.2@lr» (e : Env) (a : Occurrence) (h : «sem:lr» e a) (hP : («lr.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -4465,7 +4463,7 @@ theorem «out:pf.6@pf» (e : Env) (a : Occurrence) (h : «sem:pf» e a) (hP : (�
 
 theorem «out:ph.2@ph.2» (e : Env) (a : Occurrence) (h : «sem:ph.2» e a) (hP : («ph.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («ph.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («ph.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:ph.2@ph» (e : Env) (a : Occurrence) (h : «sem:ph» e a) (hP : («ph.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4506,7 +4504,7 @@ theorem «out:ph.7@ph» (e : Env) (a : Occurrence) (h : «sem:ph» e a) (hP : (�
 
 theorem «out:btlo.2@btlo.2» (e : Env) (a : Occurrence) (h : «sem:btlo.2» e a) (hP : («btlo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («btlo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («btlo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:btlo.2@btlo» (e : Env) (a : Occurrence) (h : «sem:btlo» e a) (hP : («btlo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -4517,7 +4515,7 @@ theorem «out:btlo.2@btlo» (e : Env) (a : Occurrence) (h : «sem:btlo» e a) (h
 
 theorem «out:np.2@np.2» (e : Env) (a : Occurrence) (h : «sem:np.2» e a) (hP : («np.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («np.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («np.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:np.2@np» (e : Env) (a : Occurrence) (h : «sem:np» e a) (hP : («np.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4528,7 +4526,7 @@ theorem «out:np.2@np» (e : Env) (a : Occurrence) (h : «sem:np» e a) (hP : (�
 
 theorem «out:uso.2@uso.2» (e : Env) (a : Occurrence) (h : «sem:uso.2» e a) (hP : («uso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («uso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («uso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:uso.2@uso» (e : Env) (a : Occurrence) (h : «sem:uso» e a) (hP : («uso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4569,7 +4567,7 @@ theorem «out:uso.7@uso» (e : Env) (a : Occurrence) (h : «sem:uso» e a) (hP :
 
 theorem «out:dso.2@dso.2» (e : Env) (a : Occurrence) (h : «sem:dso.2» e a) (hP : («dso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («dso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («dso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:dso.2@dso» (e : Env) (a : Occurrence) (h : «sem:dso» e a) (hP : («dso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4610,7 +4608,7 @@ theorem «out:dso.7@dso» (e : Env) (a : Occurrence) (h : «sem:dso» e a) (hP :
 
 theorem «out:bub.2@bub.2» (e : Env) (a : Occurrence) (h : «sem:bub.2» e a) (hP : («bub.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («bub.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bub.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bub.2@bub» (e : Env) (a : Occurrence) (h : «sem:bub» e a) (hP : («bub.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4651,7 +4649,7 @@ theorem «out:bub.7@bub» (e : Env) (a : Occurrence) (h : «sem:bub» e a) (hP :
 
 theorem «out:ass.2@ass.2» (e : Env) (a : Occurrence) (h : «sem:ass.2» e a) (hP : («ass.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
-  ⟨a, h.2, («ass.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («ass.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:ass.2@ass» (e : Env) (a : Occurrence) (h : «sem:ass» e a) (hP : («ass.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.stop_pumping_completely (effectiveEnd snd) ∧ («stop_pumping_completely/M» e) (birth snd) :=
@@ -4720,7 +4718,7 @@ theorem «out:lp.6@lp» (e : Env) (a : Occurrence) (h : «sem:lp» e a) (hP : (�
 
 theorem «out:baso.2@baso.2» (e : Env) (a : Occurrence) (h : «sem:baso.2» e a) (hP : («baso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («baso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («baso.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:baso.2@baso» (e : Env) (a : Occurrence) (h : «sem:baso» e a) (hP : («baso.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -4731,7 +4729,7 @@ theorem «out:baso.2@baso» (e : Env) (a : Occurrence) (h : «sem:baso» e a) (h
 
 theorem «out:bolo.2@bolo.2» (e : Env) (a : Occurrence) (h : «sem:bolo.2» e a) (hP : («bolo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («bolo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («bolo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:bolo.2@bolo» (e : Env) (a : Occurrence) (h : «sem:bolo» e a) (hP : («bolo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -4742,7 +4740,7 @@ theorem «out:bolo.2@bolo» (e : Env) (a : Occurrence) (h : «sem:bolo» e a) (h
 
 theorem «out:sbo.2@sbo.2» (e : Env) (a : Occurrence) (h : «sem:sbo.2» e a) (hP : («sbo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
-  ⟨a, h.2, («sbo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («sbo.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:sbo.2@sbo» (e : Env) (a : Occurrence) (h : «sem:sbo» e a) (hP : («sbo.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.pump_at_KVO_rate (effectiveEnd snd) ∧ («pump_at_KVO_rate/M» e) (birth snd) :=
@@ -5033,39 +5031,39 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:go» e eff hs (hc (hpre _ hP))
   · -- md:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.md o t → («md.1/Q» e) t := fun t h => («md.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.md o t → («md.1/Q» e) t := fun t h => («md.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:md» e eff hs (hc (hpre _ hP))
   · -- bw:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.bw o t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.bw o t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:bw» e eff hs (hc (hpre _ hP))
   · -- hlv:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.hlv o t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.hlv o t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:hlv» e eff hs (hc (hpre _ hP))
   · -- dnl:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dnl o t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.dnl o t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:dnl» e eff hs (hc (hpre _ hP))
   · -- sec:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.sec o t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.sec o t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:sec» e eff hs (hc (hpre _ hP))
   · -- er:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.er o t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.er o t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:er» e eff hs (hc (hpre _ hP))
   · -- lr:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.lr o t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.lr o t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:lr» e eff hs (hc (hpre _ hP))
   · -- pf:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.pf o t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.pf o t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:pf» e eff hs (hc (hpre _ hP))
   · -- ph:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.ph o t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.ph o t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:ph» e eff hs (hc (hpre _ hP))
   · -- d:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -5073,7 +5071,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:d» e eff hs (hc (hpre _ hP))
   · -- btlo:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.btlo o t → («btlo.1/Q» e) t := fun t h => («btlo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.btlo o t → («btlo.1/Q» e) t := fun t h => («btlo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:btlo» e eff hs (hc (hpre _ hP))
   · -- voo:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -5089,19 +5087,19 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:bbu» e eff hs (hc (hpre _ hP))
   · -- np:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.np o t → («np.1/Q» e) t := fun t h => («np.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.np o t → («np.1/Q» e) t := fun t h => («np.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:np» e eff hs (hc (hpre _ hP))
   · -- uso:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.uso o t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.uso o t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:uso» e eff hs (hc (hpre _ hP))
   · -- dso:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dso o t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.dso o t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:dso» e eff hs (hc (hpre _ hP))
   · -- bub:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.bub o t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.bub o t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:bub» e eff hs (hc (hpre _ hP))
   · -- door:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -5109,23 +5107,23 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:door» e eff hs (hc (hpre _ hP))
   · -- ass:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.ass o t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.ass o t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:ass» e eff hs (hc (hpre _ hP))
   · -- lp:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.lp o t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.lp o t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:lp» e eff hs (hc (hpre _ hP))
   · -- baso:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.baso o t → («baso.1/Q» e) t := fun t h => («baso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.baso o t → («baso.1/Q» e) t := fun t h => («baso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:baso» e eff hs (hc (hpre _ hP))
   · -- bolo:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.bolo o t → («bolo.1/Q» e) t := fun t h => («bolo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.bolo o t → («bolo.1/Q» e) t := fun t h => («bolo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:bolo» e eff hs (hc (hpre _ hP))
   · -- sbo:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.sbo o t → («sbo.1/Q» e) t := fun t h => («sbo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.sbo o t → («sbo.1/Q» e) t := fun t h => («sbo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:sbo» e eff hs (hc (hpre _ hP))
   · -- basu:  normal -> normal
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -5231,7 +5229,7 @@ theorem «sends:md.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.md (r.stateOcc i) t → («md.1/Q» e) t := fun t h => («md.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.md (r.stateOcc i) t → («md.1/Q» e) t := fun t h => («md.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:md.2@md» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5245,7 +5243,7 @@ theorem «sends:bw.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bw (r.stateOcc i) t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bw (r.stateOcc i) t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bw.4@bw» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5259,7 +5257,7 @@ theorem «sends:bw.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bw (r.stateOcc i) t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bw (r.stateOcc i) t → («bw.1/Q» e) t := fun t h => («bw.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bw.6@bw» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5273,7 +5271,7 @@ theorem «sends:hlv.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.hlv (r.stateOcc i) t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.hlv (r.stateOcc i) t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:hlv.4@hlv» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5287,7 +5285,7 @@ theorem «sends:hlv.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.hlv (r.stateOcc i) t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.hlv (r.stateOcc i) t → («hlv.1/Q» e) t := fun t h => («hlv.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:hlv.6@hlv» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5301,7 +5299,7 @@ theorem «sends:dnl.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.dnl (r.stateOcc i) t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.dnl (r.stateOcc i) t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:dnl.4@dnl» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5315,7 +5313,7 @@ theorem «sends:dnl.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.dnl (r.stateOcc i) t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.dnl (r.stateOcc i) t → («dnl.1/Q» e) t := fun t h => («dnl.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:dnl.6@dnl» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5329,7 +5327,7 @@ theorem «sends:sec.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.sec (r.stateOcc i) t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.sec (r.stateOcc i) t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:sec.4@sec» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5343,7 +5341,7 @@ theorem «sends:sec.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.sec (r.stateOcc i) t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.sec (r.stateOcc i) t → («sec.1/Q» e) t := fun t h => («sec.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:sec.6@sec» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5357,7 +5355,7 @@ theorem «sends:er.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:er.2@er» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5371,7 +5369,7 @@ theorem «sends:er.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:er.5@er» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5385,7 +5383,7 @@ theorem «sends:er.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.er (r.stateOcc i) t → («er.1/Q» e) t := fun t h => («er.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:er.7@er» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5399,7 +5397,7 @@ theorem «sends:lr.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:lr.2@lr» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5413,7 +5411,7 @@ theorem «sends:lr.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:lr.5@lr» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5427,7 +5425,7 @@ theorem «sends:lr.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.lr (r.stateOcc i) t → («lr.1/Q» e) t := fun t h => («lr.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:lr.7@lr» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5441,7 +5439,7 @@ theorem «sends:pf.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.pf (r.stateOcc i) t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.pf (r.stateOcc i) t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:pf.4@pf» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5455,7 +5453,7 @@ theorem «sends:pf.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.pf (r.stateOcc i) t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.pf (r.stateOcc i) t → («pf.1/Q» e) t := fun t h => («pf.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:pf.6@pf» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5469,7 +5467,7 @@ theorem «sends:ph.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ph.2@ph» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5483,7 +5481,7 @@ theorem «sends:ph.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ph.5@ph» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5497,7 +5495,7 @@ theorem «sends:ph.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ph (r.stateOcc i) t → («ph.1/Q» e) t := fun t h => («ph.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ph.7@ph» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5511,7 +5509,7 @@ theorem «sends:btlo.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.btlo (r.stateOcc i) t → («btlo.1/Q» e) t := fun t h => («btlo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.btlo (r.stateOcc i) t → («btlo.1/Q» e) t := fun t h => («btlo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:btlo.2@btlo» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5525,7 +5523,7 @@ theorem «sends:np.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.np (r.stateOcc i) t → («np.1/Q» e) t := fun t h => («np.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.np (r.stateOcc i) t → («np.1/Q» e) t := fun t h => («np.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:np.2@np» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5539,7 +5537,7 @@ theorem «sends:uso.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:uso.2@uso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5553,7 +5551,7 @@ theorem «sends:uso.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:uso.5@uso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5567,7 +5565,7 @@ theorem «sends:uso.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.uso (r.stateOcc i) t → («uso.1/Q» e) t := fun t h => («uso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:uso.7@uso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5581,7 +5579,7 @@ theorem «sends:dso.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:dso.2@dso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5595,7 +5593,7 @@ theorem «sends:dso.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:dso.5@dso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5609,7 +5607,7 @@ theorem «sends:dso.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.dso (r.stateOcc i) t → («dso.1/Q» e) t := fun t h => («dso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:dso.7@dso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5623,7 +5621,7 @@ theorem «sends:bub.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bub.2@bub» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5637,7 +5635,7 @@ theorem «sends:bub.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bub.5@bub» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5651,7 +5649,7 @@ theorem «sends:bub.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bub (r.stateOcc i) t → («bub.1/Q» e) t := fun t h => («bub.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bub.7@bub» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5665,7 +5663,7 @@ theorem «sends:ass.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ass.2@ass» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5679,7 +5677,7 @@ theorem «sends:ass.5» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ass.5@ass» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5693,7 +5691,7 @@ theorem «sends:ass.7» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.ass (r.stateOcc i) t → («ass.1/Q» e) t := fun t h => («ass.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:ass.7@ass» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5707,7 +5705,7 @@ theorem «sends:lp.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:lp.4@lp» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5721,7 +5719,7 @@ theorem «sends:lp.6» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.lp (r.stateOcc i) t → («lp.1/Q» e) t := fun t h => («lp.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:lp.6@lp» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5735,7 +5733,7 @@ theorem «sends:baso.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.baso (r.stateOcc i) t → («baso.1/Q» e) t := fun t h => («baso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.baso (r.stateOcc i) t → («baso.1/Q» e) t := fun t h => («baso.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:baso.2@baso» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5749,7 +5747,7 @@ theorem «sends:bolo.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.bolo (r.stateOcc i) t → («bolo.1/Q» e) t := fun t h => («bolo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.bolo (r.stateOcc i) t → («bolo.1/Q» e) t := fun t h => («bolo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:bolo.2@bolo» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in
@@ -5763,7 +5761,7 @@ theorem «sends:sbo.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (AT_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.sbo (r.stateOcc i) t → («sbo.1/Q» e) t := fun t h => («sbo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.sbo (r.stateOcc i) t → («sbo.1/Q» e) t := fun t h => («sbo.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:sbo.2@sbo» e eff hs (hc (hpre _ hP))
 
 open AT_2.Alarm_Thread.i in

@@ -100,6 +100,8 @@ package PCASpecifications {
         meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.hard_limit;
       attribute :>> proof = "PC.PC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_7",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Prescription_Checker_get_drug_record : Specification {
@@ -229,7 +231,9 @@ package PCASpecifications {
       ref requirement :>> nlRequirement = reqs.unknown_drug;
       attribute :>> proof = "DL.DL_correct";
       attribute :>> usedBy = ("SYS_0.Operation_Process.i.ndf_2",
-          "SYS.Operation_Process_i.Operation_Process_i_correct");
+          "SYS_0.PCA_Function.i.o_s_5",
+          "SYS.Operation_Process_i.Operation_Process_i_correct",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Event_Logger_Thread_INV_ELT : Specification {
@@ -283,7 +287,8 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Rate_Controller::Pumping_Mode meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.basal_over_infusion_alarm;
       attribute :>> proof = "PCA.PCA_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_9_value",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_17_value",
+          "SYS_0.PCA_Function.i.o_s_18_value",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "FlowCheck.mode_source",
           "FlowCheck.mode_reaches_check");
@@ -342,7 +347,7 @@ package PCASpecifications {
         meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.patient_bolus_max_dose_warning;
       attribute :>> proof = "PBC.PBC_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_6",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_11",
           "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
@@ -408,7 +413,10 @@ package PCASpecifications {
       ref requirement :>> nlRequirement = reqs.patient_bolus_max_dose_warning;
       attribute :>> proof = "MDW.MDW_correct";
       attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.pom",
-          "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct", "Values.pom_reaches");
+          "SYS_0.PCA_Function.i.o_s_9",
+          "SYS.Operation_Thread_Group_i.Operation_Thread_Group_i_correct",
+          "SYS.PCA_Function_i.PCA_Function_i_correct",
+          "Values.pom_reaches");
     }
 
     // The control panel and security
@@ -462,9 +470,20 @@ package PCASpecifications {
       subject design = iPCA_Boss::Boss_Thread::long_pause meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.inactivity_timeout;
       attribute :>> proof = "BT.BT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_18",
-          "SYS_0.Operation_Thread_Group.i.relp",
+      attribute :>> usedBy = ("SYS_0.Operation_Thread_Group.i.relp",
+          "SYS_0.PCA_Function.i.o_s_36",
+          "SYS.PCA_Function_i.PCA_Function_i_correct",
           "Inactivity.pause_reaches");
+    }
+
+    requirement Boss_Thread_priming_failure : Specification {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";}
+      // iPCA_Boss.sysml:  priming not stopped in time (2027-01-01)
+      subject design = iPCA_Boss::Boss_Thread::priming_failure meta SysML::Usage;
+      ref requirement :>> nlRequirement = reqs.priming_failure_alarm;
+      attribute :>> proof = "BT.BT_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_3",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Clinician_Bolus_Authorizer_long_pause : Specification {
@@ -473,6 +492,8 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Clinician_Bolus_Authorizer::long_pause meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.inactivity_timeout;
       attribute :>> proof = "CBA.CBA_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_34",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Reservoir_Volume_Tracker_low_reservoir : Specification {
@@ -481,7 +502,7 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::low_reservoir meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.low_reservoir_warning;
       attribute :>> proof = "RVT.RVT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_19",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_38",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "ReservoirVolume.low_reaches");
     }
@@ -492,7 +513,7 @@ package PCASpecifications {
       subject design = iPCA_Operation_Threads::Reservoir_Volume_Tracker::empty_reservoir meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.empty_reservoir_alarm;
       attribute :>> proof = "RVT.RVT_correct";
-      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_20",
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.o_s_40",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "ReservoirVolume.empty_reaches");
     }
@@ -508,7 +529,8 @@ package PCASpecifications {
       attribute :>> usedBy = ("SYS_0.PCA_Function.i.ha_1",
           "SYS.PCA_Function_i.PCA_Function_i_correct",
           "StopPump.ha_1_source",
-          "StopPump.alarm_thread_halts");
+          "StopPump.alarm_thread_halts",
+          "StopPump.alarm_thread_tells_operation");
     }
 
     requirement Alarm_Thread_pump_at_KVO_rate : Specification {
@@ -629,8 +651,7 @@ package PCASpecifications {
 
     requirement Error_Detector_illuminate : Specification {
       @Assert{k=AssertKind::guaranty;
-        f="<< (I[[illuminate::itm::value,now]] = true implies "+
-          "HW_FAILED()) and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>";}
+        f="<< HW_FAILED() >>";}
       // Platform/Safety.sysml
       subject design = Safety::Error_Detector::illuminate meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.hardware_fault_indicator;
@@ -642,8 +663,7 @@ package PCASpecifications {
 
     requirement Failure_LED_light : Specification {
       @Assert{k=AssertKind::guaranty;
-        f="<< (I[[light::itm::value,now]] = true implies "+
-          "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";}
+        f="<< I[[light::itm::value,now]] = true implies HW_FAILED() >>";}
       // Platform/Safety.sysml
       subject design = Safety::Failure_LED::light meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.hardware_fault_indicator;
@@ -658,6 +678,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::low_battery_warning meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.low_battery_warning;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_1",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_Defective_Battery : Specification {
@@ -666,6 +688,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::Defective_Battery meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.battery_failure_alarm;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_3",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_voltage_oor : Specification {
@@ -674,6 +698,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::voltage_oor meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.voltage_out_of_range_warning;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_2",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_supply_failure : Specification {
@@ -682,6 +708,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::supply_failure meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.power_supply_failure_alarm;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_4",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_battery_backup : Specification {
@@ -690,6 +718,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::battery_backup meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.battery_backup_warning;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_5",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_no_power : Specification {
@@ -698,6 +728,8 @@ package PCASpecifications {
       subject design = iPCA_Power::Power_Control::no_power meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.power_and_battery_failure;
       attribute :>> proof = "PWC.PWC_correct";
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.p_s_6",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Power_Control_Using_Battery_Power : Specification {
@@ -739,6 +771,44 @@ package PCASpecifications {
       // iPCA_Peripherals.sysml
       subject design = iPCA_Peripherals::Drug_Reservoir_func::door_opened meta SysML::Usage;
       ref requirement :>> nlRequirement = reqs.open_door_alarm;
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.s_p_8",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
+    }
+
+    requirement Mechanical_Pump_pump_too_hot : Specification {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true >>";}
+      // iPCA_Peripherals.sysml:  the device's contract, as the next three (2027-01-01)
+      subject design = iPCA_Peripherals::Mechanical_Pump_func::pump_too_hot meta SysML::Usage;
+      ref requirement :>> nlRequirement = reqs.pump_overheated_alarm;
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.s_p_4",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
+    }
+
+    requirement Upstream_Monitor_upstream_occlusion : Specification {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true >>";}
+      // iPCA_Peripherals.sysml
+      subject design = iPCA_Peripherals::Upstream_Monitor_func::upstream_occlusion meta SysML::Usage;
+      ref requirement :>> nlRequirement = reqs.detect_upstream_occlusion;
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.s_p_6",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
+    }
+
+    requirement Downstream_Monitor_downstream_occlusion : Specification {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true >>";}
+      // iPCA_Peripherals.sysml
+      subject design = iPCA_Peripherals::Downstream_Monitor_func::downstream_occlusion meta SysML::Usage;
+      ref requirement :>> nlRequirement = reqs.detect_downstream_occlusion;
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.s_p_5",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
+    }
+
+    requirement Downstream_Monitor_bubble_detected : Specification {
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::AIR_IN_LINE,now]] = true >>";}
+      // iPCA_Peripherals.sysml
+      subject design = iPCA_Peripherals::Downstream_Monitor_func::bubble_detected meta SysML::Usage;
+      ref requirement :>> nlRequirement = reqs.detect_air_in_line_embolism;
+      attribute :>> usedBy = ("SYS_0.PCA_Function.i.s_p_1",
+          "SYS.PCA_Function_i.PCA_Function_i_correct");
     }
 
     requirement Mechanical_Pump_infuses_at_rate : Specification {

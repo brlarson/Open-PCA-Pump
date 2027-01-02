@@ -39,6 +39,9 @@ The pump's port `halt` assumes `STOP_PUMP()`.  This file chains the proofs end t
    `Generic_Medical_Function.i`'s `EventConnection` `ha` to the peripherals, and is delegated in to
    the pump (`iPCA_Fluid.i`'s `h`), arriving there (`SFS.Arrives`) no earlier than it was sent.
 
+The same event goes to Rate_Controller and Boss_Thread (`ToOperation`, `alarm_thread_tells_operation`),
+whose ports assume nothing of it.
+
 The components' VCs are proved apart, each over its own `Env`, so `Wiring` states that the
 features `ha_1`'s ends read are Alarm_Thread's:  its ports, and the package's ghosts and
 properties.
@@ -71,9 +74,6 @@ structure Wiring (ea : AT.Env) (es : SYS.PCA_Function_i.Env) : Prop where
   DOOR_OPEN : es.DOOR_OPEN = ea.DOOR_OPEN
   priming_failure : es.priming_failure = ea.priming_failure
   PRIME_FAIL : es.PRIME_FAIL = ea.PRIME_FAIL
-  cp_reset_alarm : es.cp_reset_alarm = ea.cp_reset_alarm
-  NO_ALARM : es.NO_ALARM = ea.NO_ALARM
-  NO_WARNING : es.NO_WARNING = ea.NO_WARNING
   drug_not_in_library : es.drug_not_in_library = ea.drug_not_in_library
   DRUG_NOT_IN_LIBRARY : es.DRUG_NOT_IN_LIBRARY = ea.DRUG_NOT_IN_LIBRARY
   defective_btty : es.defective_btty = ea.defective_btty
@@ -165,6 +165,35 @@ theorem Path.delivers {src : Occurrence} (p : Path src) {t : Time} (h : Occurs s
     ∃ u : Time, t ≤ u ∧ Arrives p.toPump.pump u :=
   eventConnection_delivers (p.spc.trans p.ap_halt) p.toPump.ha p.toPump.h h
 
+/-- Alarm_Thread's `stop_pumping_completely` to the operation subsystem's two threads (2027-01-01;
+before, nothing connected it to them):  two delegations out, `PCA_Alarm_Process.i`'s `spo` and
+`iPCA_Safety.i`'s `fo` (its `Halt`);  `PCA_Function.i`'s connection `o_s` (its `Halt`);  two
+delegations in, each named `stp`;  then `spc` to Rate_Controller, `rc`, and `bspc` to Boss_Thread. -/
+structure ToOperation (src rc boss : Occurrence) where
+  /-- `alarm_process.from_operation.Halt` -/
+  ap : Occurrence
+  /-- `safety_subsystem.from_operation.Halt` -/
+  ss : Occurrence
+  /-- `operation_subsystem.to_safety.Halt` -/
+  op : Occurrence
+  /-- `operation_process.stop_pumping_completely` -/
+  process : Occurrence
+  /-- `operation_threads.stop_pumping_completely` -/
+  group : Occurrence
+  spo : EventConnectionOutSemantics src ap
+  fo : EventConnectionOutSemantics ap ss
+  o_s : EventConnectionSemantics ss op
+  stp : EventConnectionInSemantics op process
+  stp' : EventConnectionInSemantics process group
+  spc : EventConnectionInSemantics group rc
+  bspc : EventConnectionInSemantics group boss
+
+/-- Along it, an event sent at `t` arrives at both, no earlier. -/
+theorem ToOperation.delivers {src rc boss : Occurrence} (p : ToOperation src rc boss) {t : Time}
+    (h : Occurs src t) : (∃ u : Time, t ≤ u ∧ Arrives rc u) ∧ ∃ u : Time, t ≤ u ∧ Arrives boss u :=
+  ⟨eventConnection_delivers (p.spo.trans p.fo) p.o_s ((p.stp.trans p.stp').trans p.spc) h,
+    eventConnection_delivers (p.spo.trans p.fo) p.o_s ((p.stp.trans p.stp').trans p.bspc) h⟩
+
 variable {ea : AT.Env} {es : SYS.PCA_Function_i.Env}
 
 /-- What Alarm_Thread's `stop_pumping_completely` asserts, with its assumptions, is `ha_1`'s source
@@ -176,7 +205,7 @@ theorem ha_1_source (w : Wiring ea es) {t : Time} (hM : AT.«stop_pumping_comple
       w.hard_limit_violation, w.HARD_LIMIT_VIOLATED, w.empty_res, w.EMPTY_RESERVOIR, w.low_res,
       w.LOW_RESERVOIR, w.pump_hpt, w.PUMP_OVERHEATED, w.upstream_occlusion, w.UPSTREAM_OCCLUSION,
       w.downstream_occlusion, w.DOWNSTREAM_OCCLUSION, w.bubble, w.AIR_IN_LINE, w.door_opened,
-      w.DOOR_OPEN, w.priming_failure, w.PRIME_FAIL, w.cp_reset_alarm, w.NO_ALARM, w.NO_WARNING,
+      w.DOOR_OPEN, w.priming_failure, w.PRIME_FAIL,
       w.drug_not_in_library, w.DRUG_NOT_IN_LIBRARY, w.defective_btty, w.BATTERY_VOLTAGE,
       w.iPCA_Properties, w.Defective_Battery_Voltage, w.low_battery_warning,
       w.Low_Battery_Voltage, w.voltage_oor, w.POWER_VOLTAGE, w.Minimum_Power_Voltage,
@@ -206,6 +235,26 @@ alert-stop-start sequence in 10 minutes.  Each leaves `normal`, the one state th
 returns to it, so that a further one is heard too (2026-12-29). -/
 def stopping : List AT.Trans := [.er, .ph, .np, .uso, .dso, .bub, .ass]
 
+/-- Whenever a transition of `stopping` is taken, its effect sends at `stop_pumping_completely`, with
+what that port guarantees true when the send starts. -/
+theorem stop_sent {n : ℕ} (r : Run (AT.machine ea) n)
+    (hinit : 0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion ea .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i ∈ stopping) :
+    ∃ snd : Occurrence, Occurs ea.stop_pumping_completely (effectiveEnd snd) ∧
+      AT.«stop_pumping_completely/M» ea (birth snd) := by
+  generalize h : r.step i = τ at hτ
+  unfold stopping at hτ
+  repeat' (rcases List.mem_cons.mp hτ with rfl | hτ; rotate_left)
+  · exact absurd hτ List.not_mem_nil
+  all_goals first
+    | exact AT.«sends:er.2» ea r hinit hi h
+    | exact AT.«sends:ph.2» ea r hinit hi h
+    | exact AT.«sends:np.2» ea r hinit hi h
+    | exact AT.«sends:uso.2» ea r hinit hi h
+    | exact AT.«sends:dso.2» ea r hinit hi h
+    | exact AT.«sends:bub.2» ea r hinit hi h
+    | exact AT.«sends:ass.2» ea r hinit hi h
+
 /-- **A STOP_PUMP condition Alarm_Thread finds reaches the pump.**  In every run of Alarm_Thread
 that starts in `powerOn` with its assertion true, whenever a transition of `stopping` is taken, its
 effect sends at `stop_pumping_completely`; when the send starts, what the pump's `halt` assumes
@@ -217,22 +266,22 @@ theorem alarm_thread_halts (w : Wiring ea es) (p : Path ea.stop_pumping_complete
     {i : ℕ} (hi : i < n) (hτ : r.step i ∈ stopping) :
     ∃ snd : Occurrence, SYS.PCA_Function_i.target es .ha_1 () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives p.toPump.pump u := by
-  obtain ⟨snd, hev, hM⟩ : ∃ snd : Occurrence, Occurs ea.stop_pumping_completely (effectiveEnd snd) ∧
-      AT.«stop_pumping_completely/M» ea (birth snd) := by
-    generalize h : r.step i = τ at hτ
-    unfold stopping at hτ
-    repeat' (rcases List.mem_cons.mp hτ with rfl | hτ; rotate_left)
-    · exact absurd hτ List.not_mem_nil
-    all_goals first
-      | exact AT.«sends:er.2» ea r hinit hi h
-      | exact AT.«sends:ph.2» ea r hinit hi h
-      | exact AT.«sends:np.2» ea r hinit hi h
-      | exact AT.«sends:uso.2» ea r hinit hi h
-      | exact AT.«sends:dso.2» ea r hinit hi h
-      | exact AT.«sends:bub.2» ea r hinit hi h
-      | exact AT.«sends:ass.2» ea r hinit hi h
+  obtain ⟨snd, hev, hM⟩ := stop_sent r hinit hi hτ
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .ha_1 () _
     (ha_1_source w hM), p.delivers hev⟩
+
+/-- **Rate_Controller and Boss_Thread are told too** (2027-01-01).  Whenever a transition of `stopping`
+is taken, the event its effect sends at `stop_pumping_completely` arrives at both, no earlier than it
+was sent:  Rate_Controller then commands 0, where it pumps or primes, and Boss_Thread ends the
+infusion, each if it is in a state that waits for it. -/
+theorem alarm_thread_tells_operation {rc boss : Occurrence}
+    (p : ToOperation ea.stop_pumping_completely rc boss) {n : ℕ} (r : Run (AT.machine ea) n)
+    (hinit : 0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion ea .powerOn (birth (r.perf 0)))
+    {i : ℕ} (hi : i < n) (hτ : r.step i ∈ stopping) :
+    ∃ snd : Occurrence, (∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives rc u) ∧
+      ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives boss u :=
+  let ⟨snd, hev, _⟩ := stop_sent r hinit hi hτ
+  ⟨snd, p.delivers hev⟩
 
 /-- **A failure the Error_Detector finds reaches the pump.**  Whenever the Error_Detector's `halt`
 event occurs at `t` with its guaranty true (a CPU, RAM, ROM or timer failure:  a device contract,

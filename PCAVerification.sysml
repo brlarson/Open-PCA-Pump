@@ -296,7 +296,7 @@ package PCAVerification {
           "PO/PCA_0.po Rate_Controller.i::vtbi_delivered",
           "PO/PCA_0.po Rate_Controller.i::square_delivered",
           "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
-          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_1_value");
     }
 
     verification <'V4.1.0(3)-design'> verify_basal_infusion_flow_tolerance_design : PCA_VCP[1]
@@ -318,8 +318,9 @@ package PCAVerification {
         * (R4.1.0(5)).
         * Proved:  from each state in which the pump infuses, Rate_Controller commands 0 on
         * stop_pumping_completely or hw_detected_failure and the KVO rate on pump_at_KVO_rate;
-        * and what Alarm_Thread sends to stop the pump arrives at it.  Boss_Thread, told of either,
-        * never resumes the infusion after it (2026-12-31). */
+        * and what Alarm_Thread sends to stop the pump arrives at it, and at Rate_Controller and
+        * Boss_Thread.  Boss_Thread, told of either, never resumes the infusion after it
+        * (2026-12-31). */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
       }
@@ -333,6 +334,7 @@ package PCAVerification {
           "InfusionRate.rate_reaches_patient",
           "AT.AT_correct",
           "StopPump.alarm_thread_halts",
+          "StopPump.alarm_thread_tells_operation",
           "PowerOn.never_resumes_after_alarm");
       attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_hw_detected_failure",
           "PO/PCA_0.po Rate_Controller.i::alarm_halt_PumpBasalRate_stop_pumping_completely",
@@ -362,7 +364,7 @@ package PCAVerification {
           "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
           "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare",
           "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
-          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_1_value");
     }
 
     verification <'V4.1.0(5)-design'> verify_minimum_KVO_flow_rate_design : PCA_VCP[1]
@@ -601,7 +603,7 @@ package PCAVerification {
           "PO/SYS_0.po Operation_Thread_Group.i::dlh_value",
           "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::fill",
           "PO/MDW_0.po Max_Drug_Per_Hour_Watcher.i::slide",
-          "PO/SYS_0.po PCA_Function.i::o_s_6",
+          "PO/SYS_0.po PCA_Function.i::o_s_11",
           "PO/AT_0.po Alarm_Thread.i::bw",
           "PO/AT_0.po Alarm_Thread.i::clear");
     }
@@ -925,15 +927,16 @@ package PCAVerification {
           "PO/PCA_0.po Rate_Controller.i::alarm_kvo_PumpCCBRate",
           "PO/PCA_0.po Rate_Controller.i::alarm_kvo_ButtonDuringSquare",
           "PO/SYS_0.po PCA_Function.i::o_sa_1_value",
-          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_value");
+          "PO/SYS_0.po Open_PCA_Context.i::infusion_set_1_value");
     }
 
     verification <'V5.2.0(2)'> verify_halt_pumping : PCA_VCP[1] :> pump_cases {
       doc /* Raise in turn each alarm whose pump rate is off, and command a stop.  actualValue:  the
         * flow at the drug outlet once the pump has halted.
         * Proved:  whenever Alarm_Thread takes a transition that must stop the pump, or the error
-        * detector halts it, the event arrives at the pump's halt;  and Rate_Controller commands
-        * 0;  as it does on the stop button's halt_infusion (see stop_infusion).
+        * detector halts it, the event arrives at the pump's halt;  Alarm_Thread's arrives at
+        * Rate_Controller too (2027-01-01), which commands 0;  as it does on the stop button's
+        * halt_infusion (see stop_infusion).
         * How soon:  each hazard is answered in the second it is reported, whatever is reported with
         * it, so the halt arrives within the delay of one connection, from the safety subsystem to
         * the pump (HazardsAnswered.stops_within, halt_within, 2026-12-29).  Assumed:  the thread
@@ -949,6 +952,7 @@ package PCAVerification {
         attribute :>> upperBound : iPCA_Types::FlowRate = 0.0 [SI::mL/SI::h];
       }
       attribute :>> proof = ("StopPump.alarm_thread_halts",
+          "StopPump.alarm_thread_tells_operation",
           "StopPump.error_detector_halts",
           "AT.AT_correct",
           "PCA.PCA_correct",
@@ -1098,7 +1102,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::baso",
           "PO/SYS_0.po PCA_Alarm_Process.i::baso");
@@ -1132,7 +1136,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::baso",
           "PO/SYS_0.po PCA_Alarm_Process.i::baso");
@@ -1166,7 +1170,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::basu",
           "PO/SYS_0.po PCA_Alarm_Process.i::basu");
@@ -1200,7 +1204,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::basu",
           "PO/SYS_0.po PCA_Alarm_Process.i::basu");
@@ -1233,7 +1237,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::bolo",
           "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
@@ -1267,7 +1271,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::bolo",
           "PO/SYS_0.po PCA_Alarm_Process.i::bolo");
@@ -1301,7 +1305,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::bolu",
           "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
@@ -1336,7 +1340,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::bolu",
           "PO/SYS_0.po PCA_Alarm_Process.i::bolu");
@@ -1369,7 +1373,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::sbo",
           "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
@@ -1404,7 +1408,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_much",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::sbo",
           "PO/SYS_0.po PCA_Alarm_Process.i::sbo");
@@ -1439,7 +1443,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::sbu",
           "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
@@ -1474,7 +1478,7 @@ package PCAVerification {
           "PO/FRC_0.po Flow_Rate_Checker.i::same",
           "PO/FRC_0.po Flow_Rate_Checker.i::too_little",
           "PO/SYS_0.po PCA_Function.i::o_s_1_value",
-          "PO/SYS_0.po PCA_Function.i::o_s_9_value",
+          "PO/SYS_0.po PCA_Function.i::o_s_17_value",
           "PO/SYS_0.po PCA_Function.i::s_p_3_value",
           "PO/AT_0.po Alarm_Thread.i::sbu",
           "PO/SYS_0.po PCA_Alarm_Process.i::sbu");
@@ -1949,6 +1953,7 @@ package PCAVerification {
           "HazardsAnswered.every_hazard_answered");
       attribute :>> po = ("PO/PC_0.po Prescription_Checker.i::okhard",
           "PO/PC_0.po Prescription_Checker.i::badhard",
+          "PO/SYS_0.po PCA_Function.i::o_s_7",
           "PO/AT_0.po Alarm_Thread.i::hlv");
     }
 
@@ -2502,7 +2507,7 @@ package PCAVerification {
           "AT.AT_correct",
           "HazardsAnswered.slows_within");
       attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_low",
-          "PO/SYS_0.po PCA_Function.i::o_s_19",
+          "PO/SYS_0.po PCA_Function.i::o_s_38",
           "PO/AT_0.po Alarm_Thread.i::lr");
     }
 
@@ -2529,7 +2534,7 @@ package PCAVerification {
           "HazardsAnswered.stops_within");
       attribute :>> po = ("PO/RVT_0.po Reservoir_Volume_Tracker.i::is_empty",
           "PO/RVT_0.po Reservoir_Volume_Tracker.i::low_is_empty",
-          "PO/SYS_0.po PCA_Function.i::o_s_20",
+          "PO/SYS_0.po PCA_Function.i::o_s_40",
           "PO/AT_0.po Alarm_Thread.i::er");
     }
 
@@ -2672,7 +2677,8 @@ package PCAVerification {
       doc /* Inject a detectable air bubble during infusion.  Expected:  the air-in-line alarm is
         * issued and the pump stops.
         * Proved:  when a bubble is reported to it, Alarm_Thread issues the alarm and stops the
-        * pump.  That the monitor reports every bubble is not guaranteed. */
+        * pump.  That there is one when the monitor reports it is its contract, relied on;  that it
+        * reports every bubble is not guaranteed. */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
       }
@@ -3010,9 +3016,9 @@ package PCAVerification {
       doc /* Introduce hardware faults that are not masked, stopping every thread among them.
         * Expected:  the pump stopped, the indicator lit, and a fault log record.
         * Proved:  the error detector's halt arrives at the pump, through no thread, and the LED is
-        * commanded on when the error detector's signal says that hardware has failed.  If it is
-        * still running, Rate_Controller commands 0 too.  That the error detector, hardware, detects
-        * each fault is relied on.
+        * lit when the error detector's event, which says that hardware has failed, arrives at it.  If
+        * it is still running, Rate_Controller commands 0 too.  That the error detector, hardware,
+        * detects each fault, and sends that event, is relied on.
         * By inspection:  the error detector tells the fault log itself, device to device. */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
@@ -3038,8 +3044,11 @@ package PCAVerification {
     verification <'V6.4.0(7)'> verify_hardware_fault_indicator : PCA_VCP[1] :> pump_cases {
       doc /* Introduce hardware faults that disable the control panel, and some that don't.
         * Expected: the indicator lights for each.
-        * Proved:  the LED is commanded on exactly when the error detector's signal says that
-        * hardware has failed. */
+        * Proved:  the LED is dark at first, and lit once the error detector's event, which says that
+        * hardware has failed, is heard;  and it is lit only if hardware has failed (2027-01-01:
+        * before, its port took no events, and it was never lit).
+        * To be measured:  how soon.  That the event is sent for each fault, and arrives, is relied
+        * on. */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
       }
@@ -3254,9 +3263,12 @@ package PCAVerification {
       }
       attribute :>> proof = ("PCA.PCA_correct",
           "PrimeTimeout.takes_prd_timeout",
+          "BT.BT_correct",
           "AT.AT_correct",
           "HazardsAnswered.every_hazard_answered");
       attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::prd_timeout",
+          "PO/BT_0.po Boss_Thread.i::EC6",
+          "PO/SYS_0.po PCA_Function.i::o_s_3",
           "PO/AT_0.po Alarm_Thread.i::pf");
     }
 
@@ -3336,7 +3348,7 @@ package PCAVerification {
           "PO/BT_0.po Boss_Thread.i::EC24_vial_pause",
           "PO/BT_0.po Boss_Thread.i::EC24_prime_pause",
           "PO/BT_0.po Boss_Thread.i::EC24_needle_pause",
-          "PO/SYS_0.po PCA_Function.i::o_s_18",
+          "PO/SYS_0.po PCA_Function.i::o_s_36",
           "PO/SYS_0.po Operation_Thread_Group.i::relp",
           "PO/AT_0.po Alarm_Thread.i::lp");
     }
@@ -3363,7 +3375,7 @@ package PCAVerification {
           "AT.AT_correct",
           "HazardsAnswered.every_hazard_answered");
       attribute :>> po = ("PO/CBA_0.po Clinician_Bolus_Authorizer.i::stall",
-          "PO/SYS_0.po PCA_Function.i::o_s_17",
+          "PO/SYS_0.po PCA_Function.i::o_s_34",
           "PO/AT_0.po Alarm_Thread.i::lp");
     }
 

@@ -26,13 +26,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::pause
 By: reduce succession
-P [3113] << (long_pause@now and (exists v~Item that
+P [3121] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (long_pause@u and (exists v~Item that
                                             v in I[[long_pause::incomingBuffer::elements,u]]))) >>
-S [3118] accept AadlEvent via long_pause
-Q [3119] << long_pause@now >>
+S [3126] accept AadlEvent via long_pause
+Q [3127] << long_pause@now >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::pause.1`):  no theorem.  As a theorem
@@ -49,9 +49,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::pause
 By: reduce succession
-P [3119] << long_pause@now >>
-S [3120] assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout
-Q [3121] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
+P [3127] << long_pause@now >>
+S [3128] assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout
+Q [3129] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::pause.2`):  no theorem.  As a theorem
@@ -68,9 +68,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::pause
 By: reduce succession
-P [3121] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
-S [3123] send display_message.itm via display_message
-Q [3102] << true >>
+P [3129] << I[[display_message::itm::value,now]] = Message::Inactivity_Timeout >>
+S [3131] send display_message.itm via display_message
+Q [3110] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::pause.3`):  no theorem.  As a theorem
@@ -87,11 +87,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask
 By: reduce succession
-P [3128] << TimedOut({long_pause},3.0,now)
+P [3136] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [3133] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
-Q [3134] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3141] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
+Q [3142] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask.1`):  no theorem.  As a theorem
@@ -108,9 +108,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask
 By: reduce succession
-P [3134] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3136] send display_message.itm via display_message
-Q [3137] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [3142] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3144] send display_message.itm via display_message
+Q [3145] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask.2`):  no theorem.  As a theorem
@@ -127,9 +127,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask
 By: reduce succession
-P [3137] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3139] send new AadlEvent() via do_scan
-Q [3103] << true >>
+P [3145] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3147] send new AadlEvent() via do_scan
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask.3`):  no theorem.  As a theorem
@@ -146,14 +146,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::scanned
 By: reduce succession
-P [3144] << (scan_done@now and (exists v~Item that
+P [3152] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3149] accept AadlEvent via scan_done
-Q [3150] << scan_done@now >>
+S [3157] accept AadlEvent via scan_done
+Q [3158] << scan_done@now >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::scanned.1`):  no theorem.  As a theorem
@@ -170,9 +170,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::scanned
 By: reduce succession
-P [3150] << scan_done@now >>
-S [3151] send new AadlEvent() via authenticate_clinician
-Q [3104] << true >>
+P [3158] << scan_done@now >>
+S [3159] send new AadlEvent() via authenticate_clinician
+Q [3112] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::scanned.2`):  no theorem.  As a theorem
@@ -189,13 +189,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::check_scanner
 By: reduce succession
-P [3156] << TimedOut({do_scan},60.0,now)
+P [3164] << TimedOut({do_scan},60.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3161] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner
-Q [3162] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [3169] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner
+Q [3170] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::check_scanner.1`):  no theorem.  As a theorem
@@ -212,9 +212,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::check_scanner
 By: reduce succession
-P [3162] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
-S [3164] send display_message.itm via display_message
-Q [3165] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+P [3170] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [3172] send display_message.itm via display_message
+Q [3173] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::check_scanner.2`):  no theorem.  As a theorem
@@ -231,9 +231,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::check_scanner
 By: reduce succession
-P [3165] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
-S [3167] send new AadlEvent() via do_scan
-Q [3103] << true >>
+P [3173] << I[[display_message::itm::value,now]] = Message::Scan_Badge_Or_Check_Scanner >>
+S [3175] send new AadlEvent() via do_scan
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::check_scanner.3`):  no theorem.  As a theorem
@@ -250,7 +250,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::pass
 By: reduce succession
-P [3172] << (authentication_pass@now and (exists v~Item that
+P [3180] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -259,8 +259,8 @@ P [3172] << (authentication_pass@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3177] accept AadlEvent via authentication_pass
-Q [3101] << true >>
+S [3185] accept AadlEvent via authentication_pass
+Q [3109] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::pass.1`):  no theorem.  As a theorem
@@ -277,7 +277,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::fail
 By: reduce succession
-P [3182] << (authentication_fail@now and (exists v~Item that
+P [3190] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -286,8 +286,8 @@ P [3182] << (authentication_fail@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3187] accept AadlEvent via authentication_fail
-Q [3188] << authentication_fail@now >>
+S [3195] accept AadlEvent via authentication_fail
+Q [3196] << authentication_fail@now >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::fail.1`):  no theorem.  As a theorem
@@ -304,9 +304,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::fail
 By: reduce succession
-P [3188] << authentication_fail@now >>
-S [3189] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
-Q [3190] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+P [3196] << authentication_fail@now >>
+S [3197] assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated
+Q [3198] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::fail.2`):  no theorem.  As a theorem
@@ -323,9 +323,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::fail
 By: reduce succession
-P [3190] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
-S [3192] send display_message.itm via display_message
-Q [3105] << true >>
+P [3198] << I[[display_message::itm::value,now]] = Message::Clinician_Not_Authenticated >>
+S [3200] send display_message.itm via display_message
+Q [3113] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::fail.3`):  no theorem.  As a theorem
@@ -342,11 +342,11 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask_again
 By: reduce succession
-P [3197] << TimedOut({authentication_fail},3.0,now)
+P [3205] << TimedOut({authentication_fail},3.0,now)
             and (forall u~Instant in birth(refused) ., now are
                    not TimedOut({authentication_fail},3.0,u)) >>
-S [3202] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
-Q [3203] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3210] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
+Q [3211] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask_again.1`):  no theorem.  As a theorem
@@ -363,9 +363,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask_again
 By: reduce succession
-P [3203] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3205] send display_message.itm via display_message
-Q [3206] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [3211] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3213] send display_message.itm via display_message
+Q [3214] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask_again.2`):  no theorem.  As a theorem
@@ -382,9 +382,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::ask_again
 By: reduce succession
-P [3206] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3208] send new AadlEvent() via do_scan
-Q [3103] << true >>
+P [3214] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3216] send new AadlEvent() via do_scan
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::ask_again.3`):  no theorem.  As a theorem
@@ -401,15 +401,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::no_answer
 By: reduce succession
-P [3213] << TimedOut({authenticate_clinician},180.0,now)
+P [3221] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3218] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
-Q [3219] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3226] assign display_message.itm.value := iPCA_Types::Message::Scan_Badge
+Q [3227] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::no_answer.1`):  no theorem.  As a theorem
@@ -426,9 +426,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::no_answer
 By: reduce succession
-P [3219] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3221] send display_message.itm via display_message
-Q [3222] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+P [3227] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3229] send display_message.itm via display_message
+Q [3230] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::no_answer.2`):  no theorem.  As a theorem
@@ -445,9 +445,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Clinician_Reauthenticator.i::no_answer
 By: reduce succession
-P [3222] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
-S [3224] send new AadlEvent() via do_scan
-Q [3103] << true >>
+P [3230] << I[[display_message::itm::value,now]] = Message::Scan_Badge >>
+S [3232] send new AadlEvent() via do_scan
+Q [3111] << true >>
 ```
 
 Reduced in `CRA_2` (its obligations derived from `Clinician_Reauthenticator.i::no_answer.3`):  no theorem.  As a theorem

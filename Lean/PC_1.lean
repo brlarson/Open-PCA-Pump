@@ -22,9 +22,9 @@ namespace PC_1.Prescription_Checker.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1938] << true >>
-S [1938] ->
-Q [2004] << (((I[[Prescription_Checker::myRx::code,now]] =
+P [1946] << true >>
+S [1946] ->
+Q [2012] << (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
@@ -39,7 +39,18 @@ Q [2004] << (((I[[Prescription_Checker::myRx::code,now]] =
 ``` -/
 theorem CheckRx_serban :
     holds (cond% << CheckRx_serban : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -123,9 +134,9 @@ theorem CheckRx_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1940] << Rx_VALID() >>
-S [1939] ->
-Q [2016] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+P [1948] << Rx_VALID() >>
+S [1947] ->
+Q [2024] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])))
@@ -149,7 +160,18 @@ Q [2016] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
 ``` -/
 theorem RxValid_serban :
     holds (cond% << RxValid_serban : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -250,10 +272,10 @@ theorem RxValid_serban :
 `P implies Q` at every instant `now`.
 
 ```
-P [1942] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [1941] ->
-Q [2036] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+S [1949] ->
+Q [2044] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_soft,now]])))
@@ -277,7 +299,18 @@ Q [2036] << (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
 ``` -/
 theorem HardLimitsMet_serban :
     holds (cond% << HardLimitsMet_serban : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -450,7 +483,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1963] << (check_prescription@now and (exists v~Item that
+P [1971] << (check_prescription@now and (exists v~Item that
                                            v in
                                              I[[check_prescription::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
@@ -466,8 +499,8 @@ P [1963] << (check_prescription@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [1968] accept AadlEvent via check_prescription
-Q [1969] << check_prescription@now >>
+S [1976] accept AadlEvent via check_prescription
+Q [1977] << check_prescription@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::getrx.1`):  no theorem.  As a theorem
@@ -484,9 +517,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1969] << check_prescription@now >>
-S [1970] assign myRx := prescription.itm.value
-Q [1971] << AXIOM_Rx_DRUG_CODE() >>
+P [1977] << check_prescription@now >>
+S [1978] assign myRx := prescription.itm.value
+Q [1979] << AXIOM_Rx_DRUG_CODE() >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::getrx.2`):  no theorem.  As a theorem
@@ -503,9 +536,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1971] << AXIOM_Rx_DRUG_CODE() >>
-S [1972] assign get_drug_record.itm.value := myRx.code
-Q [1973] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
+P [1979] << AXIOM_Rx_DRUG_CODE() >>
+S [1980] assign get_drug_record.itm.value := myRx.code
+Q [1981] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
                 I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ```
 
@@ -523,10 +556,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getrx
 By: reduce succession
-P [1973] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
+P [1981] << AXIOM_Rx_DRUG_CODE() and I[[get_drug_record::itm::value,now]] =
                 I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [1975] send get_drug_record.itm via get_drug_record
-Q [1937] << true >>
+S [1983] send get_drug_record.itm via get_drug_record
+Q [1945] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::getrx.4`):  no theorem.  As a theorem
@@ -543,7 +576,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getdr
 By: reduce succession
-P [1980] << (the_drug_record@now and (exists v~Item that
+P [1988] << (the_drug_record@now and (exists v~Item that
                                         v in I[[the_drug_record::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -557,8 +590,8 @@ P [1980] << (the_drug_record@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1985] accept AadlEvent via the_drug_record
-Q [1986] << the_drug_record@now >>
+S [1993] accept AadlEvent via the_drug_record
+Q [1994] << the_drug_record@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::getdr.1`):  no theorem.  As a theorem
@@ -575,9 +608,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::getdr
 By: reduce succession
-P [1986] << the_drug_record@now >>
-S [1987] assign myDrugRecord := the_drug_record.itm.value
-Q [1988] << DRUG_RECORD_HAS_CODE() >>
+P [1994] << the_drug_record@now >>
+S [1995] assign myDrugRecord := the_drug_record.itm.value
+Q [1996] << DRUG_RECORD_HAS_CODE() >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::getdr.2`):  no theorem.  As a theorem
@@ -594,7 +627,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::dnil
 By: reduce succession
-P [1993] << (drug_not_in_library@now and (exists v~Item that
+P [2001] << (drug_not_in_library@now and (exists v~Item that
                                             v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
@@ -609,8 +642,8 @@ P [1993] << (drug_not_in_library@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [1998] accept AadlEvent via drug_not_in_library
-Q [1999] << drug_not_in_library@now >>
+S [2006] accept AadlEvent via drug_not_in_library
+Q [2007] << drug_not_in_library@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::dnil.1`):  no theorem.  As a theorem
@@ -625,15 +658,26 @@ effect by its action's rules from `PC_2`'s obligations, as a proof of the part p
 ```
 From: Prescription_Checker.i::dnil
 By: reduce succession
-P [1999] << drug_not_in_library@now >>
-S [2000] ->
-Q [1951] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [2007] << drug_not_in_library@now >>
+S [2008] ->
+Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
 theorem «dnil.2» :
     holds (cond% << dnil_2 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -730,6 +774,7 @@ theorem «dnil.2» :
       realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- no drug found (drug_not_in_library's assumption)
   exact Or.inl (hA.2.2.2.2.1 hP)
 
@@ -738,18 +783,29 @@ theorem «dnil.2» :
 `P implies Q` at every instant `now`.
 
 ```
-P [2004] << ((I[[Prescription_Checker::myRx::code,now]] =
+P [2012] << ((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]]) >>
-S [2004] ->
-Q [1940] << Rx_VALID() >>
+S [2012] ->
+Q [1948] << Rx_VALID() >>
 ``` -/
 theorem check :
     holds (cond% << check : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -826,6 +882,7 @@ theorem check :
       and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- Rx_VALID() is the guard
   exact ⟨hP.1.1, hP.1.2, hP.2⟩
 
@@ -834,20 +891,31 @@ theorem check :
 `P implies Q` at every instant `now`.
 
 ```
-P [2010] << not (((I[[Prescription_Checker::myRx::code,now]] =
+P [2018] << not (((I[[Prescription_Checker::myRx::code,now]] =
                 I[[Prescription_Checker::myDrugRecord::code,now]])
                 and (I[[Prescription_Checker::myRx::drug_name,now]] =
                 I[[Prescription_Checker::myDrugRecord::name,now]]))
                 and (I[[Prescription_Checker::myRx::concentration,now]] =
                 I[[Prescription_Checker::myDrugRecord::concentration,now]])) >>
-S [2010] ->
-Q [1951] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [2018] ->
+Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ``` -/
 theorem badrx :
     holds (cond% << badrx : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -947,6 +1015,7 @@ theorem badrx :
       realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
       and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- not Rx_VALID(), the guard
   exact Or.inr (Or.inl fun h => hP ⟨⟨h.1, h.2.1⟩, h.2.2⟩)
 
@@ -955,7 +1024,7 @@ theorem badrx :
 `P implies Q` at every instant `now`.
 
 ```
-P [1940] << Rx_VALID()
+P [1948] << Rx_VALID()
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -967,13 +1036,24 @@ P [1940] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
                 >>
-S [2016] ->
-Q [1942] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+S [2024] ->
+Q [1950] << Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem okhard :
     holds (cond% << okhard : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -1128,6 +1208,7 @@ theorem okhard :
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- the guard is not HARD_LIMIT_VIOLATED();  the axioms are assumed
   obtain ⟨hE, hI, -⟩ := hA
   obtain ⟨hV, hg⟩ := hP
@@ -1140,7 +1221,7 @@ theorem okhard :
 ```
 From: Prescription_Checker.i::badhard
 By: reduce succession
-P [1940] << Rx_VALID()
+P [1948] << Rx_VALID()
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]]))
                 and (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
@@ -1152,12 +1233,23 @@ P [1940] << Rx_VALID()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))
                 >>
-S [2030] ->
-Q [2031] << HARD_LIMIT_VIOLATED() >>
+S [2038] ->
+Q [2039] << HARD_LIMIT_VIOLATED() >>
 ``` -/
 theorem «badhard.1» :
     holds (cond% << badhard_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -1250,6 +1342,7 @@ theorem «badhard.1» :
       and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]]))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- HARD_LIMIT_VIOLATED() is the guard
   exact fun h => hP.2 ⟨⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2.1⟩, h.2.2.2.2⟩
 
@@ -1262,9 +1355,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::badhard
 By: reduce succession
-P [2031] << HARD_LIMIT_VIOLATED() >>
-S [2030] send new AadlEvent() via hard_limit_violated
-Q [1951] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [2039] << HARD_LIMIT_VIOLATED() >>
+S [2038] send new AadlEvent() via hard_limit_violated
+Q [1959] << NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false) >>
 ```
@@ -1283,7 +1376,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.1
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1296,8 +1389,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2053] send new AadlEvent() via prescription_okay
-Q [2052] << true >>
+S [2061] send new AadlEvent() via prescription_okay
+Q [2060] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.1.1`):  no theorem.  As a theorem
@@ -1314,7 +1407,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.2
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1327,8 +1420,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2060] assign vtbi.itm.value := myRx.vtbi
-Q [2061] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [2068] assign vtbi.itm.value := myRx.vtbi
+Q [2069] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.2.1`):  no theorem.  As a theorem
@@ -1345,9 +1438,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.2
 By: reduce succession
-P [2061] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [2062] send vtbi.itm via vtbi
-Q [2057] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+P [2069] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [2070] send vtbi.itm via vtbi
+Q [2065] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.2.2`):  no theorem.  As a theorem
@@ -1364,7 +1457,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.3
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1377,8 +1470,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2069] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
-Q [2070] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [2077] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
+Q [2078] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.3.1`):  no theorem.  As a theorem
@@ -1395,9 +1488,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.3
 By: reduce succession
-P [2070] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [2071] send square_bolus_rate.itm via square_bolus_rate
-Q [2066] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+P [2078] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [2079] send square_bolus_rate.itm via square_bolus_rate
+Q [2074] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.3.2`):  no theorem.  As a theorem
@@ -1414,7 +1507,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.4
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1427,8 +1520,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2078] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
-Q [2079] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [2086] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
+Q [2087] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.4.1`):  no theorem.  As a theorem
@@ -1445,9 +1538,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.4
 By: reduce succession
-P [2079] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [2080] send max_drug_per_hour.itm via max_drug_per_hour
-Q [2075] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+P [2087] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [2088] send max_drug_per_hour.itm via max_drug_per_hour
+Q [2083] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.4.2`):  no theorem.  As a theorem
@@ -1464,7 +1557,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.5
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1477,8 +1570,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2087] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
-Q [2088] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [2095] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
+Q [2096] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 ```
 
@@ -1496,10 +1589,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.5
 By: reduce succession
-P [2088] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [2096] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [2089] send patient_bolus_rate.itm via patient_bolus_rate
-Q [2084] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [2097] send patient_bolus_rate.itm via patient_bolus_rate
+Q [2092] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 ```
 
@@ -1517,7 +1610,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.6
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1530,8 +1623,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2096] assign basal_rate.itm.value := myRx.basal_flow_rate
-Q [2097] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [2104] assign basal_rate.itm.value := myRx.basal_flow_rate
+Q [2105] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.6.1`):  no theorem.  As a theorem
@@ -1548,9 +1641,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.6
 By: reduce succession
-P [2097] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [2098] send basal_rate.itm via basal_rate
-Q [2093] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+P [2105] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [2106] send basal_rate.itm via basal_rate
+Q [2101] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::oksoft.6.2`):  no theorem.  As a theorem
@@ -1567,7 +1660,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.7
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1580,8 +1673,8 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                 realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]])))
                 >>
-S [2105] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
-Q [2106] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [2113] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
+Q [2114] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ```
 
@@ -1599,10 +1692,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::oksoft.7
 By: reduce succession
-P [2106] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+P [2114] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
-S [2108] send minimum_time_between_bolus.itm via minimum_time_between_bolus
-Q [2102] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [2116] send minimum_time_between_bolus.itm via minimum_time_between_bolus
+Q [2110] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ```
 
@@ -1618,7 +1711,7 @@ effect by its action's rules from `PC_2`'s obligations, as a proof of the part p
 ```
 From: Prescription_Checker.i::oksoft
 By: reduce fork
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1640,12 +1733,23 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [2118] ->
-Q [1945] << Rx_APPROVED() >>
+S [2126] ->
+Q [1953] << Rx_APPROVED() >>
 ``` -/
 theorem «oksoft.8» :
     holds (cond% << oksoft_8 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -1828,6 +1932,7 @@ theorem «oksoft.8» :
       and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- Rx_APPROVED():  valid, no hard limit violated, and (the guard) no soft limit violated
   obtain ⟨⟨hV, hN, -, -⟩, hg, -⟩ := hP
   exact ⟨hV, hN, Or.inr fun h => h ⟨hg.1.1.1.1, hg.1.1.1.2, hg.1.1.2, hg.1.2, hg.2⟩⟩
@@ -1839,7 +1944,7 @@ theorem «oksoft.8» :
 ```
 From: Prescription_Checker.i::badsoft
 By: reduce succession
-P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
+P [1950] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (not (((((realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
                 realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_soft,now]]))
@@ -1852,13 +1957,24 @@ P [1942] << (Rx_VALID() and not HARD_LIMIT_VIOLATED() and AXIOM_Rx_EQUIV()
                 and (realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
                realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))
                 >>
-S [2130] ->
-Q [2131] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [2138] ->
+Q [2139] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ``` -/
 theorem «badsoft.1» :
     holds (cond% << badsoft_1 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -2092,6 +2208,7 @@ theorem «badsoft.1» :
       and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
       I[[Prescription_Checker::myRx::minimum_time_between_bolus,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- SOFT_LIMIT_VIOLATED() is the guard
   obtain ⟨⟨hV, hN, hE, hI⟩, hng⟩ := hP
   exact ⟨fun h => hng ⟨⟨⟨⟨h.1, h.2.1⟩, h.2.2.1⟩, h.2.2.2.1⟩, h.2.2.2.2⟩, hV, hE, hN, hI⟩
@@ -2105,10 +2222,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::badsoft
 By: reduce succession
-P [2131] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2139] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
-S [2130] send new AadlEvent() via soft_limit_warning
-Q [1947] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [2138] send new AadlEvent() via soft_limit_warning
+Q [1955] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() >>
 ```
 
@@ -2126,7 +2243,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft
 By: reduce succession
-P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -2142,8 +2259,8 @@ P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2143] accept AadlEvent via confirm_soft_limit_exception
-Q [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [2151] accept AadlEvent via confirm_soft_limit_exception
+Q [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
 ```
 
@@ -2161,10 +2278,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.1
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2159] send new AadlEvent() via prescription_okay
-Q [2158] << true >>
+S [2167] send new AadlEvent() via prescription_okay
+Q [2166] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.1.1`):  no theorem.  As a theorem
@@ -2181,10 +2298,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.2
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2166] assign vtbi.itm.value := myRx.vtbi
-Q [2167] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [2174] assign vtbi.itm.value := myRx.vtbi
+Q [2175] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.2.1`):  no theorem.  As a theorem
@@ -2201,9 +2318,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.2
 By: reduce succession
-P [2167] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
-S [2168] send vtbi.itm via vtbi
-Q [2163] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+P [2175] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
+S [2176] send vtbi.itm via vtbi
+Q [2171] << I[[vtbi::itm::value,now]] = I[[iPCA_Assertions::PRESCRIBED_VTBI,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.2.2`):  no theorem.  As a theorem
@@ -2220,10 +2337,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.3
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2175] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
-Q [2176] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [2183] assign square_bolus_rate.itm.value := myDrugRecord.square_bolus_rate_typical
+Q [2184] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.3.1`):  no theorem.  As a theorem
@@ -2240,9 +2357,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.3
 By: reduce succession
-P [2176] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
-S [2177] send square_bolus_rate.itm via square_bolus_rate
-Q [2172] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+P [2184] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
+S [2185] send square_bolus_rate.itm via square_bolus_rate
+Q [2180] << I[[square_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::SQUARE_BOLUS_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.3.2`):  no theorem.  As a theorem
@@ -2259,10 +2376,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.4
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2184] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
-Q [2185] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [2192] assign max_drug_per_hour.itm.value := myRx.max_drug_per_hour
+Q [2193] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.4.1`):  no theorem.  As a theorem
@@ -2279,9 +2396,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.4
 By: reduce succession
-P [2185] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
-S [2186] send max_drug_per_hour.itm via max_drug_per_hour
-Q [2181] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+P [2193] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
+S [2194] send max_drug_per_hour.itm via max_drug_per_hour
+Q [2189] << I[[max_drug_per_hour::itm::value,now]] = I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.4.2`):  no theorem.  As a theorem
@@ -2298,10 +2415,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.5
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2193] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
-Q [2194] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [2201] assign patient_bolus_rate.itm.value := myRx.patient_bolus_rate
+Q [2202] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 ```
 
@@ -2319,10 +2436,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.5
 By: reduce succession
-P [2194] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+P [2202] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
-S [2195] send patient_bolus_rate.itm via patient_bolus_rate
-Q [2190] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
+S [2203] send patient_bolus_rate.itm via patient_bolus_rate
+Q [2198] << I[[patient_bolus_rate::itm::value,now]] = I[[iPCA_Assertions::PATIENT_BOLUS_RATE,now]]
                 >>
 ```
 
@@ -2340,10 +2457,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.6
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2202] assign basal_rate.itm.value := myRx.basal_flow_rate
-Q [2203] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [2210] assign basal_rate.itm.value := myRx.basal_flow_rate
+Q [2211] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.6.1`):  no theorem.  As a theorem
@@ -2360,9 +2477,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.6
 By: reduce succession
-P [2203] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
-S [2204] send basal_rate.itm via basal_rate
-Q [2199] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+P [2211] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
+S [2212] send basal_rate.itm via basal_rate
+Q [2207] << I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]] >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::yessoft.2.6.2`):  no theorem.  As a theorem
@@ -2379,10 +2496,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.7
 By: reduce succession
-P [2144] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and confirm_soft_limit_exception@now >>
-S [2211] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
-Q [2212] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [2219] assign minimum_time_between_bolus.itm.value := myRx.minimum_time_between_bolus
+Q [2220] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ```
 
@@ -2400,10 +2517,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::yessoft.2.7
 By: reduce succession
-P [2212] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+P [2220] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
-S [2214] send minimum_time_between_bolus.itm via minimum_time_between_bolus
-Q [2208] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
+S [2222] send minimum_time_between_bolus.itm via minimum_time_between_bolus
+Q [2216] << realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 ```
 
@@ -2419,7 +2536,7 @@ effect by its action's rules from `PC_2`'s obligations, as a proof of the part p
 ```
 From: Prescription_Checker.i::yessoft.2
 By: reduce fork
-P [2144] << SOFT_LIMIT_VIOLATED()
+P [2152] << SOFT_LIMIT_VIOLATED()
             and Rx_VALID()
             and AXIOM_Rx_EQUIV()
             and (not HARD_LIMIT_VIOLATED())
@@ -2435,12 +2552,23 @@ P [2144] << SOFT_LIMIT_VIOLATED()
             and (I[[basal_rate::itm::value,now]] = I[[iPCA_Assertions::BASAL_RATE,now]])
             and (realOf(I[[minimum_time_between_bolus::itm::value,now]]) =
                 realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
-S [2224] ->
-Q [1945] << Rx_APPROVED() >>
+S [2232] ->
+Q [1953] << Rx_APPROVED() >>
 ``` -/
 theorem «yessoft.2.8» :
     holds (cond% << yessoft_2_8 : the_drug_record,drug_not_in_library,confirm_soft_limit_exception,reject_soft_limit_exception~Occurrence :
-    ((((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
+    (((not (realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::vtbi_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::vtbi_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) >=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_lower_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::basal_flow_rate,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::basal_rate_upper_hard,now]])
+      and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
+      realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_hard,now]])))
+      implies I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true)
+      and (((I[[iPCA_Assertions::RxOKAY,now]] = true implies ((I[[Prescription_Checker::myRx::code,now]] =
       I[[Prescription_Checker::myDrugRecord::code,now]] and I[[Prescription_Checker::myRx::drug_name,now]] =
       I[[Prescription_Checker::myDrugRecord::name,now]] and I[[Prescription_Checker::myRx::concentration,now]] =
       I[[Prescription_Checker::myDrugRecord::concentration,now]])
@@ -2624,6 +2752,7 @@ theorem «yessoft.2.8» :
       and realOf(I[[Prescription_Checker::myRx::patient_bolus_rate_feature,now]]) <=
       realOf(I[[Prescription_Checker::myDrugRecord::patient_bolus_rate_upper_soft,now]]))))))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
+  replace hA := hA.2  -- past what HARD_LIMIT_VIOLATED is
   -- Rx_APPROVED():  valid, no hard limit violated, and the clinician approved the soft limit
   -- (confirm_soft_limit_exception's assumption)
   obtain ⟨-, hV, -, hN, -, hc, -⟩ := hP
@@ -2638,7 +2767,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::nosoft
 By: reduce succession
-P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
@@ -2654,8 +2783,8 @@ P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2236] accept AadlEvent via reject_soft_limit_exception
-Q [2237] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [2244] accept AadlEvent via reject_soft_limit_exception
+Q [2245] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and reject_soft_limit_exception@now >>
 ```
 
@@ -2673,7 +2802,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::inactive
 By: reduce succession
-P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (long_pause@now and (exists v~Item that
                                        v in I[[long_pause::incomingBuffer::elements,now]]))
@@ -2689,8 +2818,8 @@ P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2249] accept AadlEvent via long_pause
-Q [1936] << true >>
+S [2257] accept AadlEvent via long_pause
+Q [1944] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::inactive.1`):  no theorem.  As a theorem
@@ -2707,7 +2836,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::late_confirm
 By: reduce succession
-P [2254] << (confirm_soft_limit_exception@now and (exists v~Item that
+P [2262] << (confirm_soft_limit_exception@now and (exists v~Item that
                   v in I[[confirm_soft_limit_exception::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -2722,8 +2851,8 @@ P [2254] << (confirm_soft_limit_exception@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2259] accept AadlEvent via confirm_soft_limit_exception
-Q [1936] << true >>
+S [2267] accept AadlEvent via confirm_soft_limit_exception
+Q [1944] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::late_confirm.1`):  no theorem.  As a theorem
@@ -2740,7 +2869,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::late_reject
 By: reduce succession
-P [2264] << (reject_soft_limit_exception@now and (exists v~Item that
+P [2272] << (reject_soft_limit_exception@now and (exists v~Item that
                   v in I[[reject_soft_limit_exception::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -2755,8 +2884,8 @@ P [2264] << (reject_soft_limit_exception@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2269] accept AadlEvent via reject_soft_limit_exception
-Q [1936] << true >>
+S [2277] accept AadlEvent via reject_soft_limit_exception
+Q [1944] << true >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::late_reject.1`):  no theorem.  As a theorem
@@ -2773,7 +2902,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::quit_WaitForRx
 By: reduce succession
-P [2274] << (quit@now and (exists v~Item that
+P [2282] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(WaitForRx) ., now are
                    not ((check_prescription@u and (exists v~Item that
@@ -2788,8 +2917,8 @@ P [2274] << (quit@now and (exists v~Item that
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2279] accept AadlEvent via quit
-Q [2280] << quit@now >>
+S [2287] accept AadlEvent via quit
+Q [2288] << quit@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::quit_WaitForRx.1`):  no theorem.  As a theorem
@@ -2806,7 +2935,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::quit_GettingDrugRecord
 By: reduce succession
-P [2285] << (quit@now and (exists v~Item that
+P [2293] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(GettingDrugRecord) ., now are
                    not ((the_drug_record@u and (exists v~Item that
@@ -2820,8 +2949,8 @@ P [2285] << (quit@now and (exists v~Item that
                                                                       v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                           >>
-S [2290] accept AadlEvent via quit
-Q [2291] << quit@now >>
+S [2298] accept AadlEvent via quit
+Q [2299] << quit@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::quit_GettingDrugRecord.1`):  no theorem.  As a theorem
@@ -2838,14 +2967,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::quit_OutputRx
 By: reduce succession
-P [1945] << Rx_APPROVED()
+P [1953] << Rx_APPROVED()
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(OutputRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [2301] accept AadlEvent via quit
-Q [2302] << Rx_APPROVED() and quit@now >>
+S [2309] accept AadlEvent via quit
+Q [2310] << Rx_APPROVED() and quit@now >>
 ```
 
 Reduced in `PC_2` (its obligations derived from `Prescription_Checker.i::quit_OutputRx.1`):  no theorem.  As a theorem
@@ -2862,7 +2991,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::quit_SoftLimit
 By: reduce succession
-P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+P [1955] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION())
             and (quit@now and (exists v~Item that
                                  v in I[[quit::incomingBuffer::elements,now]]))
@@ -2878,8 +3007,8 @@ P [1947] << (SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not H
                                                        v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                            >>
-S [2312] accept AadlEvent via quit
-Q [2313] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
+S [2320] accept AadlEvent via quit
+Q [2321] << SOFT_LIMIT_VIOLATED() and Rx_VALID() and AXIOM_Rx_EQUIV() and not HARD_LIMIT_VIOLATED()
                 and AXIOM_Rx_IS_INTENDED_PRESCRIPTION() and quit@now >>
 ```
 
@@ -2897,7 +3026,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Prescription_Checker.i::quit_BadRx
 By: reduce succession
-P [1951] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+P [1959] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
             and (quit@now and (exists v~Item that
@@ -2905,8 +3034,8 @@ P [1951] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_
             and (forall u~Instant in birth(BadRx) ., now are
                    not (quit@u and (exists v~Item that
                                       v in I[[quit::incomingBuffer::elements,u]]))) >>
-S [2325] accept AadlEvent via quit
-Q [2326] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
+S [2333] accept AadlEvent via quit
+Q [2334] << (NDF(valNat(I[[iPCA_Properties::Drug_Library_Size,now]])) or not Rx_VALID()
                 or HARD_LIMIT_VIOLATED() or (SOFT_LIMIT_VIOLATED()
                 and I[[iPCA_Assertions::CLINICIAN_APPROVED_SOFT_LIMIT,now]] = false))
                 and quit@now >>

@@ -22,16 +22,19 @@ namespace DL_1.Drug_Library_Thread.i
 `P implies Q` at every instant `now`.
 
 ```
-P [182] << not (exists v~Item that
+P [186] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [181] ->
+S [185] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem wait_invariant : holds (cond% << wait_invariant : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -48,15 +51,18 @@ theorem wait_invariant : holds (cond% << wait_invariant : load_drug_library,get_
 `P implies Q` at every instant `now`.
 
 ```
-P [185] << DLL() >>
-S [184] ->
+P [189] << DLL() >>
+S [188] ->
 Q [142] << DLL() or not (exists v~Item that
                            v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem run_invariant : holds (cond% << run_invariant : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -73,16 +79,19 @@ theorem run_invariant : holds (cond% << run_invariant : load_drug_library,get_dr
 `P implies Q` at every instant `now`.
 
 ```
-P [179] << not (exists v~Item that
+P [183] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
-S [190] ->
-Q [182] << not (exists v~Item that
+S [194] ->
+Q [186] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) >>
 ``` -/
 theorem dlt0 : holds (cond% << dlt0 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -102,7 +111,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt1
 By: reduce succession
-P [182] << (not (exists v~Item that
+P [186] << (not (exists v~Item that
                    v in I[[Drug_Library_Thread::dl,now]]))
            and (load_drug_library@now and (exists v~Item that
                                              v in
@@ -112,8 +121,8 @@ P [182] << (not (exists v~Item that
                                                   v in
                                                I[[load_drug_library::incomingBuffer::elements,u]])))
                                                       >>
-S [199] accept AadlEvent via load_drug_library
-Q [200] << not (exists v~Item that
+S [203] accept AadlEvent via load_drug_library
+Q [204] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
 ```
 
@@ -131,10 +140,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt1
 By: reduce succession
-P [200] << not (exists v~Item that
+P [204] << not (exists v~Item that
                   v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
-S [203] assign dl := load_drug_library.itm.value
-Q [185] << DLL() >>
+S [207] assign dl := load_drug_library.itm.value
+Q [189] << DLL() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt1.2`):  no theorem.  As a theorem
@@ -151,7 +160,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt2
 By: reduce succession
-P [185] << DLL()
+P [189] << DLL()
            and (load_drug_library@now and (exists v~Item that
                                              v in
                                               I[[load_drug_library::incomingBuffer::elements,now]]))
@@ -162,8 +171,8 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [213] accept AadlEvent via load_drug_library
-Q [214] << DLL() and load_drug_library@now >>
+S [217] accept AadlEvent via load_drug_library
+Q [218] << DLL() and load_drug_library@now >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt2.1`):  no theorem.  As a theorem
@@ -180,9 +189,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt2
 By: reduce succession
-P [214] << DLL() and load_drug_library@now >>
-S [215] assign dl := load_drug_library.itm.value
-Q [185] << DLL() >>
+P [218] << DLL() and load_drug_library@now >>
+S [219] assign dl := load_drug_library.itm.value
+Q [189] << DLL() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt2.2`):  no theorem.  As a theorem
@@ -199,7 +208,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3
 By: reduce succession
-P [185] << DLL()
+P [189] << DLL()
            and (get_drug_record@now and (exists v~Item that
                                            v in I[[get_drug_record::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -209,8 +218,8 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [225] accept AadlEvent via get_drug_record
-Q [226] << (DLL() and get_drug_record@now)
+S [229] accept AadlEvent via get_drug_record
+Q [230] << (DLL() and get_drug_record@now)
            and DLL() >>
 ```
 
@@ -228,10 +237,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3
 By: reduce succession
-P [226] << (DLL() and get_drug_record@now)
+P [230] << (DLL() and get_drug_record@now)
            and DLL() >>
-S [228] assign dc := get_drug_record.itm.value
-Q [230] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [232] assign dc := get_drug_record.itm.value
+Q [234] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt3.2`):  no theorem.  As a theorem
@@ -248,9 +257,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3
 By: reduce succession
-P [230] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
-S [232] assign k := 0
-Q [233] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [234] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [236] assign k := 0
+Q [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and I[[Drug_Library_Thread::k,now]] = 0 >>
 ```
 
@@ -266,16 +275,19 @@ effect by its action's rules from `DL_2`'s obligations, as a proof of the part p
 ```
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [233] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and I[[Drug_Library_Thread::k,now]] = 0 >>
-S [237] ->
-Q [239] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+S [241] ->
+Q [243] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
 ``` -/
 theorem «dlt3.4.1» : holds (cond% << dlt3_4_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -314,13 +326,13 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [239] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
            and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)) >>
-S [247] assign k := k + 1
-Q [239] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+S [251] assign k := k + 1
+Q [243] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
 ```
 
@@ -338,15 +350,15 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)))
            and ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat(I[[Drug_Library_Thread::k,now]])) = V0) >>
-S [247] assign k := k + 1
-Q [244] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
+S [251] assign k := k + 1
+Q [248] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat(I[[Drug_Library_Thread::k,now]])) < V0 >>
 ```
 
@@ -364,7 +376,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -372,8 +384,8 @@ P [239] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            and
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]]) >>
-S [252] assign dr := dl.records#(k + 1)
-Q [253] << DLL() and DRUG_RECORD_HAS_CODE() >>
+S [256] assign dr := dl.records#(k + 1)
+Q [257] << DLL() and DRUG_RECORD_HAS_CODE() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt3.5.1.1`):  no theorem.  As a theorem
@@ -390,9 +402,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [253] << DLL() and DRUG_RECORD_HAS_CODE() >>
-S [254] assign the_drug_record.itm.value := dr
-Q [255] << DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [257] << DLL() and DRUG_RECORD_HAS_CODE() >>
+S [258] assign the_drug_record.itm.value := dr
+Q [259] << DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]] >>
 ```
 
@@ -410,10 +422,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [255] << DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [259] << DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [258] send the_drug_record.itm via the_drug_record
-Q [185] << DLL() >>
+S [262] send the_drug_record.itm via the_drug_record
+Q [189] << DLL() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt3.5.1.3`):  no theorem.  As a theorem
@@ -428,7 +440,7 @@ effect by its action's rules from `DL_2`'s obligations, as a proof of the part p
 ```
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -438,14 +450,17 @@ P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (500 - I[[Drug_Library_Thread::k,now]] <= 0) >>
-S [261] ->
-Q [262] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+S [265] ->
+Q [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
 ``` -/
 theorem «dlt3.5.2.1» : holds (cond% << dlt3_5_2_1 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -469,7 +484,7 @@ theorem «dlt3.5.2.1» : holds (cond% << dlt3_5_2_1 : load_drug_library,get_drug
       and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) = valNat(I[[Drug_Library_Thread::k,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- the search ended without the code at 500 - k <= 0:  with k <= the size, 500, k is it
-  obtain ⟨-, -, hk0, -, -, hSize⟩ := hA
+  obtain ⟨-, -, -, hk0, -, -, hSize⟩ := hA
   obtain ⟨⟨⟨⟨⟨hdc, hdl, hN⟩, hle⟩, -⟩, -⟩, hneg⟩ := hP
   have hSize' : _ = _ := hSize
   obtain ⟨m, n, hm, hn, hmn⟩ := hk0
@@ -501,10 +516,10 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [262] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+P [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
-S [261] send new AadlEvent() via no_drug_found
-Q [265] << DLL() >>
+S [265] send new AadlEvent() via no_drug_found
+Q [269] << DLL() >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt3.5.2.2`):  no theorem.  As a theorem
@@ -519,7 +534,7 @@ effect by its action's rules from `DL_2`'s obligations, as a proof of the part p
 ```
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -529,13 +544,16 @@ P [239] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (not (500 - I[[Drug_Library_Thread::k,now]] <= 0)) >>
-S [259] ->
-Q [185] << DLL() >>
+S [263] ->
+Q [189] << DLL() >>
 ``` -/
 theorem «dlt3.5.2.3» : holds (cond% << dlt3_5_2_3 : load_drug_library,get_drug_record~Occurrence :
     (((I[[Drug_Library_Thread::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
       implies (forall j~Nat are I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
-      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j))) and (0 <= I[[Drug_Library_Thread::dc,now]])
+      I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j)))
+      and ((not (exists j~Nat that j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
+      and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) = I[[iPCA_Assertions::DRUG_CODE,now]]))
+      implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true) and (0 <= I[[Drug_Library_Thread::dc,now]])
       and (0 <= I[[Drug_Library_Thread::k,now]]) and (load_drug_library@now
       implies (I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
       and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]))
@@ -564,7 +582,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Drug_Library_Thread.i::dlt4
 By: reduce succession
-P [185] << DLL()
+P [189] << DLL()
            and (quit@now and (exists v~Item that
                                 v in I[[quit::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
@@ -574,8 +592,8 @@ P [185] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [276] accept AadlEvent via quit
-Q [277] << DLL() and quit@now >>
+S [280] accept AadlEvent via quit
+Q [281] << DLL() and quit@now >>
 ```
 
 Reduced in `DL_2` (its obligations derived from `Drug_Library_Thread.i::dlt4.1`):  no theorem.  As a theorem

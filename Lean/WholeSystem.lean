@@ -75,7 +75,8 @@ together what the other files prove:
   sends, and the event arrives at both;
 - **STOP_PUMP to the pump's `halt`** (`StopPump.lean`):  whenever Alarm_Thread finds one (its
   transitions `StopPump.stopping`), what the pump's `halt` assumes holds when it sends, and the
-  event arrives there;  likewise the Error_Detector's `halt`, on its contract.
+  event arrives there, and at Rate_Controller and Boss_Thread (2027-01-01);  likewise the
+  Error_Detector's `halt`, on its contract, at the pump.
 
 `Model` is the system as the proofs see it:  each part's features (its `Env`, with its
 assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt` events' paths.
@@ -86,19 +87,26 @@ assumptions), how Alarm_Thread's are wired to `PCA_Function.i`'s, and the `halt`
   Prescription_Checker says `prescription_okay`, as that thread guarantees, and that the value at its
   `log_event` is the new event record.  That the self-test, the scans and the authentications it waits
   for are right is their parts', which have no behavior in the model.
-- **The devices' contracts.**  Seven guaranties and values of parts with no behavior in the model
-  ("Not in BLESS", 2026-12-08) are the source ends of connections:  what the components'
+- **The devices' contracts.**  Twelve guaranties and values of parts with no behavior in the model
+  ("Not in BLESS", 2026-12-08, the last five 2027-01-01) are the source ends of connections:  what the components'
   correctness gives at their targets holds when they do.  The Error_Detector's `halt`
   (`PCA_Function.i`'s `ha_2`) and `illuminate` (`Safety.i`'s and `iPCA_Safety.i`'s `i`); the patient
   button's `request_bolus` (`sa_o_3`); the GUI's `confirm_soft_limit_exception` and
   `reject_soft_limit_exception` (`g_o_8`, `g_o_10`); the drug library load's value (`mc_f_o_3_value`,
   in `Generic_Medical_Function.i` and `PCA_Function.i`); the pump's `drug_outlet` value
-  (`Open_PCA_Context.i`'s `infusion_set_value`).  And the pump's own (Mechanical_Pump_func's
+  (`Open_PCA_Context.i`'s `infusion_set_1_value`) and that of the board's tube connector
+  (`infusion_set_2_value`);  and what the monitors and the pump report to Alarm_Thread, air in line,
+  each occlusion and overheating (`PCA_Function.i`'s `s_p_1`, `s_p_4`, `s_p_5`, `s_p_6`).  And the pump's own (Mechanical_Pump_func's
   guaranty, 2026-12-08):  it infuses at the rate it is given (`Model.pump`, with that the value
   at its `rate` is the one sent:  the connections there are plain connections, whose data the
   model gives no semantics).  So are the battery and power supply (`Power.i`'s values) and
   the downstream monitor (`PCA_Function.i`'s `s_p_3_value`), which the AADL gives no BLESS.  Their evidence is elsewhere:  device
   specifications, the EMV2 analysis, the assurance case (PREMIS GSN 307).
+- **What four ghosts are** (2027-01-01).  Alarm_Thread assumes each when told, and its sender says what it
+  is, among its assumptions:  `MAX_DOSE_INFUSED`, that the last hour's drug is at its limit (`MDW.Env.assume`);
+  `HARD_LIMIT_VIOLATED`, that the prescription is outside one (`PC.Env.assume`);  `DRUG_NOT_IN_LIBRARY`, that
+  no record has the drug's code (`DL.Env.assume`);  `PRIME_FAIL`, that priming was not stopped in 6 s
+  (`BT.Env.assume`).
 - **What Max_Drug_Per_Hour_Watcher samples.**  Its assumptions (`MDW.Env.assume`) say that the rate
   at its `infusion_flow_rate`, frozen at each dispatch, is the pump's `INFUSION_RATE` then, and that
   `MAX_DRUG_PER_HOUR` does not change between dispatches;  its `powerOn`, that nothing was infused
@@ -165,6 +173,9 @@ structure Model where
   stopWiring : StopPump.Wiring alarm pcaFunction
   /-- Alarm_Thread's `stop_pumping_completely` to the pump's `halt` -/
   stopPath : StopPump.Path alarm.stop_pumping_completely
+  /-- and to Rate_Controller and Boss_Thread -/
+  stopToOperation : StopPump.ToOperation alarm.stop_pumping_completely pca.stop_pumping_completely
+    boss.stop_pumping_completely
   /-- the Error_Detector's `halt`, and `Safety.i`'s delegation out `stop` to the safety
   subsystem's `halt` -/
   errorDetect : Occurrence
@@ -289,7 +300,7 @@ structure Correct (M : Model) : Prop where
       BT.assertion M.boss .UC1_1_press_power_switch (birth (r.perf 0))) →
     ∀ {i}, i < n → Inactivity.Pauses (r.step i) →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_18 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_36 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.long_pause u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .relp () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.reauth.long_pause u)
@@ -298,7 +309,7 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → r.step i = RVT.Trans.is_low →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_19 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_38 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.low_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .blr () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.low_reservoir u)
@@ -307,7 +318,7 @@ structure Correct (M : Model) : Prop where
     (0 < n → r.state 0 = RVT.State.powerOn ∧ RVT.assertion M.tracker .powerOn (birth (r.perf 0))) →
     ∀ {i}, i < n → (r.step i = RVT.Trans.is_empty ∨ r.step i = RVT.Trans.low_is_empty) →
     ∃ snd : Occurrence,
-      (SYS.PCA_Function_i.target M.pcaFunction .o_s_20 () (birth snd) ∧
+      (SYS.PCA_Function_i.target M.pcaFunction .o_s_40 () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.alarm.empty_res u) ∧
       (SYS.Operation_Thread_Group_i.target M.operationThreadGroup .ber () (birth snd) ∧
         ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.empty_reservoir u)
@@ -390,6 +401,13 @@ structure Correct (M : Model) : Prop where
     ∀ {i}, i < n → r.step i ∈ StopPump.stopping →
     ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .ha_1 () (birth snd) ∧
       ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.stopPath.toPump.pump u
+  /-- and Rate_Controller and Boss_Thread -/
+  alarmThreadTells : ∀ {n} (r : Run (AT.machine M.alarm) n),
+    (0 < n → r.state 0 = AT.State.powerOn ∧ AT.assertion M.alarm .powerOn (birth (r.perf 0))) →
+    ∀ {i}, i < n → r.step i ∈ StopPump.stopping →
+    ∃ snd : Occurrence,
+      (∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.pca.stop_pumping_completely u) ∧
+        ∃ u : Time, effectiveEnd snd ≤ u ∧ Arrives M.boss.stop_pumping_completely u
   /-- the hourly limit, when Max_Drug_Per_Hour_Watcher finds it reached, reaches Rate_Controller -/
   maxDrugReaches : ∀ {n} (r : Run (MDW.machine M.mdw) n),
     (0 < n → r.state 0 = MDW.State.powerOn ∧ MDW.assertion M.mdw .powerOn (birth (r.perf 0))) →
@@ -452,7 +470,7 @@ structure Correct (M : Model) : Prop where
     ∃ snd : Occurrence,
       SYS.PCA_Function_i.target M.pcaFunction .o_sa_1_value
           (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd) ∧
-        SYS.Open_PCA_Context_i.target M.context .infusion_set_value
+        SYS.Open_PCA_Context_i.target M.context .infusion_set_1_value
           (realOf (GetIn M.pca.infusion_flow_rate M.pca.itm M.pca.value (birth snd))) (birth snd)
   /-- PC's value sent across `pbr_value` reaches its receiver -/
   pbrValue : ∀ {n} (r : Run (PC.machine M.pc) n),
@@ -681,7 +699,7 @@ structure Correct (M : Model) : Prop where
       r.step i = PCA.Trans.end_flush ∨
       r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) →
-    ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .o_s_9_value
+    ∃ snd : Occurrence, SYS.PCA_Function_i.target M.pcaFunction .o_s_17_value
       (GetIn M.pca.Pumping_Mode M.pca.itm M.pca.value (birth snd)) (birth snd)
   /-- a basal over-infusion Flow_Rate_Checker finds reaches Alarm_Thread -/
   basoReaches : ∀ {n} (r : Run (FRC.machine M.frc) n),
@@ -772,6 +790,7 @@ theorem OpenPCA_correct (M : Model) : Correct M where
   ipcaSafety := SYS.iPCA_Safety_i.iPCA_Safety_i_correct M.ipcaSafety
   alarmProcess := SYS.PCA_Alarm_Process_i.PCA_Alarm_Process_i_correct M.alarmProcess
   alarmThreadHalts r hinit _ hi h := StopPump.alarm_thread_halts M.stopWiring M.stopPath r hinit hi h
+  alarmThreadTells r hinit _ hi h := StopPump.alarm_thread_tells_operation M.stopToOperation r hinit hi h
   maxDrugReaches r hinit _ hi h := Values.pom_reaches M.mdwWiring M.maxPath r hinit hi h
   rateReachesPatient r hinit _ hi h :=
     InfusionRate.rate_reaches_patient M.rateWiring M.contextWiring M.pump r hinit hi h

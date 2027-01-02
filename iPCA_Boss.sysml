@@ -56,7 +56,14 @@ package iPCA_Boss {
     port door_closed : '~EventPort' { doc /* the drug door was closed */ }
     port begin_priming : EventPort { doc /* start priming */ }
     port end_priming : EventPort { doc /* stop priming */ }
-    port priming_failure : EventPort { doc /* priming not stopped in time */ }
+    port priming_failure : EventPort {
+      doc /* priming not stopped in time */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";}
+    }
+    @Assert{k=AssertKind::'assume'; f="<< TimedOut({begin_priming},6.0,now) implies "+
+      "I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";
+      doc /* what PRIME_FAIL means:  Prime_Time_s (6 s) since priming began, and it was not stopped
+        * (2027-01-01) */}
     port begin_flushing : EventPort { doc /* start flushing (UC8.4, 2026-12-29) */ }
     port end_flushing : EventPort { doc /* stop flushing (UC8.5, 2026-12-29) */ }
     port begin_infusion : EventPort {
@@ -976,13 +983,17 @@ package iPCA_Boss {
         do action {
           first start;
           then assign display_message.itm.value := iPCA_Types::Message::Priming_Failure {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure and "+
+              "I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";} }
           then send display_message.itm via display_message {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure and "+
+              "I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";} }
           then send new AadlEvent() via end_priming {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure and "+
+              "I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";} }
           then send new AadlEvent() via priming_failure {
-            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure >>";} }
+            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = Message::Priming_Failure and "+
+              "I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";} }
           then assign log_event.itm.value := new iPCA_Types::EventRecord(
             seconds(localClock.currentTime), iPCA_Types::LoggedEvent::Priming_Failed) {
             @Assert{k=AssertKind::post; f="<< I[[log_event::itm::value::what,now]] = LoggedEvent::Priming_Failed >>";} }

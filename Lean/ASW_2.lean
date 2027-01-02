@@ -22,9 +22,9 @@ namespace ASW_2.Alert_Sequence_Watcher.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1961] << true >>
-S [1961] ->
-Q [1987] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1963] << true >>
+S [1963] ->
+Q [1989] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
@@ -40,9 +40,9 @@ theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1962] << true >>
-S [1962] ->
-Q [2007] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1964] << true >>
+S [1964] ->
+Q [2009] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
@@ -59,9 +59,9 @@ theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1965] << true >>
-S [1965] ->
-Q [2037] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1967] << true >>
+S [1967] ->
+Q [2039] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
@@ -77,9 +77,9 @@ theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1966] << true >>
-S [1966] ->
-Q [2057] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1968] << true >>
+S [1968] ->
+Q [2059] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
@@ -96,9 +96,9 @@ theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1968] << true >>
-S [1968] ->
-Q [2077] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1970] << true >>
+S [1970] ->
+Q [2079] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_serban : holds (cond% << ended_serban :  :
@@ -115,9 +115,9 @@ theorem ended_serban : holds (cond% << ended_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1969] << true >>
-S [1969] ->
-Q [2115] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1971] << true >>
+S [1971] ->
+Q [2117] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_alerted_serban : holds (cond% << ended_alerted_serban :  :
@@ -136,9 +136,9 @@ theorem ended_alerted_serban : holds (cond% << ended_alerted_serban :  :
 ```
 From: Alert_Sequence_Watcher.i::third.1
 By: SendEventPort
-P [2077] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2082] ->
-Q [1943] << ALERT_STOP_START() >>
+P [2079] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2084] ->
+Q [1945] << ALERT_STOP_START() >>
 ``` -/
 theorem «third.1.1» : holds (cond% << third_1_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -161,11 +161,11 @@ theorem «third.1.1» : holds (cond% << third_1_1 :  :
 ```
 From: Alert_Sequence_Watcher.i::third.1
 By: SendEventPort
-P [2077] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [2079] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             and alert_stop_start@now
             and Occurs(alert_stop_start,now) >>
-S [2082] ->
-Q [2083] << ALERT_STOP_START() >>
+S [2084] ->
+Q [2085] << ALERT_STOP_START() >>
 ``` -/
 theorem «third.1.2» : holds (cond% << third_1_2 : alert_stop_start~Occurrence :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -189,9 +189,9 @@ theorem «third.1.2» : holds (cond% << third_1_2 : alert_stop_start~Occurrence 
 ```
 From: Alert_Sequence_Watcher.i::third.2
 By: Assignment
-P [2083] << ALERT_STOP_START() >>
-S [2084] ->
-Q [2085] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2085] << ALERT_STOP_START() >>
+S [2086] ->
+Q [2087] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ``` -/
 theorem «third.2.1» : holds (cond% << third_2_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -210,9 +210,9 @@ theorem «third.2.1» : holds (cond% << third_2_1 :  :
 ```
 From: Alert_Sequence_Watcher.i::fewer.1
 By: Assignment
-P [2092] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2097] ->
-Q [2098] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2094] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2099] ->
+Q [2100] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ``` -/
 theorem «fewer.1.1» : holds (cond% << fewer_1_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -230,9 +230,9 @@ theorem «fewer.1.1» : holds (cond% << fewer_1_1 :  :
 ```
 From: Alert_Sequence_Watcher.i::third_alerted.1
 By: SendEventPort
-P [2115] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2120] ->
-Q [1943] << ALERT_STOP_START() >>
+P [2117] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2122] ->
+Q [1945] << ALERT_STOP_START() >>
 ``` -/
 theorem «third_alerted.1.1» : holds (cond% << third_alerted_1_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -255,11 +255,11 @@ theorem «third_alerted.1.1» : holds (cond% << third_alerted_1_1 :  :
 ```
 From: Alert_Sequence_Watcher.i::third_alerted.1
 By: SendEventPort
-P [2115] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [2117] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             and alert_stop_start@now
             and Occurs(alert_stop_start,now) >>
-S [2120] ->
-Q [2121] << ALERT_STOP_START() >>
+S [2122] ->
+Q [2123] << ALERT_STOP_START() >>
 ``` -/
 theorem «third_alerted.1.2» : holds (cond% << third_alerted_1_2 : alert_stop_start~Occurrence :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -283,9 +283,9 @@ theorem «third_alerted.1.2» : holds (cond% << third_alerted_1_2 : alert_stop_s
 ```
 From: Alert_Sequence_Watcher.i::third_alerted.2
 By: Assignment
-P [2121] << ALERT_STOP_START() >>
-S [2122] ->
-Q [2123] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2123] << ALERT_STOP_START() >>
+S [2124] ->
+Q [2125] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ``` -/
 theorem «third_alerted.2.1» : holds (cond% << third_alerted_2_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))
@@ -304,9 +304,9 @@ theorem «third_alerted.2.1» : holds (cond% << third_alerted_2_1 :  :
 ```
 From: Alert_Sequence_Watcher.i::fewer_alerted.1
 By: Assignment
-P [2130] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2135] ->
-Q [2136] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2132] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2137] ->
+Q [2138] << I[[Alert_Sequence_Watcher::latest,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ``` -/
 theorem «fewer_alerted.1.1» : holds (cond% << fewer_alerted_1_1 :  :
     ((realOf(I[[Alert_Sequence_Watcher::one_before,now]]) = realOf(I[[iPCA_Assertions::FIRST_OF_THREE,now]]))

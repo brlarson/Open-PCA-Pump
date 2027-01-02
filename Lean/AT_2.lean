@@ -24,15 +24,15 @@ namespace AT_2.Alarm_Thread.i
 ```
 From: Alarm_Thread.i::go.1.1
 By: Assignment
-P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [674] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [691] ->
-Q [692] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+S [693] ->
+Q [694] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «go.1.1.1» :
-    holds (cond% << go_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << go_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -43,9 +43,7 @@ theorem «go.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -113,15 +111,15 @@ theorem «go.1.1.1» :
 ```
 From: Alarm_Thread.i::go.2.1
 By: Assignment
-P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [674] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [699] ->
-Q [700] << (WarningType::No_Warning) = WarningType::No_Warning >>
+S [701] ->
+Q [702] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «go.2.1.1» :
-    holds (cond% << go_2_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << go_2_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -132,9 +130,7 @@ theorem «go.2.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -202,7 +198,7 @@ theorem «go.2.1.1» :
 ```
 From: Alarm_Thread.i::md.1
 By: Accept
-P [712] << (max_dose_warning@now and (exists v~Item that
+P [714] << (max_dose_warning@now and (exists v~Item that
                                         v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -429,8 +425,8 @@ P [712] << (max_dose_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [717] ->
-Q [718] << max_dose_warning@now >>
+S [719] ->
+Q [720] << max_dose_warning@now >>
 ``` -/
 theorem «md.1.1» :
     holds (cond% << md_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -444,9 +440,7 @@ theorem «md.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -546,12 +540,12 @@ theorem «md.1.1» :
 ```
 From: Alarm_Thread.i::md.2
 By: SendEventPort
-P [718] << max_dose_warning@now >>
-S [719] ->
-Q [463] << PUMP_KVO() >>
+P [720] << max_dose_warning@now >>
+S [721] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «md.2.1» :
-    holds (cond% << md_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -562,9 +556,7 @@ theorem «md.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -635,14 +627,14 @@ theorem «md.2.1» :
 ```
 From: Alarm_Thread.i::md.2
 By: SendEventPort
-P [718] << max_dose_warning@now
+P [720] << max_dose_warning@now
            and pump_at_KVO_rate@now
            and Occurs(pump_at_KVO_rate,now) >>
-S [719] ->
-Q [720] << max_dose_warning@now >>
+S [721] ->
+Q [722] << max_dose_warning@now >>
 ``` -/
 theorem «md.2.2» :
-    holds (cond% << md_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -653,9 +645,7 @@ theorem «md.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -722,13 +712,13 @@ theorem «md.2.2» :
 ```
 From: Alarm_Thread.i::md.3.1.1
 By: Assignment
-P [720] << max_dose_warning@now
+P [722] << max_dose_warning@now
            and (not (I[[Alarm_Thread::issued_max_dose,now]] = true)) >>
-S [722] ->
-Q [723] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
+S [724] ->
+Q [725] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.1.1» :
-    holds (cond% << md_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -739,9 +729,7 @@ theorem «md.3.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -807,13 +795,13 @@ theorem «md.3.1.1.1» :
 ```
 From: Alarm_Thread.i::md.3.1.2
 By: Assignment
-P [723] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [725] ->
-Q [726] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [725] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [727] ->
+Q [728] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.2.1» :
-    holds (cond% << md_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -824,9 +812,7 @@ theorem «md.3.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -894,15 +880,15 @@ theorem «md.3.1.2.1» :
 ```
 From: Alarm_Thread.i::md.3.1.3
 By: SendEventPort
-P [726] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [728] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour)
            and warning@now
            and Occurs(warning,now) >>
-S [729] ->
-Q [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [731] ->
+Q [732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.3.1» :
-    holds (cond% << md_3_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_3_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -913,9 +899,7 @@ theorem «md.3.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -983,12 +967,12 @@ theorem «md.3.1.3.1» :
 ```
 From: Alarm_Thread.i::md.3.1.4
 By: Assignment
-P [730] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [732] ->
-Q [734] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+P [732] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [734] ->
+Q [736] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.4.1» :
-    holds (cond% << md_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << md_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -999,9 +983,7 @@ theorem «md.3.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1068,14 +1050,14 @@ theorem «md.3.1.4.1» :
 ```
 From: Alarm_Thread.i::md.3.1.5
 By: SendEventPort
-P [734] << (I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour)
+P [736] << (I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour)
            and log_fault@now
            and Occurs(log_fault,now) >>
-S [736] ->
-Q [737] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
+S [738] ->
+Q [739] << I[[log_fault::itm::value::warning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «md.3.1.5.1» :
-    holds (cond% << md_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << md_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1086,9 +1068,7 @@ theorem «md.3.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1156,7 +1136,7 @@ theorem «md.3.1.5.1» :
 ```
 From: Alarm_Thread.i::bw.1
 By: Accept
-P [745] << (bolus_withheld@now and (exists v~Item that
+P [747] << (bolus_withheld@now and (exists v~Item that
                                       v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1383,8 +1363,8 @@ P [745] << (bolus_withheld@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [750] ->
-Q [751] << bolus_withheld@now >>
+S [752] ->
+Q [753] << bolus_withheld@now >>
 ``` -/
 theorem «bw.1.1» :
     holds (cond% << bw_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -1398,9 +1378,7 @@ theorem «bw.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1500,12 +1478,12 @@ theorem «bw.1.1» :
 ```
 From: Alarm_Thread.i::bw.2
 By: Assignment
-P [751] << bolus_withheld@now >>
-S [752] ->
-Q [753] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
+P [753] << bolus_withheld@now >>
+S [754] ->
+Q [755] << (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.2.1» :
-    holds (cond% << bw_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bw_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1516,9 +1494,7 @@ theorem «bw.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1584,13 +1560,13 @@ theorem «bw.2.1» :
 ```
 From: Alarm_Thread.i::bw.3
 By: Assignment
-P [753] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [755] ->
-Q [756] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [755] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [757] ->
+Q [758] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and (WarningType::at_max_drug_per_hour) = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.3.1» :
-    holds (cond% << bw_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bw_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1601,9 +1577,7 @@ theorem «bw.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1671,15 +1645,15 @@ theorem «bw.3.1» :
 ```
 From: Alarm_Thread.i::bw.4
 By: SendEventPort
-P [756] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
+P [758] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour
                and I[[warning::itm::value,now]] = WarningType::at_max_drug_per_hour)
            and warning@now
            and Occurs(warning,now) >>
-S [759] ->
-Q [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [761] ->
+Q [762] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.4.1» :
-    holds (cond% << bw_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bw_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1690,9 +1664,7 @@ theorem «bw.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1760,12 +1732,12 @@ theorem «bw.4.1» :
 ```
 From: Alarm_Thread.i::bw.5
 By: Assignment
-P [760] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
-S [762] ->
-Q [764] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+P [762] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
+S [764] ->
+Q [766] << I[[Alarm_Thread::currentWarning,now]] = WarningType::at_max_drug_per_hour >>
 ``` -/
 theorem «bw.5.1» :
-    holds (cond% << bw_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bw_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -1776,9 +1748,7 @@ theorem «bw.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -1845,7 +1815,7 @@ theorem «bw.5.1» :
 ```
 From: Alarm_Thread.i::hlv.1
 By: Accept
-P [771] << (hard_limit_violation@now and (exists v~Item that
+P [773] << (hard_limit_violation@now and (exists v~Item that
                                             v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -2073,8 +2043,8 @@ P [771] << (hard_limit_violation@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [776] ->
-Q [777] << hard_limit_violation@now >>
+S [778] ->
+Q [779] << hard_limit_violation@now >>
 ``` -/
 theorem «hlv.1.1» :
     holds (cond% << hlv_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -2088,9 +2058,7 @@ theorem «hlv.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2190,12 +2158,12 @@ theorem «hlv.1.1» :
 ```
 From: Alarm_Thread.i::hlv.2
 By: Assignment
-P [777] << hard_limit_violation@now >>
-S [778] ->
-Q [779] << (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
+P [779] << hard_limit_violation@now >>
+S [780] ->
+Q [781] << (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.2.1» :
-    holds (cond% << hlv_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << hlv_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2206,9 +2174,7 @@ theorem «hlv.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2274,13 +2240,13 @@ theorem «hlv.2.1» :
 ```
 From: Alarm_Thread.i::hlv.3
 By: Assignment
-P [779] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [781] ->
-Q [782] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [781] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [783] ->
+Q [784] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and (WarningType::hard_limit_violated) = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.3.1» :
-    holds (cond% << hlv_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << hlv_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2291,9 +2257,7 @@ theorem «hlv.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2361,15 +2325,15 @@ theorem «hlv.3.1» :
 ```
 From: Alarm_Thread.i::hlv.4
 By: SendEventPort
-P [782] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
+P [784] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated
                and I[[warning::itm::value,now]] = WarningType::hard_limit_violated)
            and warning@now
            and Occurs(warning,now) >>
-S [785] ->
-Q [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [787] ->
+Q [788] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.4.1» :
-    holds (cond% << hlv_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << hlv_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2380,9 +2344,7 @@ theorem «hlv.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2450,12 +2412,12 @@ theorem «hlv.4.1» :
 ```
 From: Alarm_Thread.i::hlv.5
 By: Assignment
-P [786] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
-S [788] ->
-Q [790] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+P [788] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
+S [790] ->
+Q [792] << I[[Alarm_Thread::currentWarning,now]] = WarningType::hard_limit_violated >>
 ``` -/
 theorem «hlv.5.1» :
-    holds (cond% << hlv_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << hlv_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2466,9 +2428,7 @@ theorem «hlv.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2535,7 +2495,7 @@ theorem «hlv.5.1» :
 ```
 From: Alarm_Thread.i::dnl.1
 By: Accept
-P [797] << (drug_not_in_library@now and (exists v~Item that
+P [799] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -2763,8 +2723,8 @@ P [797] << (drug_not_in_library@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [802] ->
-Q [803] << drug_not_in_library@now >>
+S [804] ->
+Q [805] << drug_not_in_library@now >>
 ``` -/
 theorem «dnl.1.1» :
     holds (cond% << dnl_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -2778,9 +2738,7 @@ theorem «dnl.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2880,12 +2838,12 @@ theorem «dnl.1.1» :
 ```
 From: Alarm_Thread.i::dnl.2
 By: Assignment
-P [803] << drug_not_in_library@now >>
-S [804] ->
-Q [805] << (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
+P [805] << drug_not_in_library@now >>
+S [806] ->
+Q [807] << (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.2.1» :
-    holds (cond% << dnl_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dnl_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2896,9 +2854,7 @@ theorem «dnl.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -2964,13 +2920,13 @@ theorem «dnl.2.1» :
 ```
 From: Alarm_Thread.i::dnl.3
 By: Assignment
-P [805] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [807] ->
-Q [808] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [807] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [809] ->
+Q [810] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and (WarningType::drug_not_in_library) = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.3.1» :
-    holds (cond% << dnl_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dnl_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -2981,9 +2937,7 @@ theorem «dnl.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3051,15 +3005,15 @@ theorem «dnl.3.1» :
 ```
 From: Alarm_Thread.i::dnl.4
 By: SendEventPort
-P [808] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
+P [810] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library
                and I[[warning::itm::value,now]] = WarningType::drug_not_in_library)
            and warning@now
            and Occurs(warning,now) >>
-S [811] ->
-Q [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [813] ->
+Q [814] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.4.1» :
-    holds (cond% << dnl_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dnl_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3070,9 +3024,7 @@ theorem «dnl.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3140,12 +3092,12 @@ theorem «dnl.4.1» :
 ```
 From: Alarm_Thread.i::dnl.5
 By: Assignment
-P [812] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
-S [814] ->
-Q [816] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+P [814] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
+S [816] ->
+Q [818] << I[[Alarm_Thread::currentWarning,now]] = WarningType::drug_not_in_library >>
 ``` -/
 theorem «dnl.5.1» :
-    holds (cond% << dnl_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dnl_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3156,9 +3108,7 @@ theorem «dnl.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3225,7 +3175,7 @@ theorem «dnl.5.1» :
 ```
 From: Alarm_Thread.i::sec.1
 By: Accept
-P [823] << (security_fault@now and (exists v~Item that
+P [825] << (security_fault@now and (exists v~Item that
                                       v in I[[security_fault::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -3452,8 +3402,8 @@ P [823] << (security_fault@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [828] ->
-Q [829] << security_fault@now >>
+S [830] ->
+Q [831] << security_fault@now >>
 ``` -/
 theorem «sec.1.1» :
     holds (cond% << sec_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -3467,9 +3417,7 @@ theorem «sec.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3569,12 +3517,12 @@ theorem «sec.1.1» :
 ```
 From: Alarm_Thread.i::sec.2
 By: Assignment
-P [829] << security_fault@now >>
-S [830] ->
-Q [831] << (WarningType::Security_Fault) = WarningType::Security_Fault >>
+P [831] << security_fault@now >>
+S [832] ->
+Q [833] << (WarningType::Security_Fault) = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.2.1» :
-    holds (cond% << sec_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sec_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3585,9 +3533,7 @@ theorem «sec.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3653,13 +3599,13 @@ theorem «sec.2.1» :
 ```
 From: Alarm_Thread.i::sec.3
 By: Assignment
-P [831] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [833] ->
-Q [834] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [833] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [835] ->
+Q [836] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and (WarningType::Security_Fault) = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.3.1» :
-    holds (cond% << sec_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sec_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3670,9 +3616,7 @@ theorem «sec.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3740,15 +3684,15 @@ theorem «sec.3.1» :
 ```
 From: Alarm_Thread.i::sec.4
 By: SendEventPort
-P [834] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
+P [836] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault
                and I[[warning::itm::value,now]] = WarningType::Security_Fault)
            and warning@now
            and Occurs(warning,now) >>
-S [837] ->
-Q [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [839] ->
+Q [840] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.4.1» :
-    holds (cond% << sec_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sec_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3759,9 +3703,7 @@ theorem «sec.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3829,12 +3771,12 @@ theorem «sec.4.1» :
 ```
 From: Alarm_Thread.i::sec.5
 By: Assignment
-P [838] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
-S [840] ->
-Q [842] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+P [840] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
+S [842] ->
+Q [844] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Security_Fault >>
 ``` -/
 theorem «sec.5.1» :
-    holds (cond% << sec_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sec_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -3845,9 +3787,7 @@ theorem «sec.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -3914,7 +3854,7 @@ theorem «sec.5.1» :
 ```
 From: Alarm_Thread.i::er.1
 By: Accept
-P [849] << (empty_res@now and (exists v~Item that
+P [851] << (empty_res@now and (exists v~Item that
                                  v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -4141,8 +4081,8 @@ P [849] << (empty_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [854] ->
-Q [855] << empty_res@now >>
+S [856] ->
+Q [857] << empty_res@now >>
 ``` -/
 theorem «er.1.1» :
     holds (cond% << er_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -4156,9 +4096,7 @@ theorem «er.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4258,12 +4196,12 @@ theorem «er.1.1» :
 ```
 From: Alarm_Thread.i::er.2
 By: SendEventPort
-P [855] << empty_res@now >>
-S [856] ->
-Q [458] << STOP_PUMP() >>
+P [857] << empty_res@now >>
+S [858] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «er.2.1» :
-    holds (cond% << er_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4274,9 +4212,7 @@ theorem «er.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4353,14 +4289,14 @@ theorem «er.2.1» :
 ```
 From: Alarm_Thread.i::er.2
 By: SendEventPort
-P [855] << empty_res@now
+P [857] << empty_res@now
            and stop_pumping_completely@now
            and Occurs(stop_pumping_completely,now) >>
-S [856] ->
-Q [857] << empty_res@now >>
+S [858] ->
+Q [859] << empty_res@now >>
 ``` -/
 theorem «er.2.2» :
-    holds (cond% << er_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4371,9 +4307,7 @@ theorem «er.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4440,12 +4374,12 @@ theorem «er.2.2» :
 ```
 From: Alarm_Thread.i::er.3
 By: Assignment
-P [857] << empty_res@now >>
-S [858] ->
-Q [859] << (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
+P [859] << empty_res@now >>
+S [860] ->
+Q [861] << (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.3.1» :
-    holds (cond% << er_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4456,9 +4390,7 @@ theorem «er.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4524,13 +4456,13 @@ theorem «er.3.1» :
 ```
 From: Alarm_Thread.i::er.4
 By: Assignment
-P [859] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [861] ->
-Q [862] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [861] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [863] ->
+Q [864] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and (AlarmType::Empty_Reservoir) = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.4.1» :
-    holds (cond% << er_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4541,9 +4473,7 @@ theorem «er.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4611,15 +4541,15 @@ theorem «er.4.1» :
 ```
 From: Alarm_Thread.i::er.5
 By: SendEventPort
-P [862] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
+P [864] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir
                and I[[alarm::itm::value,now]] = AlarmType::Empty_Reservoir)
            and alarm@now
            and Occurs(alarm,now) >>
-S [865] ->
-Q [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [867] ->
+Q [868] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.5.1» :
-    holds (cond% << er_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4630,9 +4560,7 @@ theorem «er.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4700,12 +4628,12 @@ theorem «er.5.1» :
 ```
 From: Alarm_Thread.i::er.6
 By: Assignment
-P [866] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
-S [868] ->
-Q [870] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+P [868] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
+S [870] ->
+Q [872] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Empty_Reservoir >>
 ``` -/
 theorem «er.6.1» :
-    holds (cond% << er_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << er_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -4716,9 +4644,7 @@ theorem «er.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -4785,7 +4711,7 @@ theorem «er.6.1» :
 ```
 From: Alarm_Thread.i::lr.1
 By: Accept
-P [877] << (low_res@now and (exists v~Item that
+P [879] << (low_res@now and (exists v~Item that
                                v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -5012,8 +4938,8 @@ P [877] << (low_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [882] ->
-Q [883] << low_res@now >>
+S [884] ->
+Q [885] << low_res@now >>
 ``` -/
 theorem «lr.1.1» :
     holds (cond% << lr_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -5027,9 +4953,7 @@ theorem «lr.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5129,12 +5053,12 @@ theorem «lr.1.1» :
 ```
 From: Alarm_Thread.i::lr.2
 By: SendEventPort
-P [883] << low_res@now >>
-S [884] ->
-Q [463] << PUMP_KVO() >>
+P [885] << low_res@now >>
+S [886] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «lr.2.1» :
-    holds (cond% << lr_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5145,9 +5069,7 @@ theorem «lr.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5218,14 +5140,14 @@ theorem «lr.2.1» :
 ```
 From: Alarm_Thread.i::lr.2
 By: SendEventPort
-P [883] << low_res@now
+P [885] << low_res@now
            and pump_at_KVO_rate@now
            and Occurs(pump_at_KVO_rate,now) >>
-S [884] ->
-Q [885] << low_res@now >>
+S [886] ->
+Q [887] << low_res@now >>
 ``` -/
 theorem «lr.2.2» :
-    holds (cond% << lr_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5236,9 +5158,7 @@ theorem «lr.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5305,12 +5225,12 @@ theorem «lr.2.2» :
 ```
 From: Alarm_Thread.i::lr.3
 By: Assignment
-P [885] << low_res@now >>
-S [886] ->
-Q [887] << (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
+P [887] << low_res@now >>
+S [888] ->
+Q [889] << (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.3.1» :
-    holds (cond% << lr_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5321,9 +5241,7 @@ theorem «lr.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5389,13 +5307,13 @@ theorem «lr.3.1» :
 ```
 From: Alarm_Thread.i::lr.4
 By: Assignment
-P [887] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [889] ->
-Q [890] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [889] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [891] ->
+Q [892] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and (WarningType::Low_Reservoir) = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.4.1» :
-    holds (cond% << lr_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5406,9 +5324,7 @@ theorem «lr.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5476,15 +5392,15 @@ theorem «lr.4.1» :
 ```
 From: Alarm_Thread.i::lr.5
 By: SendEventPort
-P [890] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
+P [892] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir
                and I[[warning::itm::value,now]] = WarningType::Low_Reservoir)
            and warning@now
            and Occurs(warning,now) >>
-S [893] ->
-Q [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [895] ->
+Q [896] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.5.1» :
-    holds (cond% << lr_5_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_5_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5495,9 +5411,7 @@ theorem «lr.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5565,12 +5479,12 @@ theorem «lr.5.1» :
 ```
 From: Alarm_Thread.i::lr.6
 By: Assignment
-P [894] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
-S [896] ->
-Q [898] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+P [896] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
+S [898] ->
+Q [900] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Low_Reservoir >>
 ``` -/
 theorem «lr.6.1» :
-    holds (cond% << lr_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lr_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -5581,9 +5495,7 @@ theorem «lr.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5650,7 +5562,7 @@ theorem «lr.6.1» :
 ```
 From: Alarm_Thread.i::pf.1
 By: Accept
-P [905] << (priming_failure@now and (exists v~Item that
+P [907] << (priming_failure@now and (exists v~Item that
                                        v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -5877,8 +5789,8 @@ P [905] << (priming_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [910] ->
-Q [911] << priming_failure@now >>
+S [912] ->
+Q [913] << priming_failure@now >>
 ``` -/
 theorem «pf.1.1» :
     holds (cond% << pf_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -5892,9 +5804,7 @@ theorem «pf.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -5994,12 +5904,12 @@ theorem «pf.1.1» :
 ```
 From: Alarm_Thread.i::pf.2
 By: Assignment
-P [911] << priming_failure@now >>
-S [912] ->
-Q [913] << (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
+P [913] << priming_failure@now >>
+S [914] ->
+Q [915] << (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.2.1» :
-    holds (cond% << pf_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << pf_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6010,9 +5920,7 @@ theorem «pf.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6078,13 +5986,13 @@ theorem «pf.2.1» :
 ```
 From: Alarm_Thread.i::pf.3
 By: Assignment
-P [913] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [915] ->
-Q [916] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [915] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [917] ->
+Q [918] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and (WarningType::Priming_Failure) = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.3.1» :
-    holds (cond% << pf_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << pf_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6095,9 +6003,7 @@ theorem «pf.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6165,15 +6071,15 @@ theorem «pf.3.1» :
 ```
 From: Alarm_Thread.i::pf.4
 By: SendEventPort
-P [916] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
+P [918] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure
                and I[[warning::itm::value,now]] = WarningType::Priming_Failure)
            and warning@now
            and Occurs(warning,now) >>
-S [919] ->
-Q [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [921] ->
+Q [922] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.4.1» :
-    holds (cond% << pf_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << pf_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6184,9 +6090,7 @@ theorem «pf.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6254,12 +6158,12 @@ theorem «pf.4.1» :
 ```
 From: Alarm_Thread.i::pf.5
 By: Assignment
-P [920] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
-S [922] ->
-Q [924] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+P [922] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
+S [924] ->
+Q [926] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Priming_Failure >>
 ``` -/
 theorem «pf.5.1» :
-    holds (cond% << pf_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << pf_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6270,9 +6174,7 @@ theorem «pf.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6339,7 +6241,7 @@ theorem «pf.5.1» :
 ```
 From: Alarm_Thread.i::ph.1
 By: Accept
-P [931] << (pump_hpt@now and (exists v~Item that
+P [933] << (pump_hpt@now and (exists v~Item that
                                 v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -6566,8 +6468,8 @@ P [931] << (pump_hpt@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [936] ->
-Q [937] << pump_hpt@now >>
+S [938] ->
+Q [939] << pump_hpt@now >>
 ``` -/
 theorem «ph.1.1» :
     holds (cond% << ph_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -6581,9 +6483,7 @@ theorem «ph.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6683,12 +6583,12 @@ theorem «ph.1.1» :
 ```
 From: Alarm_Thread.i::ph.2
 By: SendEventPort
-P [937] << pump_hpt@now >>
-S [938] ->
-Q [458] << STOP_PUMP() >>
+P [939] << pump_hpt@now >>
+S [940] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «ph.2.1» :
-    holds (cond% << ph_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6699,9 +6599,7 @@ theorem «ph.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6778,14 +6676,14 @@ theorem «ph.2.1» :
 ```
 From: Alarm_Thread.i::ph.2
 By: SendEventPort
-P [937] << pump_hpt@now
+P [939] << pump_hpt@now
            and stop_pumping_completely@now
            and Occurs(stop_pumping_completely,now) >>
-S [938] ->
-Q [939] << pump_hpt@now >>
+S [940] ->
+Q [941] << pump_hpt@now >>
 ``` -/
 theorem «ph.2.2» :
-    holds (cond% << ph_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6796,9 +6694,7 @@ theorem «ph.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6865,12 +6761,12 @@ theorem «ph.2.2» :
 ```
 From: Alarm_Thread.i::ph.3
 By: Assignment
-P [939] << pump_hpt@now >>
-S [940] ->
-Q [941] << (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
+P [941] << pump_hpt@now >>
+S [942] ->
+Q [943] << (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.3.1» :
-    holds (cond% << ph_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6881,9 +6777,7 @@ theorem «ph.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -6949,13 +6843,13 @@ theorem «ph.3.1» :
 ```
 From: Alarm_Thread.i::ph.4
 By: Assignment
-P [941] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [943] ->
-Q [944] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [943] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [945] ->
+Q [946] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and (AlarmType::Pump_Overheated) = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.4.1» :
-    holds (cond% << ph_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -6966,9 +6860,7 @@ theorem «ph.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7036,15 +6928,15 @@ theorem «ph.4.1» :
 ```
 From: Alarm_Thread.i::ph.5
 By: SendEventPort
-P [944] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
+P [946] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated
                and I[[alarm::itm::value,now]] = AlarmType::Pump_Overheated)
            and alarm@now
            and Occurs(alarm,now) >>
-S [947] ->
-Q [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [949] ->
+Q [950] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.5.1» :
-    holds (cond% << ph_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7055,9 +6947,7 @@ theorem «ph.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7125,12 +7015,12 @@ theorem «ph.5.1» :
 ```
 From: Alarm_Thread.i::ph.6
 By: Assignment
-P [948] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
-S [950] ->
-Q [952] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+P [950] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
+S [952] ->
+Q [954] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Pump_Overheated >>
 ``` -/
 theorem «ph.6.1» :
-    holds (cond% << ph_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ph_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7141,9 +7031,7 @@ theorem «ph.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7210,7 +7098,7 @@ theorem «ph.6.1» :
 ```
 From: Alarm_Thread.i::d.1
 By: Accept
-P [959] << (defective_btty@now and (exists v~Item that
+P [961] << (defective_btty@now and (exists v~Item that
                                       v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -7437,8 +7325,8 @@ P [959] << (defective_btty@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [964] ->
-Q [965] << defective_btty@now >>
+S [966] ->
+Q [967] << defective_btty@now >>
 ``` -/
 theorem «d.1.1» :
     holds (cond% << d_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -7452,9 +7340,7 @@ theorem «d.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7554,13 +7440,13 @@ theorem «d.1.1» :
 ```
 From: Alarm_Thread.i::d.2.1.1
 By: Assignment
-P [965] << defective_btty@now
+P [967] << defective_btty@now
            and (not (I[[Alarm_Thread::issued_defective_battery,now]] = true)) >>
-S [967] ->
-Q [968] << (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
+S [969] ->
+Q [970] << (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.1.1» :
-    holds (cond% << d_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << d_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7571,9 +7457,7 @@ theorem «d.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7639,13 +7523,13 @@ theorem «d.2.1.1.1» :
 ```
 From: Alarm_Thread.i::d.2.1.2
 By: Assignment
-P [968] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [970] ->
-Q [971] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [970] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [972] ->
+Q [973] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                and (AlarmType::Defective_Battery) = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.2.1» :
-    holds (cond% << d_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << d_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7656,9 +7540,7 @@ theorem «d.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7726,15 +7608,15 @@ theorem «d.2.1.2.1» :
 ```
 From: Alarm_Thread.i::d.2.1.3
 By: SendEventPort
-P [971] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
+P [973] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery
                and I[[alarm::itm::value,now]] = AlarmType::Defective_Battery)
            and alarm@now
            and Occurs(alarm,now) >>
-S [974] ->
-Q [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [976] ->
+Q [977] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.3.1» :
-    holds (cond% << d_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << d_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7745,9 +7627,7 @@ theorem «d.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7815,12 +7695,12 @@ theorem «d.2.1.3.1» :
 ```
 From: Alarm_Thread.i::d.2.1.4
 By: Assignment
-P [975] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
-S [977] ->
-Q [979] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+P [977] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
+S [979] ->
+Q [981] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.4.1» :
-    holds (cond% << d_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << d_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7831,9 +7711,7 @@ theorem «d.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7900,14 +7778,14 @@ theorem «d.2.1.4.1» :
 ```
 From: Alarm_Thread.i::d.2.1.5
 By: SendEventPort
-P [979] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery)
+P [981] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery)
            and log_fault@now
            and Occurs(log_fault,now) >>
-S [981] ->
-Q [982] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
+S [983] ->
+Q [984] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Defective_Battery >>
 ``` -/
 theorem «d.2.1.5.1» :
-    holds (cond% << d_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << d_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -7918,9 +7796,7 @@ theorem «d.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -7988,7 +7864,7 @@ theorem «d.2.1.5.1» :
 ```
 From: Alarm_Thread.i::btlo.1
 By: Accept
-P [990] << (low_battery_warning@now and (exists v~Item that
+P [992] << (low_battery_warning@now and (exists v~Item that
                                            v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -8216,8 +8092,8 @@ P [990] << (low_battery_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [995] ->
-Q [996] << low_battery_warning@now >>
+S [997] ->
+Q [998] << low_battery_warning@now >>
 ``` -/
 theorem «btlo.1.1» :
     holds (cond% << btlo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -8231,9 +8107,7 @@ theorem «btlo.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8333,12 +8207,12 @@ theorem «btlo.1.1» :
 ```
 From: Alarm_Thread.i::btlo.2
 By: SendEventPort
-P [996] << low_battery_warning@now >>
-S [997] ->
-Q [463] << PUMP_KVO() >>
+P [998] << low_battery_warning@now >>
+S [999] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «btlo.2.1» :
-    holds (cond% << btlo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8349,9 +8223,7 @@ theorem «btlo.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8413,7 +8285,7 @@ theorem «btlo.2.1» :
       or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- low_battery_warning's assumption, a disjunct of PUMP_KVO()
-  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))))
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))))
 
 /-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for output on event port pump_at_KVO_rate (SendEventPort) in btlo.2
 
@@ -8422,14 +8294,14 @@ theorem «btlo.2.1» :
 ```
 From: Alarm_Thread.i::btlo.2
 By: SendEventPort
-P [996] << low_battery_warning@now
+P [998] << low_battery_warning@now
            and pump_at_KVO_rate@now
            and Occurs(pump_at_KVO_rate,now) >>
-S [997] ->
-Q [998] << low_battery_warning@now >>
+S [999] ->
+Q [1000] << low_battery_warning@now >>
 ``` -/
 theorem «btlo.2.2» :
-    holds (cond% << btlo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8440,9 +8312,7 @@ theorem «btlo.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8509,13 +8379,13 @@ theorem «btlo.2.2» :
 ```
 From: Alarm_Thread.i::btlo.3.1.1
 By: Assignment
-P [998] << low_battery_warning@now
-           and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
-S [1000] ->
-Q [1001] << (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
+P [1000] << low_battery_warning@now
+            and (not (I[[Alarm_Thread::issued_low_battery,now]] = true)) >>
+S [1002] ->
+Q [1003] << (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.1.1» :
-    holds (cond% << btlo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8526,9 +8396,7 @@ theorem «btlo.3.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8594,13 +8462,13 @@ theorem «btlo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.2
 By: Assignment
-P [1001] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1003] ->
-Q [1004] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1003] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1005] ->
+Q [1006] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and (AlarmType::Low_Battery) = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.2.1» :
-    holds (cond% << btlo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8611,9 +8479,7 @@ theorem «btlo.3.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8681,15 +8547,15 @@ theorem «btlo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.3
 By: SendEventPort
-P [1004] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
+P [1006] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery
                 and I[[alarm::itm::value,now]] = AlarmType::Low_Battery)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1007] ->
-Q [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1009] ->
+Q [1010] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.3.1» :
-    holds (cond% << btlo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8700,9 +8566,7 @@ theorem «btlo.3.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8770,12 +8634,12 @@ theorem «btlo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.4
 By: Assignment
-P [1008] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
-S [1010] ->
-Q [1012] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+P [1010] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
+S [1012] ->
+Q [1014] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.4.1» :
-    holds (cond% << btlo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << btlo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8786,9 +8650,7 @@ theorem «btlo.3.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8855,14 +8717,14 @@ theorem «btlo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::btlo.3.1.5
 By: SendEventPort
-P [1012] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery)
+P [1014] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1014] ->
-Q [1015] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
+S [1016] ->
+Q [1017] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Low_Battery >>
 ``` -/
 theorem «btlo.3.1.5.1» :
-    holds (cond% << btlo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << btlo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -8873,9 +8735,7 @@ theorem «btlo.3.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -8942,7 +8802,7 @@ theorem «btlo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::voo.1
 By: Accept
-P [1023] << (voltage_oor@now and (exists v~Item that
+P [1025] << (voltage_oor@now and (exists v~Item that
                                     v in I[[voltage_oor::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9154,8 +9014,8 @@ P [1023] << (voltage_oor@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1028] ->
-Q [1029] << voltage_oor@now >>
+S [1030] ->
+Q [1031] << voltage_oor@now >>
 ``` -/
 theorem «voo.1.1» :
     holds (cond% << voo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -9169,9 +9029,7 @@ theorem «voo.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9271,13 +9129,13 @@ theorem «voo.1.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.1
 By: Assignment
-P [1029] << voltage_oor@now
+P [1031] << voltage_oor@now
             and (not (I[[Alarm_Thread::issued_voltage_oor,now]] = true)) >>
-S [1031] ->
-Q [1032] << (WarningType::voltage_oor) = WarningType::voltage_oor >>
+S [1033] ->
+Q [1034] << (WarningType::voltage_oor) = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.1.1» :
-    holds (cond% << voo_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << voo_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9288,9 +9146,7 @@ theorem «voo.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9356,13 +9212,13 @@ theorem «voo.2.1.1.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.2
 By: Assignment
-P [1032] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1034] ->
-Q [1035] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1034] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1036] ->
+Q [1037] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and (WarningType::voltage_oor) = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.2.1» :
-    holds (cond% << voo_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << voo_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9373,9 +9229,7 @@ theorem «voo.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9443,15 +9297,15 @@ theorem «voo.2.1.2.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.3
 By: SendEventPort
-P [1035] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
+P [1037] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor
                 and I[[warning::itm::value,now]] = WarningType::voltage_oor)
             and warning@now
             and Occurs(warning,now) >>
-S [1038] ->
-Q [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1040] ->
+Q [1041] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.3.1» :
-    holds (cond% << voo_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << voo_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9462,9 +9316,7 @@ theorem «voo.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9532,12 +9384,12 @@ theorem «voo.2.1.3.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.4
 By: Assignment
-P [1039] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
-S [1041] ->
-Q [1043] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+P [1041] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
+S [1043] ->
+Q [1045] << I[[Alarm_Thread::currentWarning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.4.1» :
-    holds (cond% << voo_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << voo_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9548,9 +9400,7 @@ theorem «voo.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9617,14 +9467,14 @@ theorem «voo.2.1.4.1» :
 ```
 From: Alarm_Thread.i::voo.2.1.5
 By: SendEventPort
-P [1043] << (I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor)
+P [1045] << (I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1045] ->
-Q [1046] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
+S [1047] ->
+Q [1048] << I[[log_fault::itm::value::warning,now]] = WarningType::voltage_oor >>
 ``` -/
 theorem «voo.2.1.5.1» :
-    holds (cond% << voo_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << voo_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -9635,9 +9485,7 @@ theorem «voo.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -9704,7 +9552,7 @@ theorem «voo.2.1.5.1» :
 ```
 From: Alarm_Thread.i::psf.1
 By: Accept
-P [1054] << (supply_failure@now and (exists v~Item that
+P [1056] << (supply_failure@now and (exists v~Item that
                                        v in I[[supply_failure::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -9916,8 +9764,8 @@ P [1054] << (supply_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1059] ->
-Q [1060] << supply_failure@now >>
+S [1061] ->
+Q [1062] << supply_failure@now >>
 ``` -/
 theorem «psf.1.1» :
     holds (cond% << psf_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -9931,9 +9779,7 @@ theorem «psf.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10033,13 +9879,13 @@ theorem «psf.1.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.1
 By: Assignment
-P [1060] << supply_failure@now
+P [1062] << supply_failure@now
             and (not (I[[Alarm_Thread::issued_supply_failure,now]] = true)) >>
-S [1062] ->
-Q [1063] << (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
+S [1064] ->
+Q [1065] << (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.1.1» :
-    holds (cond% << psf_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << psf_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10050,9 +9896,7 @@ theorem «psf.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10118,13 +9962,13 @@ theorem «psf.2.1.1.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.2
 By: Assignment
-P [1063] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1065] ->
-Q [1066] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1065] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1067] ->
+Q [1068] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and (AlarmType::Power_Supply_Failure) = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.2.1» :
-    holds (cond% << psf_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << psf_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10135,9 +9979,7 @@ theorem «psf.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10205,15 +10047,15 @@ theorem «psf.2.1.2.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.3
 By: SendEventPort
-P [1066] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
+P [1068] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure
                 and I[[alarm::itm::value,now]] = AlarmType::Power_Supply_Failure)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1069] ->
-Q [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1071] ->
+Q [1072] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.3.1» :
-    holds (cond% << psf_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << psf_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10224,9 +10066,7 @@ theorem «psf.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10294,12 +10134,12 @@ theorem «psf.2.1.3.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.4
 By: Assignment
-P [1070] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
-S [1072] ->
-Q [1074] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+P [1072] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1074] ->
+Q [1076] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.4.1» :
-    holds (cond% << psf_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << psf_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10310,9 +10150,7 @@ theorem «psf.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10379,14 +10217,14 @@ theorem «psf.2.1.4.1» :
 ```
 From: Alarm_Thread.i::psf.2.1.5
 By: SendEventPort
-P [1074] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure)
+P [1076] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1076] ->
-Q [1077] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
+S [1078] ->
+Q [1079] << I[[log_fault::itm::value::alarm,now]] = AlarmType::Power_Supply_Failure >>
 ``` -/
 theorem «psf.2.1.5.1» :
-    holds (cond% << psf_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << psf_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10397,9 +10235,7 @@ theorem «psf.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10467,7 +10303,7 @@ theorem «psf.2.1.5.1» :
 ```
 From: Alarm_Thread.i::bbu.1
 By: Accept
-P [1085] << (battery_backup@now and (exists v~Item that
+P [1087] << (battery_backup@now and (exists v~Item that
                                        v in I[[battery_backup::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -10679,8 +10515,8 @@ P [1085] << (battery_backup@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1090] ->
-Q [1091] << battery_backup@now >>
+S [1092] ->
+Q [1093] << battery_backup@now >>
 ``` -/
 theorem «bbu.1.1» :
     holds (cond% << bbu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -10694,9 +10530,7 @@ theorem «bbu.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10796,13 +10630,13 @@ theorem «bbu.1.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.1
 By: Assignment
-P [1091] << battery_backup@now
+P [1093] << battery_backup@now
             and (not (I[[Alarm_Thread::issued_battery_backup,now]] = true)) >>
-S [1093] ->
-Q [1094] << (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
+S [1095] ->
+Q [1096] << (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.1.1» :
-    holds (cond% << bbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10813,9 +10647,7 @@ theorem «bbu.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10881,13 +10713,13 @@ theorem «bbu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.2
 By: Assignment
-P [1094] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1096] ->
-Q [1097] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1096] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1098] ->
+Q [1099] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and (WarningType::Battery_Backup) = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.2.1» :
-    holds (cond% << bbu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bbu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10898,9 +10730,7 @@ theorem «bbu.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -10968,15 +10798,15 @@ theorem «bbu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.3
 By: SendEventPort
-P [1097] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
+P [1099] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup
                 and I[[warning::itm::value,now]] = WarningType::Battery_Backup)
             and warning@now
             and Occurs(warning,now) >>
-S [1100] ->
-Q [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1102] ->
+Q [1103] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.3.1» :
-    holds (cond% << bbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -10987,9 +10817,7 @@ theorem «bbu.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11057,12 +10885,12 @@ theorem «bbu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.4
 By: Assignment
-P [1101] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
-S [1103] ->
-Q [1105] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+P [1103] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
+S [1105] ->
+Q [1107] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.4.1» :
-    holds (cond% << bbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11073,9 +10901,7 @@ theorem «bbu.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11142,14 +10968,14 @@ theorem «bbu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::bbu.2.1.5
 By: SendEventPort
-P [1105] << (I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup)
+P [1107] << (I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1107] ->
-Q [1108] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
+S [1109] ->
+Q [1110] << I[[log_fault::itm::value::warning,now]] = WarningType::Battery_Backup >>
 ``` -/
 theorem «bbu.2.1.5.1» :
-    holds (cond% << bbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << bbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11160,9 +10986,7 @@ theorem «bbu.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11230,7 +11054,7 @@ theorem «bbu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::np.1
 By: Accept
-P [1116] << (no_power@now and (exists v~Item that
+P [1118] << (no_power@now and (exists v~Item that
                                  v in I[[no_power::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -11442,8 +11266,8 @@ P [1116] << (no_power@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1121] ->
-Q [1122] << no_power@now >>
+S [1123] ->
+Q [1124] << no_power@now >>
 ``` -/
 theorem «np.1.1» :
     holds (cond% << np_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -11457,9 +11281,7 @@ theorem «np.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11559,12 +11381,12 @@ theorem «np.1.1» :
 ```
 From: Alarm_Thread.i::np.2
 By: SendEventPort
-P [1122] << no_power@now >>
-S [1123] ->
-Q [458] << STOP_PUMP() >>
+P [1124] << no_power@now >>
+S [1125] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «np.2.1» :
-    holds (cond% << np_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << np_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11575,9 +11397,7 @@ theorem «np.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11645,7 +11465,7 @@ theorem «np.2.1» :
       or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- no_power's assumption, a disjunct of STOP_PUMP()
-  exact Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP))
+  exact Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP))
 
 /-- Alarm_Thread.i: <<P and stop_pumping_completely@now and Occurs(stop_pumping_completely,now)>> -> <<Q>> for output on event port stop_pumping_completely (SendEventPort) in np.2
 
@@ -11654,14 +11474,14 @@ theorem «np.2.1» :
 ```
 From: Alarm_Thread.i::np.2
 By: SendEventPort
-P [1122] << no_power@now
+P [1124] << no_power@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1123] ->
-Q [1124] << no_power@now >>
+S [1125] ->
+Q [1126] << no_power@now >>
 ``` -/
 theorem «np.2.2» :
-    holds (cond% << np_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << np_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -11672,9 +11492,7 @@ theorem «np.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -11741,7 +11559,7 @@ theorem «np.2.2» :
 ```
 From: Alarm_Thread.i::uso.1
 By: Accept
-P [1129] << (upstream_occlusion@now and (exists v~Item that
+P [1131] << (upstream_occlusion@now and (exists v~Item that
                                            v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -11954,8 +11772,8 @@ P [1129] << (upstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1134] ->
-Q [1135] << upstream_occlusion@now >>
+S [1136] ->
+Q [1137] << upstream_occlusion@now >>
 ``` -/
 theorem «uso.1.1» :
     holds (cond% << uso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -11969,9 +11787,7 @@ theorem «uso.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12071,12 +11887,12 @@ theorem «uso.1.1» :
 ```
 From: Alarm_Thread.i::uso.2
 By: SendEventPort
-P [1135] << upstream_occlusion@now >>
-S [1136] ->
-Q [458] << STOP_PUMP() >>
+P [1137] << upstream_occlusion@now >>
+S [1138] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «uso.2.1» :
-    holds (cond% << uso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12087,9 +11903,7 @@ theorem «uso.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12166,14 +11980,14 @@ theorem «uso.2.1» :
 ```
 From: Alarm_Thread.i::uso.2
 By: SendEventPort
-P [1135] << upstream_occlusion@now
+P [1137] << upstream_occlusion@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1136] ->
-Q [1137] << upstream_occlusion@now >>
+S [1138] ->
+Q [1139] << upstream_occlusion@now >>
 ``` -/
 theorem «uso.2.2» :
-    holds (cond% << uso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12184,9 +11998,7 @@ theorem «uso.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12253,12 +12065,12 @@ theorem «uso.2.2» :
 ```
 From: Alarm_Thread.i::uso.3
 By: Assignment
-P [1137] << upstream_occlusion@now >>
-S [1138] ->
-Q [1139] << (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
+P [1139] << upstream_occlusion@now >>
+S [1140] ->
+Q [1141] << (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.3.1» :
-    holds (cond% << uso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12269,9 +12081,7 @@ theorem «uso.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12337,13 +12147,13 @@ theorem «uso.3.1» :
 ```
 From: Alarm_Thread.i::uso.4
 By: Assignment
-P [1139] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1141] ->
-Q [1142] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1141] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1143] ->
+Q [1144] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and (AlarmType::upstream_occlusion) = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.4.1» :
-    holds (cond% << uso_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12354,9 +12164,7 @@ theorem «uso.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12424,15 +12232,15 @@ theorem «uso.4.1» :
 ```
 From: Alarm_Thread.i::uso.5
 By: SendEventPort
-P [1142] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
+P [1144] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::upstream_occlusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1145] ->
-Q [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1147] ->
+Q [1148] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.5.1» :
-    holds (cond% << uso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12443,9 +12251,7 @@ theorem «uso.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12513,12 +12319,12 @@ theorem «uso.5.1» :
 ```
 From: Alarm_Thread.i::uso.6
 By: Assignment
-P [1146] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
-S [1148] ->
-Q [1150] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+P [1148] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
+S [1150] ->
+Q [1152] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::upstream_occlusion >>
 ``` -/
 theorem «uso.6.1» :
-    holds (cond% << uso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << uso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12529,9 +12335,7 @@ theorem «uso.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12598,7 +12402,7 @@ theorem «uso.6.1» :
 ```
 From: Alarm_Thread.i::dso.1
 By: Accept
-P [1157] << (downstream_occlusion@now and (exists v~Item that
+P [1159] << (downstream_occlusion@now and (exists v~Item that
                                              v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -12811,8 +12615,8 @@ P [1157] << (downstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1162] ->
-Q [1163] << downstream_occlusion@now >>
+S [1164] ->
+Q [1165] << downstream_occlusion@now >>
 ``` -/
 theorem «dso.1.1» :
     holds (cond% << dso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -12826,9 +12630,7 @@ theorem «dso.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -12928,12 +12730,12 @@ theorem «dso.1.1» :
 ```
 From: Alarm_Thread.i::dso.2
 By: SendEventPort
-P [1163] << downstream_occlusion@now >>
-S [1164] ->
-Q [458] << STOP_PUMP() >>
+P [1165] << downstream_occlusion@now >>
+S [1166] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «dso.2.1» :
-    holds (cond% << dso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -12944,9 +12746,7 @@ theorem «dso.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13023,14 +12823,14 @@ theorem «dso.2.1» :
 ```
 From: Alarm_Thread.i::dso.2
 By: SendEventPort
-P [1163] << downstream_occlusion@now
+P [1165] << downstream_occlusion@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1164] ->
-Q [1165] << downstream_occlusion@now >>
+S [1166] ->
+Q [1167] << downstream_occlusion@now >>
 ``` -/
 theorem «dso.2.2» :
-    holds (cond% << dso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13041,9 +12841,7 @@ theorem «dso.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13110,12 +12908,12 @@ theorem «dso.2.2» :
 ```
 From: Alarm_Thread.i::dso.3
 By: Assignment
-P [1165] << downstream_occlusion@now >>
-S [1166] ->
-Q [1167] << (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
+P [1167] << downstream_occlusion@now >>
+S [1168] ->
+Q [1169] << (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.3.1» :
-    holds (cond% << dso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13126,9 +12924,7 @@ theorem «dso.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13194,13 +12990,13 @@ theorem «dso.3.1» :
 ```
 From: Alarm_Thread.i::dso.4
 By: Assignment
-P [1167] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1169] ->
-Q [1170] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1169] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1171] ->
+Q [1172] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and (AlarmType::downstream_occlusion) = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.4.1» :
-    holds (cond% << dso_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13211,9 +13007,7 @@ theorem «dso.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13281,15 +13075,15 @@ theorem «dso.4.1» :
 ```
 From: Alarm_Thread.i::dso.5
 By: SendEventPort
-P [1170] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
+P [1172] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion
                 and I[[alarm::itm::value,now]] = AlarmType::downstream_occlusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1173] ->
-Q [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1175] ->
+Q [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.5.1» :
-    holds (cond% << dso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13300,9 +13094,7 @@ theorem «dso.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13370,12 +13162,12 @@ theorem «dso.5.1» :
 ```
 From: Alarm_Thread.i::dso.6
 By: Assignment
-P [1174] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
-S [1176] ->
-Q [1178] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+P [1176] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
+S [1178] ->
+Q [1180] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::downstream_occlusion >>
 ``` -/
 theorem «dso.6.1» :
-    holds (cond% << dso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << dso_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13386,9 +13178,7 @@ theorem «dso.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13455,7 +13245,7 @@ theorem «dso.6.1» :
 ```
 From: Alarm_Thread.i::bub.1
 By: Accept
-P [1185] << (bubble@now and (exists v~Item that
+P [1187] << (bubble@now and (exists v~Item that
                                v in I[[bubble::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -13667,8 +13457,8 @@ P [1185] << (bubble@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1190] ->
-Q [1191] << bubble@now >>
+S [1192] ->
+Q [1193] << bubble@now >>
 ``` -/
 theorem «bub.1.1» :
     holds (cond% << bub_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -13682,9 +13472,7 @@ theorem «bub.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13784,12 +13572,12 @@ theorem «bub.1.1» :
 ```
 From: Alarm_Thread.i::bub.2
 By: SendEventPort
-P [1191] << bubble@now >>
-S [1192] ->
-Q [458] << STOP_PUMP() >>
+P [1193] << bubble@now >>
+S [1194] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «bub.2.1» :
-    holds (cond% << bub_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13800,9 +13588,7 @@ theorem «bub.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13879,14 +13665,14 @@ theorem «bub.2.1» :
 ```
 From: Alarm_Thread.i::bub.2
 By: SendEventPort
-P [1191] << bubble@now
+P [1193] << bubble@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1192] ->
-Q [1193] << bubble@now >>
+S [1194] ->
+Q [1195] << bubble@now >>
 ``` -/
 theorem «bub.2.2» :
-    holds (cond% << bub_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13897,9 +13683,7 @@ theorem «bub.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -13966,12 +13750,12 @@ theorem «bub.2.2» :
 ```
 From: Alarm_Thread.i::bub.3
 By: Assignment
-P [1193] << bubble@now >>
-S [1194] ->
-Q [1195] << (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
+P [1195] << bubble@now >>
+S [1196] ->
+Q [1197] << (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.3.1» :
-    holds (cond% << bub_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -13982,9 +13766,7 @@ theorem «bub.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14050,13 +13832,13 @@ theorem «bub.3.1» :
 ```
 From: Alarm_Thread.i::bub.4
 By: Assignment
-P [1195] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1197] ->
-Q [1198] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1197] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1199] ->
+Q [1200] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and (AlarmType::Air_In_Line) = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.4.1» :
-    holds (cond% << bub_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14067,9 +13849,7 @@ theorem «bub.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14137,15 +13917,15 @@ theorem «bub.4.1» :
 ```
 From: Alarm_Thread.i::bub.5
 By: SendEventPort
-P [1198] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
+P [1200] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line
                 and I[[alarm::itm::value,now]] = AlarmType::Air_In_Line)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1201] ->
-Q [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1203] ->
+Q [1204] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.5.1» :
-    holds (cond% << bub_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14156,9 +13936,7 @@ theorem «bub.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14226,12 +14004,12 @@ theorem «bub.5.1» :
 ```
 From: Alarm_Thread.i::bub.6
 By: Assignment
-P [1202] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
-S [1204] ->
-Q [1206] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+P [1204] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
+S [1206] ->
+Q [1208] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Air_In_Line >>
 ``` -/
 theorem «bub.6.1» :
-    holds (cond% << bub_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bub_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14242,9 +14020,7 @@ theorem «bub.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14311,7 +14087,7 @@ theorem «bub.6.1» :
 ```
 From: Alarm_Thread.i::door.1
 By: Accept
-P [1213] << (door_opened@now and (exists v~Item that
+P [1215] << (door_opened@now and (exists v~Item that
                                     v in I[[door_opened::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -14523,8 +14299,8 @@ P [1213] << (door_opened@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1218] ->
-Q [1219] << door_opened@now >>
+S [1220] ->
+Q [1221] << door_opened@now >>
 ``` -/
 theorem «door.1.1» :
     holds (cond% << door_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -14538,9 +14314,7 @@ theorem «door.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14640,13 +14414,13 @@ theorem «door.1.1» :
 ```
 From: Alarm_Thread.i::door.2.1.1
 By: Assignment
-P [1219] << door_opened@now
+P [1221] << door_opened@now
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1221] ->
-Q [1222] << (AlarmType::Open_Door) = AlarmType::Open_Door >>
+S [1223] ->
+Q [1224] << (AlarmType::Open_Door) = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.1.1» :
-    holds (cond% << door_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << door_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14657,9 +14431,7 @@ theorem «door.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14725,13 +14497,13 @@ theorem «door.2.1.1.1» :
 ```
 From: Alarm_Thread.i::door.2.1.2
 By: Assignment
-P [1222] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1224] ->
-Q [1225] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1224] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1226] ->
+Q [1227] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and (AlarmType::Open_Door) = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.2.1» :
-    holds (cond% << door_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << door_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14742,9 +14514,7 @@ theorem «door.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14811,15 +14581,15 @@ theorem «door.2.1.2.1» :
 ```
 From: Alarm_Thread.i::door.2.1.3
 By: SendEventPort
-P [1225] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
+P [1227] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door
                 and I[[alarm::itm::value,now]] = AlarmType::Open_Door)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1228] ->
-Q [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1230] ->
+Q [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.3.1» :
-    holds (cond% << door_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << door_2_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14830,9 +14600,7 @@ theorem «door.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14900,12 +14668,12 @@ theorem «door.2.1.3.1» :
 ```
 From: Alarm_Thread.i::door.2.1.4
 By: Assignment
-P [1229] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
-S [1231] ->
-Q [1233] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+P [1231] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
+S [1233] ->
+Q [1235] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Open_Door >>
 ``` -/
 theorem «door.2.1.4.1» :
-    holds (cond% << door_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << door_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -14916,9 +14684,7 @@ theorem «door.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -14985,7 +14751,7 @@ theorem «door.2.1.4.1» :
 ```
 From: Alarm_Thread.i::ass.1
 By: Accept
-P [1241] << (alert_stop_start@now and (exists v~Item that
+P [1243] << (alert_stop_start@now and (exists v~Item that
                                          v in I[[alert_stop_start::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -15197,8 +14963,8 @@ P [1241] << (alert_stop_start@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1246] ->
-Q [1247] << alert_stop_start@now >>
+S [1248] ->
+Q [1249] << alert_stop_start@now >>
 ``` -/
 theorem «ass.1.1» :
     holds (cond% << ass_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -15212,9 +14978,7 @@ theorem «ass.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15314,12 +15078,12 @@ theorem «ass.1.1» :
 ```
 From: Alarm_Thread.i::ass.2
 By: SendEventPort
-P [1247] << alert_stop_start@now >>
-S [1248] ->
-Q [458] << STOP_PUMP() >>
+P [1249] << alert_stop_start@now >>
+S [1250] ->
+Q [461] << STOP_PUMP() >>
 ``` -/
 theorem «ass.2.1» :
-    holds (cond% << ass_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15330,9 +15094,7 @@ theorem «ass.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15400,7 +15162,7 @@ theorem «ass.2.1» :
       or I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- alert_stop_start's assumption, a disjunct of STOP_PUMP()
-  exact Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))
+  exact Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))
 
 /-- Alarm_Thread.i: <<P and stop_pumping_completely@now and Occurs(stop_pumping_completely,now)>> -> <<Q>> for output on event port stop_pumping_completely (SendEventPort) in ass.2
 
@@ -15409,14 +15171,14 @@ theorem «ass.2.1» :
 ```
 From: Alarm_Thread.i::ass.2
 By: SendEventPort
-P [1247] << alert_stop_start@now
+P [1249] << alert_stop_start@now
             and stop_pumping_completely@now
             and Occurs(stop_pumping_completely,now) >>
-S [1248] ->
-Q [1249] << alert_stop_start@now >>
+S [1250] ->
+Q [1251] << alert_stop_start@now >>
 ``` -/
 theorem «ass.2.2» :
-    holds (cond% << ass_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_2_2 : stop_pumping_completely,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15427,9 +15189,7 @@ theorem «ass.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15496,12 +15256,12 @@ theorem «ass.2.2» :
 ```
 From: Alarm_Thread.i::ass.3
 By: Assignment
-P [1249] << alert_stop_start@now >>
-S [1250] ->
-Q [1251] << (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
+P [1251] << alert_stop_start@now >>
+S [1252] ->
+Q [1253] << (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.3.1» :
-    holds (cond% << ass_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15512,9 +15272,7 @@ theorem «ass.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15580,13 +15338,13 @@ theorem «ass.3.1» :
 ```
 From: Alarm_Thread.i::ass.4
 By: Assignment
-P [1251] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1253] ->
-Q [1254] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1253] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1255] ->
+Q [1256] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and (AlarmType::Alert_Stop_Start) = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.4.1» :
-    holds (cond% << ass_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15597,9 +15355,7 @@ theorem «ass.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15667,15 +15423,15 @@ theorem «ass.4.1» :
 ```
 From: Alarm_Thread.i::ass.5
 By: SendEventPort
-P [1254] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
+P [1256] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start
                 and I[[alarm::itm::value,now]] = AlarmType::Alert_Stop_Start)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1257] ->
-Q [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1259] ->
+Q [1260] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.5.1» :
-    holds (cond% << ass_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_5_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15686,9 +15442,7 @@ theorem «ass.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15756,12 +15510,12 @@ theorem «ass.5.1» :
 ```
 From: Alarm_Thread.i::ass.6
 By: Assignment
-P [1258] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
-S [1260] ->
-Q [1262] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+P [1260] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
+S [1262] ->
+Q [1264] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::Alert_Stop_Start >>
 ``` -/
 theorem «ass.6.1» :
-    holds (cond% << ass_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << ass_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -15772,9 +15526,7 @@ theorem «ass.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -15841,7 +15593,7 @@ theorem «ass.6.1» :
 ```
 From: Alarm_Thread.i::lp.1
 By: Accept
-P [1269] << (long_pause@now and (exists v~Item that
+P [1271] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -16053,8 +15805,8 @@ P [1269] << (long_pause@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1274] ->
-Q [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1276] ->
+Q [1277] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.1.1» :
     holds (cond% << lp_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -16068,9 +15820,7 @@ theorem «lp.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16161,7 +15911,7 @@ theorem «lp.1.1» :
     implies
     (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  exact hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP.1.1
+  exact hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP.1.1
 
 /-- Alarm_Thread.i: <<P>> -> <<Q[currentWarning := iPCA_Types::WarningType::Long_Pause]>> for assignment (Assignment, wp) in lp.2
 
@@ -16170,13 +15920,13 @@ theorem «lp.1.1» :
 ```
 From: Alarm_Thread.i::lp.2
 By: Assignment
-P [1275] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1276] ->
-Q [1277] << (WarningType::Long_Pause) = WarningType::Long_Pause
+P [1277] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1278] ->
+Q [1279] << (WarningType::Long_Pause) = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.2.1» :
-    holds (cond% << lp_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lp_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16187,9 +15937,7 @@ theorem «lp.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16256,15 +16004,15 @@ theorem «lp.2.1» :
 ```
 From: Alarm_Thread.i::lp.3
 By: Assignment
-P [1277] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1279] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1279] ->
-Q [1280] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1281] ->
+Q [1282] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and (WarningType::Long_Pause) = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.3.1» :
-    holds (cond% << lp_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lp_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16275,9 +16023,7 @@ theorem «lp.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16345,17 +16091,17 @@ theorem «lp.3.1» :
 ```
 From: Alarm_Thread.i::lp.4
 By: SendEventPort
-P [1280] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1282] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[warning::itm::value,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and warning@now
             and Occurs(warning,now) >>
-S [1283] ->
-Q [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1285] ->
+Q [1286] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.4.1» :
-    holds (cond% << lp_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lp_4_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16366,9 +16112,7 @@ theorem «lp.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16437,14 +16181,14 @@ theorem «lp.4.1» :
 ```
 From: Alarm_Thread.i::lp.5
 By: Assignment
-P [1284] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+P [1286] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
-S [1286] ->
-Q [1288] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
+S [1288] ->
+Q [1290] << I[[Alarm_Thread::currentWarning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.5.1» :
-    holds (cond% << lp_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lp_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16455,9 +16199,7 @@ theorem «lp.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16524,15 +16266,15 @@ theorem «lp.5.1» :
 ```
 From: Alarm_Thread.i::lp.6
 By: SendEventPort
-P [1288] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
+P [1290] << (I[[log_fault::itm::value::warning,now]] = WarningType::Long_Pause
                 and I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1290] ->
-Q [1291] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+S [1292] ->
+Q [1293] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 ``` -/
 theorem «lp.6.1» :
-    holds (cond% << lp_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << lp_6_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16543,9 +16285,7 @@ theorem «lp.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16613,13 +16353,13 @@ theorem «lp.6.1» :
 ```
 From: Alarm_Thread.i::lp.7.1
 By: SendEventPort
-P [1291] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
+P [1293] << (I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (not (I[[pumping_mode::itm::value,now]] = PumpingMode::Off)) >>
-S [1292] ->
-Q [463] << PUMP_KVO() >>
+S [1294] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «lp.7.1.1» :
-    holds (cond% << lp_7_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << lp_7_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -16630,9 +16370,7 @@ theorem «lp.7.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -16702,7 +16440,7 @@ theorem «lp.7.1.1» :
 ```
 From: Alarm_Thread.i::baso.1
 By: Accept
-P [1297] << (basal_overinfusion@now and (exists v~Item that
+P [1299] << (basal_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[basal_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -16915,8 +16653,8 @@ P [1297] << (basal_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1302] ->
-Q [1303] << basal_overinfusion@now >>
+S [1304] ->
+Q [1305] << basal_overinfusion@now >>
 ``` -/
 theorem «baso.1.1» :
     holds (cond% << baso_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -16930,9 +16668,7 @@ theorem «baso.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17032,12 +16768,12 @@ theorem «baso.1.1» :
 ```
 From: Alarm_Thread.i::baso.2
 By: SendEventPort
-P [1303] << basal_overinfusion@now >>
-S [1304] ->
-Q [463] << PUMP_KVO() >>
+P [1305] << basal_overinfusion@now >>
+S [1306] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «baso.2.1» :
-    holds (cond% << baso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17048,9 +16784,7 @@ theorem «baso.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17112,7 +16846,7 @@ theorem «baso.2.1» :
       or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- basal_overinfusion's assumption, a disjunct of PUMP_KVO()
-  exact Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)
+  exact Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)
 
 /-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for output on event port pump_at_KVO_rate (SendEventPort) in baso.2
 
@@ -17121,14 +16855,14 @@ theorem «baso.2.1» :
 ```
 From: Alarm_Thread.i::baso.2
 By: SendEventPort
-P [1303] << basal_overinfusion@now
+P [1305] << basal_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1304] ->
-Q [1305] << basal_overinfusion@now >>
+S [1306] ->
+Q [1307] << basal_overinfusion@now >>
 ``` -/
 theorem «baso.2.2» :
-    holds (cond% << baso_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17139,9 +16873,7 @@ theorem «baso.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17208,13 +16940,13 @@ theorem «baso.2.2» :
 ```
 From: Alarm_Thread.i::baso.3.1.1
 By: Assignment
-P [1305] << basal_overinfusion@now
+P [1307] << basal_overinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_over,now]] = true)) >>
-S [1307] ->
-Q [1308] << (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
+S [1309] ->
+Q [1310] << (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.1.1» :
-    holds (cond% << baso_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17225,9 +16957,7 @@ theorem «baso.3.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17293,13 +17023,13 @@ theorem «baso.3.1.1.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.2
 By: Assignment
-P [1308] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1310] ->
-Q [1311] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1310] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1312] ->
+Q [1313] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and (AlarmType::basal_overinfusion) = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.2.1» :
-    holds (cond% << baso_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17310,9 +17040,7 @@ theorem «baso.3.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17380,15 +17108,15 @@ theorem «baso.3.1.2.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.3
 By: SendEventPort
-P [1311] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
+P [1313] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::basal_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1314] ->
-Q [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1316] ->
+Q [1317] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.3.1» :
-    holds (cond% << baso_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17399,9 +17127,7 @@ theorem «baso.3.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17469,12 +17195,12 @@ theorem «baso.3.1.3.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.4
 By: Assignment
-P [1315] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
-S [1317] ->
-Q [1319] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+P [1317] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
+S [1319] ->
+Q [1321] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.4.1» :
-    holds (cond% << baso_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << baso_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17485,9 +17211,7 @@ theorem «baso.3.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17554,14 +17278,14 @@ theorem «baso.3.1.4.1» :
 ```
 From: Alarm_Thread.i::baso.3.1.5
 By: SendEventPort
-P [1319] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion)
+P [1321] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1321] ->
-Q [1322] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
+S [1323] ->
+Q [1324] << I[[log_fault::itm::value::alarm,now]] = AlarmType::basal_overinfusion >>
 ``` -/
 theorem «baso.3.1.5.1» :
-    holds (cond% << baso_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << baso_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17572,9 +17296,7 @@ theorem «baso.3.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17642,7 +17364,7 @@ theorem «baso.3.1.5.1» :
 ```
 From: Alarm_Thread.i::bolo.1
 By: Accept
-P [1330] << (bolus_overinfusion@now and (exists v~Item that
+P [1332] << (bolus_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -17855,8 +17577,8 @@ P [1330] << (bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1335] ->
-Q [1336] << bolus_overinfusion@now >>
+S [1337] ->
+Q [1338] << bolus_overinfusion@now >>
 ``` -/
 theorem «bolo.1.1» :
     holds (cond% << bolo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -17870,9 +17592,7 @@ theorem «bolo.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -17972,12 +17692,12 @@ theorem «bolo.1.1» :
 ```
 From: Alarm_Thread.i::bolo.2
 By: SendEventPort
-P [1336] << bolus_overinfusion@now >>
-S [1337] ->
-Q [463] << PUMP_KVO() >>
+P [1338] << bolus_overinfusion@now >>
+S [1339] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «bolo.2.1» :
-    holds (cond% << bolo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -17988,9 +17708,7 @@ theorem «bolo.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18052,7 +17770,7 @@ theorem «bolo.2.1» :
       or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- bolus_overinfusion's assumption, a disjunct of PUMP_KVO()
-  exact Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP))
+  exact Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP))
 
 /-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for output on event port pump_at_KVO_rate (SendEventPort) in bolo.2
 
@@ -18061,14 +17779,14 @@ theorem «bolo.2.1» :
 ```
 From: Alarm_Thread.i::bolo.2
 By: SendEventPort
-P [1336] << bolus_overinfusion@now
+P [1338] << bolus_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1337] ->
-Q [1338] << bolus_overinfusion@now >>
+S [1339] ->
+Q [1340] << bolus_overinfusion@now >>
 ``` -/
 theorem «bolo.2.2» :
-    holds (cond% << bolo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18079,9 +17797,7 @@ theorem «bolo.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18148,13 +17864,13 @@ theorem «bolo.2.2» :
 ```
 From: Alarm_Thread.i::bolo.3.1.1
 By: Assignment
-P [1338] << bolus_overinfusion@now
+P [1340] << bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_over,now]] = true)) >>
-S [1340] ->
-Q [1341] << (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
+S [1342] ->
+Q [1343] << (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.1.1» :
-    holds (cond% << bolo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18165,9 +17881,7 @@ theorem «bolo.3.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18233,13 +17947,13 @@ theorem «bolo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.2
 By: Assignment
-P [1341] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1343] ->
-Q [1344] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1343] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1345] ->
+Q [1346] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and (AlarmType::bolus_overinfusion) = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.2.1» :
-    holds (cond% << bolo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18250,9 +17964,7 @@ theorem «bolo.3.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18320,15 +18032,15 @@ theorem «bolo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.3
 By: SendEventPort
-P [1344] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
+P [1346] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::bolus_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1347] ->
-Q [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1349] ->
+Q [1350] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.3.1» :
-    holds (cond% << bolo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18339,9 +18051,7 @@ theorem «bolo.3.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18409,12 +18119,12 @@ theorem «bolo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.4
 By: Assignment
-P [1348] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
-S [1350] ->
-Q [1352] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+P [1350] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
+S [1352] ->
+Q [1354] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.4.1» :
-    holds (cond% << bolo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18425,9 +18135,7 @@ theorem «bolo.3.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18494,14 +18202,14 @@ theorem «bolo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::bolo.3.1.5
 By: SendEventPort
-P [1352] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion)
+P [1354] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1354] ->
-Q [1355] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
+S [1356] ->
+Q [1357] << I[[log_fault::itm::value::alarm,now]] = AlarmType::bolus_overinfusion >>
 ``` -/
 theorem «bolo.3.1.5.1» :
-    holds (cond% << bolo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << bolo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18512,9 +18220,7 @@ theorem «bolo.3.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18582,7 +18288,7 @@ theorem «bolo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::sbo.1
 By: Accept
-P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
+P [1365] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
                                       I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -18795,8 +18501,8 @@ P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1368] ->
-Q [1369] << square_bolus_overinfusion@now >>
+S [1370] ->
+Q [1371] << square_bolus_overinfusion@now >>
 ``` -/
 theorem «sbo.1.1» :
     holds (cond% << sbo_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -18810,9 +18516,7 @@ theorem «sbo.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18913,12 +18617,12 @@ theorem «sbo.1.1» :
 ```
 From: Alarm_Thread.i::sbo.2
 By: SendEventPort
-P [1369] << square_bolus_overinfusion@now >>
-S [1370] ->
-Q [463] << PUMP_KVO() >>
+P [1371] << square_bolus_overinfusion@now >>
+S [1372] ->
+Q [466] << PUMP_KVO() >>
 ``` -/
 theorem «sbo.2.1» :
-    holds (cond% << sbo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -18929,9 +18633,7 @@ theorem «sbo.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -18993,7 +18695,7 @@ theorem «sbo.2.1» :
       or I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true or I[[iPCA_Assertions::LONG_PAUSE,now]] = true))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- square_bolus_overinfusion's assumption, a disjunct of PUMP_KVO()
-  exact Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))
+  exact Or.inr (Or.inr (Or.inl (hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hP)))
 
 /-- Alarm_Thread.i: <<P and pump_at_KVO_rate@now and Occurs(pump_at_KVO_rate,now)>> -> <<Q>> for output on event port pump_at_KVO_rate (SendEventPort) in sbo.2
 
@@ -19002,14 +18704,14 @@ theorem «sbo.2.1» :
 ```
 From: Alarm_Thread.i::sbo.2
 By: SendEventPort
-P [1369] << square_bolus_overinfusion@now
+P [1371] << square_bolus_overinfusion@now
             and pump_at_KVO_rate@now
             and Occurs(pump_at_KVO_rate,now) >>
-S [1370] ->
-Q [1371] << square_bolus_overinfusion@now >>
+S [1372] ->
+Q [1373] << square_bolus_overinfusion@now >>
 ``` -/
 theorem «sbo.2.2» :
-    holds (cond% << sbo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_2_2 : pump_at_KVO_rate,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19020,9 +18722,7 @@ theorem «sbo.2.2» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19089,13 +18789,13 @@ theorem «sbo.2.2» :
 ```
 From: Alarm_Thread.i::sbo.3.1.1
 By: Assignment
-P [1371] << square_bolus_overinfusion@now
+P [1373] << square_bolus_overinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_over,now]] = true)) >>
-S [1373] ->
-Q [1374] << (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
+S [1375] ->
+Q [1376] << (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.1.1» :
-    holds (cond% << sbo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_3_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19106,9 +18806,7 @@ theorem «sbo.3.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19174,13 +18872,13 @@ theorem «sbo.3.1.1.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.2
 By: Assignment
-P [1374] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1376] ->
-Q [1377] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1376] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1378] ->
+Q [1379] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and (AlarmType::square_bolus_overinfusion) = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.2.1» :
-    holds (cond% << sbo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_3_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19191,9 +18889,7 @@ theorem «sbo.3.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19261,15 +18957,15 @@ theorem «sbo.3.1.2.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.3
 By: SendEventPort
-P [1377] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
+P [1379] << (I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion
                 and I[[alarm::itm::value,now]] = AlarmType::square_bolus_overinfusion)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1380] ->
-Q [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1382] ->
+Q [1383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.3.1» :
-    holds (cond% << sbo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_3_1_3_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19280,9 +18976,7 @@ theorem «sbo.3.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19350,12 +19044,12 @@ theorem «sbo.3.1.3.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.4
 By: Assignment
-P [1381] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
-S [1383] ->
-Q [1385] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+P [1383] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1385] ->
+Q [1387] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.4.1» :
-    holds (cond% << sbo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbo_3_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19366,9 +19060,7 @@ theorem «sbo.3.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19435,14 +19127,14 @@ theorem «sbo.3.1.4.1» :
 ```
 From: Alarm_Thread.i::sbo.3.1.5
 By: SendEventPort
-P [1385] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion)
+P [1387] << (I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1387] ->
-Q [1388] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
+S [1389] ->
+Q [1390] << I[[log_fault::itm::value::alarm,now]] = AlarmType::square_bolus_overinfusion >>
 ``` -/
 theorem «sbo.3.1.5.1» :
-    holds (cond% << sbo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << sbo_3_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19453,9 +19145,7 @@ theorem «sbo.3.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19523,7 +19213,7 @@ theorem «sbo.3.1.5.1» :
 ```
 From: Alarm_Thread.i::basu.1
 By: Accept
-P [1396] << (basal_underinfusion@now and (exists v~Item that
+P [1398] << (basal_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -19736,8 +19426,8 @@ P [1396] << (basal_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1401] ->
-Q [1402] << basal_underinfusion@now >>
+S [1403] ->
+Q [1404] << basal_underinfusion@now >>
 ``` -/
 theorem «basu.1.1» :
     holds (cond% << basu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -19751,9 +19441,7 @@ theorem «basu.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19853,13 +19541,13 @@ theorem «basu.1.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.1
 By: Assignment
-P [1402] << basal_underinfusion@now
+P [1404] << basal_underinfusion@now
             and (not (I[[Alarm_Thread::issued_basal_under,now]] = true)) >>
-S [1404] ->
-Q [1405] << (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
+S [1406] ->
+Q [1407] << (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.1.1» :
-    holds (cond% << basu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << basu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19870,9 +19558,7 @@ theorem «basu.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -19938,13 +19624,13 @@ theorem «basu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.2
 By: Assignment
-P [1405] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1407] ->
-Q [1408] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1407] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1409] ->
+Q [1410] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and (WarningType::basal_underinfusion) = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.2.1» :
-    holds (cond% << basu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << basu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -19955,9 +19641,7 @@ theorem «basu.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20025,15 +19709,15 @@ theorem «basu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.3
 By: SendEventPort
-P [1408] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
+P [1410] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::basal_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1411] ->
-Q [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1413] ->
+Q [1414] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.3.1» :
-    holds (cond% << basu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << basu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20044,9 +19728,7 @@ theorem «basu.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20114,12 +19796,12 @@ theorem «basu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.4
 By: Assignment
-P [1412] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
-S [1414] ->
-Q [1416] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+P [1414] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
+S [1416] ->
+Q [1418] << I[[Alarm_Thread::currentWarning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.4.1» :
-    holds (cond% << basu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << basu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20130,9 +19812,7 @@ theorem «basu.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20199,14 +19879,14 @@ theorem «basu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::basu.2.1.5
 By: SendEventPort
-P [1416] << (I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion)
+P [1418] << (I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1418] ->
-Q [1419] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
+S [1420] ->
+Q [1421] << I[[log_fault::itm::value::warning,now]] = WarningType::basal_underinfusion >>
 ``` -/
 theorem «basu.2.1.5.1» :
-    holds (cond% << basu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << basu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20217,9 +19897,7 @@ theorem «basu.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20287,7 +19965,7 @@ theorem «basu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::bolu.1
 By: Accept
-P [1427] << (bolus_underinfusion@now and (exists v~Item that
+P [1429] << (bolus_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -20500,8 +20178,8 @@ P [1427] << (bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1432] ->
-Q [1433] << bolus_underinfusion@now >>
+S [1434] ->
+Q [1435] << bolus_underinfusion@now >>
 ``` -/
 theorem «bolu.1.1» :
     holds (cond% << bolu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -20515,9 +20193,7 @@ theorem «bolu.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20617,13 +20293,13 @@ theorem «bolu.1.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.1
 By: Assignment
-P [1433] << bolus_underinfusion@now
+P [1435] << bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_bolus_under,now]] = true)) >>
-S [1435] ->
-Q [1436] << (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
+S [1437] ->
+Q [1438] << (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.1.1» :
-    holds (cond% << bolu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20634,9 +20310,7 @@ theorem «bolu.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20702,13 +20376,13 @@ theorem «bolu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.2
 By: Assignment
-P [1436] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1438] ->
-Q [1439] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1438] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1440] ->
+Q [1441] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and (WarningType::bolus_underinfusion) = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.2.1» :
-    holds (cond% << bolu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20719,9 +20393,7 @@ theorem «bolu.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20789,15 +20461,15 @@ theorem «bolu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.3
 By: SendEventPort
-P [1439] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
+P [1441] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::bolus_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1442] ->
-Q [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1444] ->
+Q [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.3.1» :
-    holds (cond% << bolu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20808,9 +20480,7 @@ theorem «bolu.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20878,12 +20548,12 @@ theorem «bolu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.4
 By: Assignment
-P [1443] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
-S [1445] ->
-Q [1447] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+P [1445] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
+S [1447] ->
+Q [1449] << I[[Alarm_Thread::currentWarning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.4.1» :
-    holds (cond% << bolu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << bolu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20894,9 +20564,7 @@ theorem «bolu.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -20963,14 +20631,14 @@ theorem «bolu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::bolu.2.1.5
 By: SendEventPort
-P [1447] << (I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion)
+P [1449] << (I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1449] ->
-Q [1450] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
+S [1451] ->
+Q [1452] << I[[log_fault::itm::value::warning,now]] = WarningType::bolus_underinfusion >>
 ``` -/
 theorem «bolu.2.1.5.1» :
-    holds (cond% << bolu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << bolu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -20981,9 +20649,7 @@ theorem «bolu.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21051,7 +20717,7 @@ theorem «bolu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::sbu.1
 By: Accept
-P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
+P [1460] << (square_bolus_underinfusion@now and (exists v~Item that
                   v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -21263,8 +20929,8 @@ P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1463] ->
-Q [1464] << square_bolus_underinfusion@now >>
+S [1465] ->
+Q [1466] << square_bolus_underinfusion@now >>
 ``` -/
 theorem «sbu.1.1» :
     holds (cond% << sbu_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -21278,9 +20944,7 @@ theorem «sbu.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21381,13 +21045,13 @@ theorem «sbu.1.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.1
 By: Assignment
-P [1464] << square_bolus_underinfusion@now
+P [1466] << square_bolus_underinfusion@now
             and (not (I[[Alarm_Thread::issued_square_bolus_under,now]] = true)) >>
-S [1466] ->
-Q [1467] << (WarningType::square_bolus_underinfusion) = WarningType::square_bolus_underinfusion >>
+S [1468] ->
+Q [1469] << (WarningType::square_bolus_underinfusion) = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.1.1» :
-    holds (cond% << sbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbu_2_1_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21398,9 +21062,7 @@ theorem «sbu.2.1.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21466,14 +21128,14 @@ theorem «sbu.2.1.1.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.2
 By: Assignment
-P [1467] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1469] ->
-Q [1470] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1469] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1471] ->
+Q [1472] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and (WarningType::square_bolus_underinfusion) =
                 WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.2.1» :
-    holds (cond% << sbu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbu_2_1_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21484,9 +21146,7 @@ theorem «sbu.2.1.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21554,15 +21214,15 @@ theorem «sbu.2.1.2.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.3
 By: SendEventPort
-P [1470] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
+P [1472] << (I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion
                 and I[[warning::itm::value,now]] = WarningType::square_bolus_underinfusion)
             and warning@now
             and Occurs(warning,now) >>
-S [1473] ->
-Q [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1475] ->
+Q [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.3.1» :
-    holds (cond% << sbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbu_2_1_3_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21573,9 +21233,7 @@ theorem «sbu.2.1.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21644,12 +21302,12 @@ theorem «sbu.2.1.3.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.4
 By: Assignment
-P [1474] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
-S [1476] ->
-Q [1478] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+P [1476] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
+S [1478] ->
+Q [1480] << I[[Alarm_Thread::currentWarning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.4.1» :
-    holds (cond% << sbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << sbu_2_1_4_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21660,9 +21318,7 @@ theorem «sbu.2.1.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21729,14 +21385,14 @@ theorem «sbu.2.1.4.1» :
 ```
 From: Alarm_Thread.i::sbu.2.1.5
 By: SendEventPort
-P [1478] << (I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion)
+P [1480] << (I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion)
             and log_fault@now
             and Occurs(log_fault,now) >>
-S [1480] ->
-Q [1481] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
+S [1482] ->
+Q [1483] << I[[log_fault::itm::value::warning,now]] = WarningType::square_bolus_underinfusion >>
 ``` -/
 theorem «sbu.2.1.5.1» :
-    holds (cond% << sbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
+    holds (cond% << sbu_2_1_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,log_fault~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21747,9 +21403,7 @@ theorem «sbu.2.1.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21817,12 +21471,12 @@ theorem «sbu.2.1.5.1» :
 ```
 From: Alarm_Thread.i::clear.1
 By: Assignment
-P [1509] << true >>
-S [1513] ->
-Q [1514] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+P [1511] << true >>
+S [1515] ->
+Q [1516] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.1.1» :
-    holds (cond% << clear_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21833,9 +21487,7 @@ theorem «clear.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21899,12 +21551,12 @@ theorem «clear.1.1» :
 ```
 From: Alarm_Thread.i::clear.2
 By: Assignment
-P [1514] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
-S [1516] ->
-Q [1517] << (WarningType::No_Warning) = WarningType::No_Warning >>
+P [1516] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm >>
+S [1518] ->
+Q [1519] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «clear.2.1» :
-    holds (cond% << clear_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_2_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21915,9 +21567,7 @@ theorem «clear.2.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -21983,12 +21633,12 @@ theorem «clear.2.1» :
 ```
 From: Alarm_Thread.i::clear.3
 By: Assignment
-P [1517] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
-S [1519] ->
-Q [1520] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
+P [1519] << I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning >>
+S [1521] ->
+Q [1522] << (AlarmType::No_Alarm) = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.3.1» :
-    holds (cond% << clear_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_3_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -21999,9 +21649,7 @@ theorem «clear.3.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22067,14 +21715,14 @@ theorem «clear.3.1» :
 ```
 From: Alarm_Thread.i::clear.4
 By: SendEventPort
-P [1520] << (I[[alarm::itm::value,now]] = AlarmType::No_Alarm)
+P [1522] << (I[[alarm::itm::value,now]] = AlarmType::No_Alarm)
             and alarm@now
             and Occurs(alarm,now) >>
-S [1522] ->
-Q [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1524] ->
+Q [1525] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
 ``` -/
 theorem «clear.4.1» :
-    holds (cond% << clear_4_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_4_1 : alarm,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22085,9 +21733,7 @@ theorem «clear.4.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22154,12 +21800,12 @@ theorem «clear.4.1» :
 ```
 From: Alarm_Thread.i::clear.5
 By: Assignment
-P [1523] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
-S [1525] ->
-Q [1526] << (WarningType::No_Warning) = WarningType::No_Warning >>
+P [1525] << I[[alarm::itm::value,now]] = AlarmType::No_Alarm >>
+S [1527] ->
+Q [1528] << (WarningType::No_Warning) = WarningType::No_Warning >>
 ``` -/
 theorem «clear.5.1» :
-    holds (cond% << clear_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_5_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22170,9 +21816,7 @@ theorem «clear.5.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22238,14 +21882,14 @@ theorem «clear.5.1» :
 ```
 From: Alarm_Thread.i::clear.6
 By: SendEventPort
-P [1526] << (I[[warning::itm::value,now]] = WarningType::No_Warning)
+P [1528] << (I[[warning::itm::value,now]] = WarningType::No_Warning)
             and warning@now
             and Occurs(warning,now) >>
-S [1528] ->
-Q [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1530] ->
+Q [1531] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
 ``` -/
 theorem «clear.6.1» :
-    holds (cond% << clear_6_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_6_1 : warning,max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22256,9 +21900,7 @@ theorem «clear.6.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22325,12 +21967,12 @@ theorem «clear.6.1» :
 ```
 From: Alarm_Thread.i::clear.7
 By: Assignment
-P [1529] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
-S [1531] ->
-Q [1532] << false = false >>
+P [1531] << I[[warning::itm::value,now]] = WarningType::No_Warning >>
+S [1533] ->
+Q [1534] << false = false >>
 ``` -/
 theorem «clear.7.1» :
-    holds (cond% << clear_7_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_7_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22341,9 +21983,7 @@ theorem «clear.7.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22409,12 +22049,12 @@ theorem «clear.7.1» :
 ```
 From: Alarm_Thread.i::clear.8
 By: Assignment
-P [1532] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
-S [1533] ->
-Q [1534] << false = false >>
+P [1534] << I[[Alarm_Thread::issued_max_dose,now]] = false >>
+S [1535] ->
+Q [1536] << false = false >>
 ``` -/
 theorem «clear.8.1» :
-    holds (cond% << clear_8_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_8_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22425,9 +22065,7 @@ theorem «clear.8.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22493,12 +22131,12 @@ theorem «clear.8.1» :
 ```
 From: Alarm_Thread.i::clear.9
 By: Assignment
-P [1534] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
-S [1536] ->
-Q [1537] << false = false >>
+P [1536] << I[[Alarm_Thread::issued_defective_battery,now]] = false >>
+S [1538] ->
+Q [1539] << false = false >>
 ``` -/
 theorem «clear.9.1» :
-    holds (cond% << clear_9_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_9_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22509,9 +22147,7 @@ theorem «clear.9.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22577,12 +22213,12 @@ theorem «clear.9.1» :
 ```
 From: Alarm_Thread.i::clear.10
 By: Assignment
-P [1537] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
-S [1539] ->
-Q [1540] << false = false >>
+P [1539] << I[[Alarm_Thread::issued_low_battery,now]] = false >>
+S [1541] ->
+Q [1542] << false = false >>
 ``` -/
 theorem «clear.10.1» :
-    holds (cond% << clear_10_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_10_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22593,9 +22229,7 @@ theorem «clear.10.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22661,12 +22295,12 @@ theorem «clear.10.1» :
 ```
 From: Alarm_Thread.i::clear.11
 By: Assignment
-P [1540] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
-S [1542] ->
-Q [1543] << false = false >>
+P [1542] << I[[Alarm_Thread::issued_voltage_oor,now]] = false >>
+S [1544] ->
+Q [1545] << false = false >>
 ``` -/
 theorem «clear.11.1» :
-    holds (cond% << clear_11_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_11_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22677,9 +22311,7 @@ theorem «clear.11.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22745,12 +22377,12 @@ theorem «clear.11.1» :
 ```
 From: Alarm_Thread.i::clear.12
 By: Assignment
-P [1543] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
-S [1545] ->
-Q [1546] << false = false >>
+P [1545] << I[[Alarm_Thread::issued_supply_failure,now]] = false >>
+S [1547] ->
+Q [1548] << false = false >>
 ``` -/
 theorem «clear.12.1» :
-    holds (cond% << clear_12_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_12_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22761,9 +22393,7 @@ theorem «clear.12.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22829,12 +22459,12 @@ theorem «clear.12.1» :
 ```
 From: Alarm_Thread.i::clear.13
 By: Assignment
-P [1546] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
-S [1548] ->
-Q [1549] << false = false >>
+P [1548] << I[[Alarm_Thread::issued_battery_backup,now]] = false >>
+S [1550] ->
+Q [1551] << false = false >>
 ``` -/
 theorem «clear.13.1» :
-    holds (cond% << clear_13_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_13_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22845,9 +22475,7 @@ theorem «clear.13.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22913,12 +22541,12 @@ theorem «clear.13.1» :
 ```
 From: Alarm_Thread.i::clear.14
 By: Assignment
-P [1549] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
-S [1551] ->
-Q [1552] << false = false >>
+P [1551] << I[[Alarm_Thread::issued_basal_over,now]] = false >>
+S [1553] ->
+Q [1554] << false = false >>
 ``` -/
 theorem «clear.14.1» :
-    holds (cond% << clear_14_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_14_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -22929,9 +22557,7 @@ theorem «clear.14.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -22997,12 +22623,12 @@ theorem «clear.14.1» :
 ```
 From: Alarm_Thread.i::clear.15
 By: Assignment
-P [1552] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
-S [1554] ->
-Q [1555] << false = false >>
+P [1554] << I[[Alarm_Thread::issued_bolus_over,now]] = false >>
+S [1556] ->
+Q [1557] << false = false >>
 ``` -/
 theorem «clear.15.1» :
-    holds (cond% << clear_15_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_15_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -23013,9 +22639,7 @@ theorem «clear.15.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -23081,12 +22705,12 @@ theorem «clear.15.1» :
 ```
 From: Alarm_Thread.i::clear.16
 By: Assignment
-P [1555] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
-S [1557] ->
-Q [1558] << false = false >>
+P [1557] << I[[Alarm_Thread::issued_square_bolus_over,now]] = false >>
+S [1559] ->
+Q [1560] << false = false >>
 ``` -/
 theorem «clear.16.1» :
-    holds (cond% << clear_16_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_16_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -23097,9 +22721,7 @@ theorem «clear.16.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -23165,12 +22787,12 @@ theorem «clear.16.1» :
 ```
 From: Alarm_Thread.i::clear.17
 By: Assignment
-P [1558] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
-S [1560] ->
-Q [1561] << false = false >>
+P [1560] << I[[Alarm_Thread::issued_basal_under,now]] = false >>
+S [1562] ->
+Q [1563] << false = false >>
 ``` -/
 theorem «clear.17.1» :
-    holds (cond% << clear_17_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
+    holds (cond% << clear_17_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start~Occurrence :
     ((max_dose_warning@now implies (I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true))
       and (hard_limit_violation@now implies (I[[iPCA_Assertions::HARD_LIMIT_VIOLATED,now]] = true))
       and (empty_res@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
@@ -23181,9 +22803,7 @@ theorem «clear.17.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
@@ -23249,7 +22869,7 @@ theorem «clear.17.1» :
 ```
 From: Alarm_Thread.i::quit_normal.1
 By: Accept
-P [1568] << (quit@now and (exists v~Item that
+P [1570] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -23461,8 +23081,8 @@ P [1568] << (quit@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1573] ->
-Q [1574] << quit@now >>
+S [1575] ->
+Q [1576] << quit@now >>
 ``` -/
 theorem «quit_normal.1.1» :
     holds (cond% << quit_normal_1_1 : max_dose_warning,hard_limit_violation,empty_res,low_res,pump_hpt,upstream_occlusion,downstream_occlusion,bubble,door_opened,priming_failure,cp_reset_alarm,stop_button_pressed,drug_not_in_library,defective_btty,low_battery_warning,voltage_oor,supply_failure,battery_backup,no_power,basal_overinfusion,bolus_overinfusion,square_bolus_overinfusion,basal_underinfusion,bolus_underinfusion,square_bolus_underinfusion,bolus_withheld,security_fault,long_pause,alert_stop_start,quit,normal~Occurrence :
@@ -23476,9 +23096,7 @@ theorem «quit_normal.1.1» :
       and (bubble@now implies (I[[iPCA_Assertions::AIR_IN_LINE,now]] = true))
       and (door_opened@now implies (I[[iPCA_Assertions::DOOR_OPEN,now]] = true))
       and (priming_failure@now implies (I[[iPCA_Assertions::PRIME_FAIL,now]] = true))
-      and (cp_reset_alarm@now implies (I[[iPCA_Assertions::NO_ALARM,now]] = true
-      and I[[iPCA_Assertions::NO_WARNING,now]] = true)) and (drug_not_in_library@now
-      implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
+      and (drug_not_in_library@now implies (I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true))
       and (defective_btty@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <
       realOf(I[[iPCA_Properties::Defective_Battery_Voltage,now]]))))
       and (low_battery_warning@now implies ((realOf(I[[iPCA_Assertions::BATTERY_VOLTAGE,now]]) <

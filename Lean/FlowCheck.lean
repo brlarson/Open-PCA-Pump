@@ -19,7 +19,7 @@ proves to the part that relies on it:
 - `rate_reaches_check`, `mode_reaches_check`:  whenever Rate_Controller sets the infusion flow
   rate, it sends it, and then why it pumps so (`Pumping_Mode`);  what the safety subsystem's ports
   assume of each, `PUMP_RATE()` and `PUMPING_MODE()` over the ghost `LAST_ACTION_A`, holds when its
-  send starts (`PCA_Function.i`'s connections `o_s_1_value` and `o_s_9_value`);
+  send starts (`PCA_Function.i`'s connections `o_s_1_value` and `o_s_17_value`);
 - `basal_over_reaches` .. `square_bolus_under_reaches`:  whenever Flow_Rate_Checker finds a fault,
   what Alarm_Thread's port assumes, that there is one, holds when it sends, and the event arrives
   there (`PCA_Alarm_Process.i`'s `baso` .. `sbu`).
@@ -171,9 +171,9 @@ theorem rate_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
   exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .o_s_1_value _ _ (rate_source w hV)⟩
 
 /-- What Rate_Controller's `Pumping_Mode` says of the value it puts out, with its assumptions, is
-`o_s_9_value`'s source end's assertion of it. -/
+`o_s_17_value`'s source end's assertion of it. -/
 theorem mode_source (w : InfusionRate.Wiring er es) {t : Time} (hV : PCA.«Pumping_Mode/V» er t) :
-    SYS.PCA_Function_i.source es .o_s_9_value
+    SYS.PCA_Function_i.source es .o_s_17_value
       (GetIn er.Pumping_Mode er.itm er.value t) t := by
   have hA := er.assume t
   simp only [SYS.PCA_Function_i.source, w.rate_controller, w.la, w.iPCA_Assertions, w.LAST_ACTION_A, w.begin_infusion, w.RxOKAY,
@@ -244,7 +244,7 @@ theorem mode_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
       r.step i = PCA.Trans.end_flush ∨
       r.step i = PCA.Trans.alarm_halt_Flushing_hw_detected_failure ∨
       r.step i = PCA.Trans.alarm_halt_Flushing_stop_pumping_completely) :
-    ∃ snd : Occurrence, SYS.PCA_Function_i.target es .o_s_9_value
+    ∃ snd : Occurrence, SYS.PCA_Function_i.target es .o_s_17_value
       (GetIn er.Pumping_Mode er.itm er.value (birth snd)) (birth snd) := by
   obtain ⟨snd, hV⟩ : ∃ snd : Occurrence, PCA.«Pumping_Mode/V» er (birth snd) := by
     rcases hτ with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
@@ -298,7 +298,7 @@ theorem mode_reaches_check (w : InfusionRate.Wiring er es) {n : ℕ} (r : Run (P
     · exact PCA.«sends:end_flush.6» er r hinit hi h
     · exact PCA.«sends:alarm_halt_Flushing_hw_detected_failure.6» er r hinit hi h
     · exact PCA.«sends:alarm_halt_Flushing_stop_pumping_completely.6» er r hinit hi h
-  exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .o_s_9_value _ _ (mode_source w hV)⟩
+  exact ⟨snd, SYS.PCA_Function_i.PCA_Function_i_correct es .o_s_17_value _ _ (mode_source w hV)⟩
 
 /-- The ghosts `PCA_Alarm_Process.i`'s connections from Flow_Rate_Checker assert at their target ends
 are the checker's. -/

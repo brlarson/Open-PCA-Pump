@@ -41,16 +41,10 @@ structure Env where
   drug_not_in_library : Occurrence
   confirm_soft_limit_exception : Occurrence
   reject_soft_limit_exception : Occurrence
-  RxOKAY : KerML.Root.Element
-  iPCA_Assertions : Occurrence
   myRx : KerML.Root.Element
-  code : KerML.Root.Element
+  vtbi_feature : KerML.Root.Element
   Prescription_Checker : Occurrence
   myDrugRecord : KerML.Root.Element
-  drug_name : KerML.Root.Element
-  name : KerML.Root.Element
-  concentration : KerML.Root.Element
-  vtbi_feature : KerML.Root.Element
   vtbi_lower_hard : KerML.Root.Element
   vtbi_upper_hard : KerML.Root.Element
   basal_flow_rate : KerML.Root.Element
@@ -58,6 +52,13 @@ structure Env where
   basal_rate_upper_hard : KerML.Root.Element
   patient_bolus_rate_feature : KerML.Root.Element
   patient_bolus_rate_upper_hard : KerML.Root.Element
+  HARD_LIMIT_VIOLATED : KerML.Root.Element
+  iPCA_Assertions : Occurrence
+  RxOKAY : KerML.Root.Element
+  code : KerML.Root.Element
+  drug_name : KerML.Root.Element
+  name : KerML.Root.Element
+  concentration : KerML.Root.Element
   CLINICIAN_APPROVED_SOFT_LIMIT : KerML.Root.Element
   vtbi_lower_soft : KerML.Root.Element
   vtbi_upper_soft : KerML.Root.Element
@@ -98,9 +99,21 @@ structure Env where
   prescription_okay : Occurrence
   soft_limit_warning : Occurrence
   assume : ∀ condNow : Time,
-    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions RxOKAY condNow)
-    trueItem → Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn Prescription_Checker
-    myRx code condNow) (GetIn Prescription_Checker myDrugRecord code condNow)) (Assert.DSLAnd.conj
+    Assert.DSLAnd.conj (Assert.DSLNot.neg (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    Prescription_Checker myDrugRecord vtbi_lower_hard condNow)) (realOf (GetIn Prescription_Checker
+    myRx vtbi_feature condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    Prescription_Checker myRx vtbi_feature condNow)) (realOf (GetIn Prescription_Checker
+    myDrugRecord vtbi_upper_hard condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_lower_hard condNow)) (realOf (GetIn
+    Prescription_Checker myRx basal_flow_rate condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le
+    (realOf (GetIn Prescription_Checker myRx basal_flow_rate condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord basal_rate_upper_hard condNow))) (Assert.DSLLe.le (realOf
+    (GetIn Prescription_Checker myRx patient_bolus_rate_feature condNow)) (realOf (GetIn
+    Prescription_Checker myDrugRecord patient_bolus_rate_upper_hard condNow))))))) → Assert.DSLEq.eq
+    (Get iPCA_Assertions HARD_LIMIT_VIOLATED condNow) trueItem) (Assert.DSLAnd.conj
+    (Assert.DSLAnd.conj (Assert.DSLEq.eq (Get iPCA_Assertions RxOKAY condNow) trueItem →
+    Assert.DSLAnd.conj (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetIn Prescription_Checker myRx code
+    condNow) (GetIn Prescription_Checker myDrugRecord code condNow)) (Assert.DSLAnd.conj
     (Assert.DSLEq.eq (GetIn Prescription_Checker myRx drug_name condNow) (GetIn Prescription_Checker
     myDrugRecord name condNow)) (Assert.DSLEq.eq (GetIn Prescription_Checker myRx concentration
     condNow) (GetIn Prescription_Checker myDrugRecord concentration condNow)))) (Assert.DSLAnd.conj
@@ -180,7 +193,7 @@ structure Env where
     iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow) trueItem) (Assert.DSLAnd.conj (interpAt
     (Assert.DSLCond.toCond reject_soft_limit_exception) condNow → Assert.DSLEq.eq (Get
     iPCA_Assertions CLINICIAN_APPROVED_SOFT_LIMIT condNow) falseItem) (Assert.DSLEq.eq (GetIn
-    prescription itm value condNow) (Get iPCA_Assertions PATIENT_PRESCRIPTION condNow))))))))
+    prescription itm value condNow) (Get iPCA_Assertions PATIENT_PRESCRIPTION condNow)))))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -2003,11 +2016,11 @@ theorem «tri:getrx.1» (e : Env) (a : Occurrence) (h : «sem:getrx.1» e a) :
 
 theorem «tri:getrx.2» (e : Env) (a : Occurrence) (h : «sem:getrx.2» e a) :
     Triple («getrx.1/Q» e) a («getrx.2/Q» e) :=
-  reduce_assignment h (fun t h => («getrx.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («getrx.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:getrx.3» (e : Env) (a : Occurrence) (h : «sem:getrx.3» e a) :
     Triple («getrx.2/Q» e) a («getrx.3/Q» e) :=
-  reduce_assignment h (fun t h => («getrx.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («getrx.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:getrx.4» (e : Env) (a : Occurrence) (h : «sem:getrx.4» e a) :
     Triple («getrx.3/Q» e) a (fun _ => True) :=
@@ -2030,17 +2043,17 @@ theorem «tri:dnil» (e : Env) (a : Occurrence) (h : «sem:dnil» e a) :
   by obtain ⟨a1, hst, hd, hs1⟩ := h
      exact reduce_succession (fun _ h => h) hst
        (span_one («tri:dnil.1» e a1 hs1))
-       hd (fun t h => («dnil.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+       hd (fun t h => («dnil.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:badhard.2» (e : Env) (a : Occurrence) (h : «sem:badhard.2» e a) :
     Triple («badhard.1/Q» e) a (M_BadRx e) :=
   (reduce_send_event_port (M := («badhard.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («badhard.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («badhard.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:badhard» (e : Env) (a : Occurrence) (h : «sem:badhard» e a) :
     Triple («badhard/P» e) a (M_BadRx e) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     exact reduce_succession (fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
+     exact reduce_succession (fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
        (span_one («tri:badhard.2» e a1 hs1))
        hd (fun _ h => h)
 
@@ -2054,7 +2067,7 @@ theorem «tri:oksoft.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1» e a) :
 
 theorem «tri:oksoft.2.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.1» e a) :
     Triple («oksoft/P» e) a («oksoft.2/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.2.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.2» e a) :
     Triple («oksoft.2/Q» e) a («oksoft.2/Q» e) :=
@@ -2069,7 +2082,7 @@ theorem «tri:oksoft.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2» e a) :
 
 theorem «tri:oksoft.3.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.1» e a) :
     Triple («oksoft/P» e) a («oksoft.3/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.3.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.2» e a) :
     Triple («oksoft.3/Q» e) a («oksoft.3/Q» e) :=
@@ -2084,7 +2097,7 @@ theorem «tri:oksoft.3» (e : Env) (a : Occurrence) (h : «sem:oksoft.3» e a) :
 
 theorem «tri:oksoft.4.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.1» e a) :
     Triple («oksoft/P» e) a («oksoft.4/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.4.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.2» e a) :
     Triple («oksoft.4/Q» e) a («oksoft.4/Q» e) :=
@@ -2099,7 +2112,7 @@ theorem «tri:oksoft.4» (e : Env) (a : Occurrence) (h : «sem:oksoft.4» e a) :
 
 theorem «tri:oksoft.5.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.1» e a) :
     Triple («oksoft/P» e) a («oksoft.5/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.5.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.2» e a) :
     Triple («oksoft.5/Q» e) a («oksoft.5/Q» e) :=
@@ -2114,7 +2127,7 @@ theorem «tri:oksoft.5» (e : Env) (a : Occurrence) (h : «sem:oksoft.5» e a) :
 
 theorem «tri:oksoft.6.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.1» e a) :
     Triple («oksoft/P» e) a («oksoft.6/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.6.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.2» e a) :
     Triple («oksoft.6/Q» e) a («oksoft.6/Q» e) :=
@@ -2129,7 +2142,7 @@ theorem «tri:oksoft.6» (e : Env) (a : Occurrence) (h : «sem:oksoft.6» e a) :
 
 theorem «tri:oksoft.7.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.7.1» e a) :
     Triple («oksoft/P» e) a («oksoft.7/Q» e) :=
-  reduce_assignment h (fun t h => («oksoft.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («oksoft.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:oksoft.7.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.7.2» e a) :
     Triple («oksoft.7/Q» e) a («oksoft.7/Q» e) :=
@@ -2158,17 +2171,17 @@ theorem «tri:oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft» e a) :
      have hj : («oksoft.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
        (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
-     exact («oksoft.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
+     exact («oksoft.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:badsoft.2» (e : Env) (a : Occurrence) (h : «sem:badsoft.2» e a) :
     Triple (M_SoftLimit e) a (M_SoftLimit e) :=
   (reduce_send_event_port (M := (M_SoftLimit e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («badsoft.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («badsoft.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:badsoft» (e : Env) (a : Occurrence) (h : «sem:badsoft» e a) :
     Triple («badsoft/P» e) a (M_SoftLimit e) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     exact reduce_succession (fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
+     exact reduce_succession (fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hst
        (span_one («tri:badsoft.2» e a1 hs1))
        hd (fun _ h => h)
 
@@ -2186,7 +2199,7 @@ theorem «tri:yessoft.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1» 
 
 theorem «tri:yessoft.2.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.2/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.2» e a) :
     Triple («oksoft.2/Q» e) a («oksoft.2/Q» e) :=
@@ -2201,7 +2214,7 @@ theorem «tri:yessoft.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2» 
 
 theorem «tri:yessoft.2.3.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.3/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.3.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.2» e a) :
     Triple («oksoft.3/Q» e) a («oksoft.3/Q» e) :=
@@ -2216,7 +2229,7 @@ theorem «tri:yessoft.2.3» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3» 
 
 theorem «tri:yessoft.2.4.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.4/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.4.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.4.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.2» e a) :
     Triple («oksoft.4/Q» e) a («oksoft.4/Q» e) :=
@@ -2231,7 +2244,7 @@ theorem «tri:yessoft.2.4» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4» 
 
 theorem «tri:yessoft.2.5.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.5/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.5.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.5.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.2» e a) :
     Triple («oksoft.5/Q» e) a («oksoft.5/Q» e) :=
@@ -2246,7 +2259,7 @@ theorem «tri:yessoft.2.5» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5» 
 
 theorem «tri:yessoft.2.6.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.6/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.6.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.6.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.2» e a) :
     Triple («oksoft.6/Q» e) a («oksoft.6/Q» e) :=
@@ -2261,7 +2274,7 @@ theorem «tri:yessoft.2.6» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6» 
 
 theorem «tri:yessoft.2.7.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.7.1» e a) :
     Triple («yessoft.1/Q» e) a («oksoft.7/Q» e) :=
-  reduce_assignment h (fun t h => («yessoft.2.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («yessoft.2.7.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:yessoft.2.7.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.7.2» e a) :
     Triple («oksoft.7/Q» e) a («oksoft.7/Q» e) :=
@@ -2290,7 +2303,7 @@ theorem «tri:yessoft.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2» e a)
      have hj : («yessoft.2.8/P» e) (effectiveEnd a) := by
        have hF := hft hf
        (dsimp only [M_BadRx, M_HardLimitsMet, M_OutputRx, M_RxValid, M_SoftLimit, «CheckRx/serban», «HardLimitsMet/serban», «RxValid/serban», «badhard.1/Q», «badhard/P», «badsoft/P», «basal_rate/V», «dnil.1/Q», «getrx.1/Q», «getrx.2/Q», «getrx.2/W», «getrx.3/Q», «getrx.3/W», «max_drug_per_hour/V», «oksoft.2.1/W», «oksoft.2/Q», «oksoft.3.1/W», «oksoft.3/Q», «oksoft.4.1/W», «oksoft.4/Q», «oksoft.5.1/W», «oksoft.5/Q», «oksoft.6.1/W», «oksoft.6/Q», «oksoft.7.1/W», «oksoft.7/Q», «oksoft.8/P», «oksoft/F», «oksoft/P», «patient_bolus_rate/V», «prescription_okay/M», «soft_limit_warning/M», «square_bolus_rate/V», «vtbi/V», «yessoft.1/Q», «yessoft.2.8/P», «yessoft.2/F»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption)
-     exact («yessoft.2.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
+     exact («yessoft.2.8» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hj)
 
 theorem «tri:yessoft» (e : Env) (a : Occurrence) (h : «sem:yessoft» e a) :
     Triple («yessoft.1/Q» e) a (M_OutputRx e) :=
@@ -2358,12 +2371,12 @@ theorem «out:badhard.2@badhard.2» (e : Env) (a : Occurrence) (h : «sem:badhar
 theorem «out:badhard.2@badhard» (e : Env) (a : Occurrence) (h : «sem:badhard» e a) (hP : («badhard/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.hard_limit_violated (effectiveEnd snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
+     have p1 := hst ((fun t h => («badhard.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
      exact «out:badhard.2@badhard.2» e a1 hs1 p1
 
 theorem «out:oksoft.1.1@oksoft.1.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1.1» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
-  ⟨a, h.2, («oksoft.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («oksoft.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.1.1@oksoft.1» (e : Env) (a : Occurrence) (h : «sem:oksoft.1» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
@@ -2378,7 +2391,7 @@ theorem «out:oksoft.1.1@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.2.2@oksoft.2.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2.2» e a) (hP : («oksoft.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
-  ⟨a, («oksoft.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.2.2@oksoft.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.2» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
@@ -2394,7 +2407,7 @@ theorem «out:oksoft.2.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.3.2@oksoft.3.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.3.2» e a) (hP : («oksoft.3/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.3.2@oksoft.3» (e : Env) (a : Occurrence) (h : «sem:oksoft.3» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
@@ -2410,7 +2423,7 @@ theorem «out:oksoft.3.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.4.2@oksoft.4.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.4.2» e a) (hP : («oksoft.4/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
-  ⟨a, («oksoft.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.4.2@oksoft.4» (e : Env) (a : Occurrence) (h : «sem:oksoft.4» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
@@ -2426,7 +2439,7 @@ theorem «out:oksoft.4.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.5.2@oksoft.5.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.5.2» e a) (hP : («oksoft.5/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.5.2@oksoft.5» (e : Env) (a : Occurrence) (h : «sem:oksoft.5» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
@@ -2442,7 +2455,7 @@ theorem «out:oksoft.5.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:oksoft.6.2@oksoft.6.2» (e : Env) (a : Occurrence) (h : «sem:oksoft.6.2» e a) (hP : («oksoft.6/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
-  ⟨a, («oksoft.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («oksoft.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:oksoft.6.2@oksoft.6» (e : Env) (a : Occurrence) (h : «sem:oksoft.6» e a) (hP : («oksoft/P» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
@@ -2474,17 +2487,17 @@ theorem «out:oksoft.7.2@oksoft» (e : Env) (a : Occurrence) (h : «sem:oksoft»
 
 theorem «out:badsoft.2@badsoft.2» (e : Env) (a : Occurrence) (h : «sem:badsoft.2» e a) (hP : (M_SoftLimit e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.soft_limit_warning (effectiveEnd snd) ∧ («soft_limit_warning/M» e) (birth snd) :=
-  ⟨a, h.2, («badsoft.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («badsoft.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:badsoft.2@badsoft» (e : Env) (a : Occurrence) (h : «sem:badsoft» e a) (hP : («badsoft/P» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.soft_limit_warning (effectiveEnd snd) ∧ («soft_limit_warning/M» e) (birth snd) :=
   by obtain ⟨a1, hst, hd, hs1⟩ := h
-     have p1 := hst ((fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
+     have p1 := hst ((fun t h => («badsoft.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) _ hP)
      exact «out:badsoft.2@badsoft.2» e a1 hs1 p1
 
 theorem «out:yessoft.2.1.1@yessoft.2.1.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1.1» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
-  ⟨a, h.2, («yessoft.2.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («yessoft.2.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.1.1@yessoft.2.1» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.1» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.prescription_okay (effectiveEnd snd) ∧ («prescription_okay/M» e) (birth snd) :=
@@ -2506,7 +2519,7 @@ theorem «out:yessoft.2.1.1@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.2.2@yessoft.2.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2.2» e a) (hP : («oksoft.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.2.2@yessoft.2.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.2» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («vtbi/V» e) (birth snd) :=
@@ -2529,7 +2542,7 @@ theorem «out:yessoft.2.2.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.3.2@yessoft.2.3.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3.2» e a) (hP : («oksoft.3/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.3.2@yessoft.2.3» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.3» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («square_bolus_rate/V» e) (birth snd) :=
@@ -2552,7 +2565,7 @@ theorem «out:yessoft.2.3.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.4.2@yessoft.2.4.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4.2» e a) (hP : («oksoft.4/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.4.2@yessoft.2.4» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.4» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («max_drug_per_hour/V» e) (birth snd) :=
@@ -2575,7 +2588,7 @@ theorem «out:yessoft.2.4.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.5.2@yessoft.2.5.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5.2» e a) (hP : («oksoft.5/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.5.2@yessoft.2.5» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.5» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («patient_bolus_rate/V» e) (birth snd) :=
@@ -2598,7 +2611,7 @@ theorem «out:yessoft.2.5.2@yessoft» (e : Env) (a : Occurrence) (h : «sem:yess
 
 theorem «out:yessoft.2.6.2@yessoft.2.6.2» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6.2» e a) (hP : («oksoft.6/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
-  ⟨a, («yessoft.2.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, («yessoft.2.6.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:yessoft.2.6.2@yessoft.2.6» (e : Env) (a : Occurrence) (h : «sem:yessoft.2.6» e a) (hP : («yessoft.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, («basal_rate/V» e) (birth snd) :=
@@ -2836,7 +2849,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact triple_no_effect (fun _ => trivial) (fun _ _ => trivial)
   · -- getrx:  WaitForRx -> GettingDrugRecord
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.getrx o t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.getrx o t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:getrx» e eff hs (hc (hpre _ hP))
   · -- getdr:  GettingDrugRecord -> CheckRx
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -2844,14 +2857,14 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:getdr» e eff hs (hc (hpre _ hP))
   · -- dnil:  GettingDrugRecord -> BadRx
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dnil o t → («dnil.1/Q» e) t := fun t h => («dnil.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+    have hpre : ∀ t, (machine e).pre Trans.dnil o t → («dnil.1/Q» e) t := fun t h => («dnil.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
     exact fun hP => he ▸ «tri:dnil» e eff hs (hc (hpre _ hP))
   · -- check:  CheckRx -> RxValid
-    exact triple_no_effect hp (fun t h => (check _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
+    exact triple_no_effect hp (fun t h => (check _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
   · -- badrx:  CheckRx -> BadRx
-    exact triple_no_effect hp (fun t h => (badrx _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
+    exact triple_no_effect hp (fun t h => (badrx _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2))
   · -- okhard:  RxValid -> HardLimitsMet
-    exact triple_no_effect hp (fun t h => (okhard _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+    exact triple_no_effect hp (fun t h => (okhard _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
   · -- badhard:  RxValid -> BadRx
     obtain ⟨eff, hc, he, hs⟩ := hp
     have hpre : ∀ t, (machine e).pre Trans.badhard o t → («badhard/P» e) t := fun t h => h
@@ -2866,7 +2879,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:badsoft» e eff hs (hc (hpre _ hP))
   · -- yessoft:  SoftLimit -> OutputRx
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.yessoft o t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:yessoft» e eff hs (hc (hpre _ hP))
   · -- nosoft:  SoftLimit -> WaitForRx
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -2926,16 +2939,16 @@ theorem vcs (e : Env) : VCs (machine e) where
     · exact ⟨.go, rfl, fun _ => trivial⟩
     · exact hs.elim
     · exact hs.elim
-    · have h : («CheckRx/serban» e) t := (CheckRx_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t))
+    · have h : («CheckRx/serban» e) t := (CheckRx_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t))
       rcases h with h | h
       · exact ⟨.check, rfl, fun _ => h⟩
       · exact ⟨.badrx, rfl, fun _ => h⟩
     · exact hs.elim
-    · have h : («RxValid/serban» e) t := (RxValid_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («RxValid/serban» e) t := (RxValid_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.okhard, rfl, fun _ => h⟩
       · exact ⟨.badhard, rfl, fun _ => h⟩
-    · have h : («HardLimitsMet/serban» e) t := (HardLimitsMet_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («HardLimitsMet/serban» e) t := (HardLimitsMet_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.oksoft, rfl, fun _ => h⟩
       · exact ⟨.badsoft, rfl, fun _ => h⟩
@@ -2973,7 +2986,7 @@ theorem «sends:getrx.4» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.getrx (r.stateOcc i) t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
+  have hpre : ∀ t, (machine e).pre Trans.getrx (r.stateOcc i) t → («getrx.1/Q» e) t := fun t h => («getrx.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.2)
   exact «out:getrx.4@getrx» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3113,7 +3126,7 @@ theorem «sends:yessoft.2.1.1» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.1.1@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3127,7 +3140,7 @@ theorem «sends:yessoft.2.2.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.2.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3141,7 +3154,7 @@ theorem «sends:yessoft.2.3.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.3.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3155,7 +3168,7 @@ theorem «sends:yessoft.2.4.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.4.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3169,7 +3182,7 @@ theorem «sends:yessoft.2.5.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.5.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3183,7 +3196,7 @@ theorem «sends:yessoft.2.6.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.6.2@yessoft» e eff hs (hc (hpre _ hP))
 
 open PC_2.Prescription_Checker.i in
@@ -3197,7 +3210,7 @@ theorem «sends:yessoft.2.7.2» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (PC_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.yessoft (r.stateOcc i) t → («yessoft.1/Q» e) t := fun t h => («yessoft.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:yessoft.2.7.2@yessoft» e eff hs (hc (hpre _ hP))
 
 end PC

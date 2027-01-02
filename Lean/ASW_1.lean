@@ -22,9 +22,9 @@ namespace ASW_1.Alert_Sequence_Watcher.i
 `P implies Q` at every instant `now`.
 
 ```
-P [1961] << true >>
-S [1961] ->
-Q [1987] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1963] << true >>
+S [1963] ->
+Q [1989] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
@@ -40,9 +40,9 @@ theorem heard_alarm_serban : holds (cond% << heard_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1962] << true >>
-S [1962] ->
-Q [2007] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1964] << true >>
+S [1964] ->
+Q [2009] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
@@ -59,9 +59,9 @@ theorem heard_warning_serban : holds (cond% << heard_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1965] << true >>
-S [1965] ->
-Q [2037] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
+P [1967] << true >>
+S [1967] ->
+Q [2039] << (not (I[[alarm::itm::value,now]] = AlarmType::No_Alarm))
             or (I[[alarm::itm::value,now]] = AlarmType::No_Alarm) >>
 ``` -/
 theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
@@ -77,9 +77,9 @@ theorem stopped_alarm_serban : holds (cond% << stopped_alarm_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1966] << true >>
-S [1966] ->
-Q [2057] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
+P [1968] << true >>
+S [1968] ->
+Q [2059] << (not (I[[warning::itm::value,now]] = WarningType::No_Warning))
             or (I[[warning::itm::value,now]] = WarningType::No_Warning) >>
 ``` -/
 theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
@@ -96,9 +96,9 @@ theorem stopped_warning_serban : holds (cond% << stopped_warning_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1968] << true >>
-S [1968] ->
-Q [2077] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1970] << true >>
+S [1970] ->
+Q [2079] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_serban : holds (cond% << ended_serban :  :
@@ -115,9 +115,9 @@ theorem ended_serban : holds (cond% << ended_serban :  :
 `P implies Q` at every instant `now`.
 
 ```
-P [1969] << true >>
-S [1969] ->
-Q [2115] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
+P [1971] << true >>
+S [1971] ->
+Q [2117] << (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0)
             or (seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0) >>
 ``` -/
 theorem ended_alerted_serban : holds (cond% << ended_alerted_serban :  :
@@ -138,7 +138,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::hear_alarm
 By: reduce succession
-P [1977] << (alarm@now and (exists v~Item that
+P [1979] << (alarm@now and (exists v~Item that
                               v in I[[alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(watching) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -146,8 +146,8 @@ P [1977] << (alarm@now and (exists v~Item that
                                             or (warning@u and (exists v~Item that
                                                   v in I[[warning::incomingBuffer::elements,u]]))))
                                                       >>
-S [1982] accept AadlEvent via alarm
-Q [1961] << true >>
+S [1984] accept AadlEvent via alarm
+Q [1963] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::hear_alarm.1`):  no theorem.  As a theorem
@@ -164,7 +164,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::hear_warning
 By: reduce succession
-P [1997] << (warning@now and (exists v~Item that
+P [1999] << (warning@now and (exists v~Item that
                                 v in I[[warning::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(watching) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -172,8 +172,8 @@ P [1997] << (warning@now and (exists v~Item that
                                             or (warning@u and (exists v~Item that
                                                   v in I[[warning::incomingBuffer::elements,u]]))))
                                                       >>
-S [2002] accept AadlEvent via warning
-Q [1962] << true >>
+S [2004] accept AadlEvent via warning
+Q [1964] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::hear_warning.1`):  no theorem.  As a theorem
@@ -190,14 +190,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::stop
 By: reduce succession
-P [2017] << (stop_button_pressed@now and (exists v~Item that
+P [2019] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(alerted) ., now are
                    not (stop_button_pressed@u and (exists v~Item that
                          v in I[[stop_button_pressed::incomingBuffer::elements,u]]))) >>
-S [2022] accept AadlEvent via stop_button_pressed
-Q [1964] << true >>
+S [2024] accept AadlEvent via stop_button_pressed
+Q [1966] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::stop.1`):  no theorem.  As a theorem
@@ -214,7 +214,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::hear_alarm_stopped
 By: reduce succession
-P [2027] << (alarm@now and (exists v~Item that
+P [2029] << (alarm@now and (exists v~Item that
                               v in I[[alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -227,8 +227,8 @@ P [2027] << (alarm@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2032] accept AadlEvent via alarm
-Q [1965] << true >>
+S [2034] accept AadlEvent via alarm
+Q [1967] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::hear_alarm_stopped.1`):  no theorem.  As a theorem
@@ -245,7 +245,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::hear_warning_stopped
 By: reduce succession
-P [2047] << (warning@now and (exists v~Item that
+P [2049] << (warning@now and (exists v~Item that
                                 v in I[[warning::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
                    not ((alarm@u and (exists v~Item that
@@ -258,8 +258,8 @@ P [2047] << (warning@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2052] accept AadlEvent via warning
-Q [1966] << true >>
+S [2054] accept AadlEvent via warning
+Q [1968] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::hear_warning_stopped.1`):  no theorem.  As a theorem
@@ -276,7 +276,7 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::start_
 By: reduce succession
-P [2067] << (start_button_pressed@now and (exists v~Item that
+P [2069] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped) ., now are
@@ -290,8 +290,8 @@ P [2067] << (start_button_pressed@now and (exists v~Item that
                                                             v in
                                            I[[start_button_pressed::incomingBuffer::elements,u]]))))
                                                                 >>
-S [2072] accept AadlEvent via start_button_pressed
-Q [1968] << true >>
+S [2074] accept AadlEvent via start_button_pressed
+Q [1970] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::start_.1`):  no theorem.  As a theorem
@@ -308,9 +308,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third
 By: reduce succession
-P [2077] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2082] send new AadlEvent() via alert_stop_start
-Q [2083] << ALERT_STOP_START() >>
+P [2079] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2084] send new AadlEvent() via alert_stop_start
+Q [2085] << ALERT_STOP_START() >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third.1`):  no theorem.  As a theorem
@@ -327,9 +327,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third
 By: reduce succession
-P [2083] << ALERT_STOP_START() >>
-S [2084] assign one_before := latest
-Q [2085] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2085] << ALERT_STOP_START() >>
+S [2086] assign one_before := latest
+Q [2087] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third.2`):  no theorem.  As a theorem
@@ -346,9 +346,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third
 By: reduce succession
-P [2085] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
-S [2087] assign latest := seconds(localClock.currentTime)
-Q [1960] << true >>
+P [2087] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+S [2089] assign latest := seconds(localClock.currentTime)
+Q [1962] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third.3`):  no theorem.  As a theorem
@@ -365,9 +365,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::fewer
 By: reduce succession
-P [2092] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2097] assign one_before := latest
-Q [2098] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2094] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2099] assign one_before := latest
+Q [2100] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::fewer.1`):  no theorem.  As a theorem
@@ -384,9 +384,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::fewer
 By: reduce succession
-P [2098] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
-S [2100] assign latest := seconds(localClock.currentTime)
-Q [1960] << true >>
+P [2100] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+S [2102] assign latest := seconds(localClock.currentTime)
+Q [1962] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::fewer.2`):  no theorem.  As a theorem
@@ -403,14 +403,14 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::start_alerted
 By: reduce succession
-P [2105] << (start_button_pressed@now and (exists v~Item that
+P [2107] << (start_button_pressed@now and (exists v~Item that
                                              v in
                                            I[[start_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(stopped_alerted) ., now are
                    not (start_button_pressed@u and (exists v~Item that
                          v in I[[start_button_pressed::incomingBuffer::elements,u]]))) >>
-S [2110] accept AadlEvent via start_button_pressed
-Q [1969] << true >>
+S [2112] accept AadlEvent via start_button_pressed
+Q [1971] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::start_alerted.1`):  no theorem.  As a theorem
@@ -427,9 +427,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third_alerted
 By: reduce succession
-P [2115] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
-S [2120] send new AadlEvent() via alert_stop_start
-Q [2121] << ALERT_STOP_START() >>
+P [2117] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) <= 600.0 >>
+S [2122] send new AadlEvent() via alert_stop_start
+Q [2123] << ALERT_STOP_START() >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third_alerted.1`):  no theorem.  As a theorem
@@ -446,9 +446,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third_alerted
 By: reduce succession
-P [2121] << ALERT_STOP_START() >>
-S [2122] assign one_before := latest
-Q [2123] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2123] << ALERT_STOP_START() >>
+S [2124] assign one_before := latest
+Q [2125] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third_alerted.2`):  no theorem.  As a theorem
@@ -465,9 +465,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::third_alerted
 By: reduce succession
-P [2123] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
-S [2125] assign latest := seconds(localClock.currentTime)
-Q [1963] << true >>
+P [2125] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+S [2127] assign latest := seconds(localClock.currentTime)
+Q [1965] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::third_alerted.3`):  no theorem.  As a theorem
@@ -484,9 +484,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::fewer_alerted
 By: reduce succession
-P [2130] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
-S [2135] assign one_before := latest
-Q [2136] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+P [2132] << seconds(now) - realOf(I[[Alert_Sequence_Watcher::one_before,now]]) > 600.0 >>
+S [2137] assign one_before := latest
+Q [2138] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::fewer_alerted.1`):  no theorem.  As a theorem
@@ -503,9 +503,9 @@ The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start im
 ```
 From: Alert_Sequence_Watcher.i::fewer_alerted
 By: reduce succession
-P [2136] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
-S [2138] assign latest := seconds(localClock.currentTime)
-Q [1963] << true >>
+P [2138] << I[[Alert_Sequence_Watcher::one_before,now]] = I[[Alert_Sequence_Watcher::latest,now]] >>
+S [2140] assign latest := seconds(localClock.currentTime)
+Q [1965] << true >>
 ```
 
 Reduced in `ASW_2` (its obligations derived from `Alert_Sequence_Watcher.i::fewer_alerted.2`):  no theorem.  As a theorem

@@ -45,13 +45,14 @@ structure Env where
   iPCA_Assertions : Occurrence
   records : KerML.Root.Element
   code : KerML.Root.Element
+  Drug_Library_Size : KerML.Root.Element
+  iPCA_Properties : Occurrence
+  DRUG_CODE : KerML.Root.Element
+  DRUG_NOT_IN_LIBRARY : KerML.Root.Element
   dc : KerML.Root.Element
   k : KerML.Root.Element
   itm : KerML.Root.Element
   value : KerML.Root.Element
-  DRUG_CODE : KerML.Root.Element
-  Drug_Library_Size : KerML.Root.Element
-  iPCA_Properties : Occurrence
   incomingBuffer : KerML.Root.Element
   elements : KerML.Root.Element
   quit : Occurrence
@@ -63,13 +64,18 @@ structure Env where
     DRUG_LIBRARY condNow) → ∀ (j : ℕ), Assert.DSLEq.eq (seqIndex (seqAt (featureAccess
     (featureAccess (featureAccess Drug_Library_Thread dl) records) code) condNow) j) (seqIndex
     (seqAt (featureAccess (featureAccess (featureAccess iPCA_Assertions DRUG_LIBRARY) records) code)
-    condNow) j)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get Drug_Library_Thread dc
-    condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le (0 : Set Item) (Get Drug_Library_Thread k
-    condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond load_drug_library) condNow →
-    Assert.DSLEq.eq (GetIn load_drug_library itm value condNow) (Get iPCA_Assertions DRUG_LIBRARY
-    condNow)) (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond get_drug_record) condNow →
-    Assert.DSLEq.eq (GetIn get_drug_record itm value condNow) (Get iPCA_Assertions DRUG_CODE
-    condNow)) (Assert.DSLEq.eq (Get iPCA_Properties Drug_Library_Size condNow) (500 : Set Item))))))
+    condNow) j)) (Assert.DSLAnd.conj (Assert.DSLNot.neg (∃ (j : ℕ), Assert.DSLAnd.conj
+    (Assert.DSLLt.lt j (valNat (Get iPCA_Properties Drug_Library_Size condNow))) (Assert.DSLEq.eq
+    (seqIndex (seqAt (featureAccess (featureAccess (featureAccess iPCA_Assertions DRUG_LIBRARY)
+    records) code) condNow) (j + (1 : ℕ))) (Get iPCA_Assertions DRUG_CODE condNow))) →
+    Assert.DSLEq.eq (Get iPCA_Assertions DRUG_NOT_IN_LIBRARY condNow) trueItem) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (0 : Set Item) (Get Drug_Library_Thread dc condNow)) (Assert.DSLAnd.conj
+    (Assert.DSLLe.le (0 : Set Item) (Get Drug_Library_Thread k condNow)) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond load_drug_library) condNow → Assert.DSLEq.eq (GetIn
+    load_drug_library itm value condNow) (Get iPCA_Assertions DRUG_LIBRARY condNow))
+    (Assert.DSLAnd.conj (interpAt (Assert.DSLCond.toCond get_drug_record) condNow → Assert.DSLEq.eq
+    (GetIn get_drug_record itm value condNow) (Get iPCA_Assertions DRUG_CODE condNow))
+    (Assert.DSLEq.eq (Get iPCA_Properties Drug_Library_Size condNow) (500 : Set Item)))))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -434,7 +440,7 @@ theorem «tri:dlt1.1» (e : Env) (a : Occurrence) (h : «sem:dlt1.1» e a) :
 
 theorem «tri:dlt1.2» (e : Env) (a : Occurrence) (h : «sem:dlt1.2» e a) :
     Triple («dlt1.1/Q» e) a (M_run e) :=
-  reduce_assignment h (fun t h => («dlt1.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt1.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt1» (e : Env) (a : Occurrence) (h : «sem:dlt1» e a) :
     Triple («dlt1.1/Q» e) a (M_run e) :=
@@ -449,7 +455,7 @@ theorem «tri:dlt2.1» (e : Env) (a : Occurrence) (h : «sem:dlt2.1» e a) :
 
 theorem «tri:dlt2.2» (e : Env) (a : Occurrence) (h : «sem:dlt2.2» e a) :
     Triple («dlt2.1/Q» e) a (M_run e) :=
-  reduce_assignment h (fun t h => («dlt2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt2» (e : Env) (a : Occurrence) (h : «sem:dlt2» e a) :
     Triple («dlt2.1/Q» e) a (M_run e) :=
@@ -464,21 +470,21 @@ theorem «tri:dlt3.1» (e : Env) (a : Occurrence) (h : «sem:dlt3.1» e a) :
 
 theorem «tri:dlt3.2» (e : Env) (a : Occurrence) (h : «sem:dlt3.2» e a) :
     Triple («dlt3.1/Q» e) a («dlt3.2/Q» e) :=
-  reduce_assignment h (fun t h => («dlt3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt3.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.3» (e : Env) (a : Occurrence) (h : «sem:dlt3.3» e a) :
     Triple («dlt3.2/Q» e) a («dlt3.3/Q» e) :=
-  reduce_assignment h (fun t h => («dlt3.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt3.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.4.2» (e : Env) (a : Occurrence) (h : «sem:dlt3.4.2» e a) :
     Triple («dlt3.4.2/P» e) a («dlt3.4/I» e) :=
-  reduce_assignment h (fun t h => («dlt3.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt3.4.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.4» (e : Env) (a : Occurrence) (h : «sem:dlt3.4» e a) :
     Triple («dlt3.3/Q» e) a («dlt3.4/Q» e) :=
   by obtain ⟨n, iter, hnone, hfirst, hrun, hlast, hc, hb⟩ := h
      exact triple_while (I := («dlt3.4/I» e)) (J := («dlt3.4/I» e)) (W := («dlt3.4/W» e)) (U := fun _ => False) hnone hfirst hrun
-       (fun _ _ h => h) hlast (fun t h => («dlt3.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+       (fun _ _ h => h) hlast (fun t h => («dlt3.4.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
        (fun t h => by show («dlt3.4.2/P» e) t; (dsimp only [Inv, M_powerOn, M_run, «dlt1.1/Q», «dlt1.2/W», «dlt2.1/Q», «dlt3.1/Q», «dlt3.2/Q», «dlt3.2/W», «dlt3.3/Q», «dlt3.3/W», «dlt3.4.2/P», «dlt3.4.2/W», «dlt3.4/I», «dlt3.4/Q», «dlt3.4/W»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption))
        (fun k => «tri:dlt3.4.2» e (iter k) (hb k)) (fun _ h => h.1)
        (fun t h => by show («dlt3.4/Q» e) t; (dsimp only [Inv, M_powerOn, M_run, «dlt1.1/Q», «dlt1.2/W», «dlt2.1/Q», «dlt3.1/Q», «dlt3.2/Q», «dlt3.2/W», «dlt3.3/Q», «dlt3.3/W», «dlt3.4.2/P», «dlt3.4.2/W», «dlt3.4/I», «dlt3.4/Q», «dlt3.4/W»] at *; (try simp only [PO.dsl_and] at *); casesm* _ ∧ _; and_intros <;> assumption))
@@ -486,16 +492,16 @@ theorem «tri:dlt3.4» (e : Env) (a : Occurrence) (h : «sem:dlt3.4» e a) :
 
 theorem «tri:dlt3.5.1.1» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.1.1» e a) :
     Triple («dlt3.5.1/P» e) a («dlt3.5.1.1/Q» e) :=
-  reduce_assignment h (fun t h => («dlt3.5.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt3.5.1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.5.1.2» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.1.2» e a) :
     Triple («dlt3.5.1.1/Q» e) a («dlt3.5.1.2/Q» e) :=
-  reduce_assignment h (fun t h => («dlt3.5.1.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («dlt3.5.1.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.5.1.3» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.1.3» e a) :
     Triple («dlt3.5.1.2/Q» e) a (M_run e) :=
   (reduce_send_event_port (M := («dlt3.5.1.2/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («dlt3.5.1.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («dlt3.5.1.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:dlt3.5.1» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.1» e a) :
     Triple («dlt3.5.1/P» e) a (M_run e) :=
@@ -507,13 +513,13 @@ theorem «tri:dlt3.5.1» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.1» e a) :
 theorem «tri:dlt3.5.2.2» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.2.2» e a) :
     Triple («dlt3.5.2.1/Q» e) a (M_run e) :=
   (reduce_send_event_port (M := («dlt3.5.2.1/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («dlt3.5.2.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («dlt3.5.2.2.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:dlt3.5.2» (e : Env) (a : Occurrence) (h : «sem:dlt3.5.2» e a) :
     Triple («dlt3.5.2/P» e) a (M_run e) :=
   by obtain ⟨th, hsem, hct, hst⟩ := h
-     exact reduce_if_then hsem (fun t h => («dlt3.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hct (triple_consequence (fun _ h => h) («tri:dlt3.5.2.2» e th hst) (fun _ h => h))
-       (fun t h => («dlt3.5.2.3» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+     exact reduce_if_then hsem (fun t h => («dlt3.5.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)) hct (triple_consequence (fun _ h => h) («tri:dlt3.5.2.2» e th hst) (fun _ h => h))
+       (fun t h => («dlt3.5.2.3» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:dlt3.5» (e : Env) (a : Occurrence) (h : «sem:dlt3.5» e a) :
     Triple («dlt3.4/Q» e) a (M_run e) :=
@@ -618,18 +624,18 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
   cases τ
   · -- dlt0:  powerOn -> wait
-    exact triple_no_effect hp (fun t h => (dlt0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (dlt0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
   · -- dlt1:  wait -> run
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dlt1 o t → («dlt1.1/Q» e) t := fun t h => («dlt1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.dlt1 o t → («dlt1.1/Q» e) t := fun t h => («dlt1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:dlt1» e eff hs (hc (hpre _ hP))
   · -- dlt2:  run -> run
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dlt2 o t → («dlt2.1/Q» e) t := fun t h => («dlt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.dlt2 o t → («dlt2.1/Q» e) t := fun t h => («dlt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:dlt2» e eff hs (hc (hpre _ hP))
   · -- dlt3:  run -> run
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.dlt3 o t → («dlt3.1/Q» e) t := fun t h => («dlt3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.dlt3 o t → («dlt3.1/Q» e) t := fun t h => («dlt3.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:dlt3» e eff hs (hc (hpre _ hP))
   · -- dlt4:  run -> done_
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -643,8 +649,8 @@ theorem vcs (e : Env) : VCs (machine e) where
   invariant s hs t hM := by
     cases s
     · exact hs.elim
-    · exact (wait_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
-    · exact (run_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · exact (wait_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · exact (run_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
     · exact hs.elim
   serban s hs t hM := by
     cases s

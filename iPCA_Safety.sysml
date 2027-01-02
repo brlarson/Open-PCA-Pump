@@ -202,6 +202,9 @@ package iPCA_Safety_Subsystem {
       //AADL:  port alarm_thr.warning -> send_alarm.warning
     }
     interface spc : EventConnectionOut connect alarm_thr.stop_pumping_completely to halt;
+    //and to operation (2027-01-01):  Rate_Controller commands 0, and Boss_Thread ends the infusion
+    interface spo : EventConnectionOut
+        connect alarm_thr.stop_pumping_completely to from_operation.Halt;
     //directives to operation
     //brl 5/17/2020
     interface pkvo : EventConnectionOut
@@ -518,9 +521,8 @@ package iPCA_Safety_Subsystem {
       @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::PRIME_FAIL,now]] = true >>";}
     }
     port cp_reset_alarm : '~EventPort' {
-      doc /* control panel reset alarm(s) */
-      @Assert{k=AssertKind::'assume'; f="<< I[[iPCA_Assertions::NO_ALARM,now]] = true and "+
-        "I[[iPCA_Assertions::NO_WARNING,now]] = true >>";}
+      doc /* control panel reset alarm(s).  It assumed NO_ALARM and NO_WARNING, which the panel can't
+        * say:  the clinician resets an alarm because there is one (removed 2027-01-01) */
     }
     port stop_button_pressed : '~EventPort' {
       doc /* the clinician pressed "stop", which cancels all alarms and warnings (R5.5.0(13), UC6;

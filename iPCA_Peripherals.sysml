@@ -191,7 +191,11 @@ package iPCA_Peripherals {
       doc /* stop pumping */
       @Assert{k=AssertKind::'assume'; f="<< STOP_PUMP() >>";}
     }
-    port pump_too_hot : EventPort { doc /* pump hot alarm */ }
+    port pump_too_hot : EventPort {
+      doc /* pump hot alarm */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::PUMP_OVERHEATED,now]] = true >>";
+        doc /* the device's contract, relied on, as the next three (2027-01-01) */}
+    }
     //annex EMV2 (error model, 22 lines) omitted:  AADL++ has no error model annex
   }
 
@@ -205,7 +209,10 @@ package iPCA_Peripherals {
       @Assert{k=AssertKind::value; f="<< upstream_flow_rateValue : := "+
         "realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>";}
     }
-    port upstream_occlusion : EventPort { doc /* upstream occlusion detected */ }
+    port upstream_occlusion : EventPort {
+      doc /* upstream occlusion detected */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::UPSTREAM_OCCLUSION,now]] = true >>";}
+    }
     //annex EMV2 (error model, 20 lines) omitted:  AADL++ has no error model annex
   }
 
@@ -220,8 +227,14 @@ package iPCA_Peripherals {
       @Assert{k=AssertKind::value; f="<< downstream_flow_rateValue : := "+
         "realOf(I[[iPCA_Assertions::MEASURED_FLOW_RATE,now]]) >>";}
     }
-    port downstream_occlusion : EventPort { doc /* downstream blockage detected */ }
-    port bubble_detected : EventPort { doc /* bubble detected in line */ }
+    port downstream_occlusion : EventPort {
+      doc /* downstream blockage detected */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::DOWNSTREAM_OCCLUSION,now]] = true >>";}
+    }
+    port bubble_detected : EventPort {
+      doc /* bubble detected in line */
+      @Assert{k=AssertKind::guaranty; f="<< I[[iPCA_Assertions::AIR_IN_LINE,now]] = true >>";}
+    }
     //annex EMV2 (error model, 28 lines) omitted:  AADL++ has no error model annex
   }
 

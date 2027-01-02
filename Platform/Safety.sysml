@@ -43,7 +43,7 @@ package Safety {
     part fault_log : Fault_Logger;  // logs hardware-detected faults and software-detected hazards
     part error_detect : Error_Detector;  // detects hardware faults
     part alarm_process : Alarm_Process;  // detects hazardous conditions
-    interface i : DataConnection connect error_detect.illuminate to led.illuminate;
+    interface i : EventConnection connect error_detect.illuminate to led.illuminate;
     interface sa : FG::Alarm_Indication_ConnectionOut connect alarm_process.send_alarm to alarm {
       //AADL:  feature group alarm_process.send_alarm <-> alarm
     }
@@ -100,18 +100,18 @@ package Safety {
   //R6.4.0(7) hardware fault indicator
   #blackbox part def Failure_LED :> Device {
     doc /* illuminated LED when hardware-failure detected */
-    port illuminate : BLESS_Types::'~BooleanPort' {
+    port illuminate : '~EventPort' {
       doc /* turn-on led */
-      @Assert{k=AssertKind::'assume'; f="<< (I[[illuminate::itm::value,now]] = true implies "+
-        "HW_FAILED()) and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>";
-        doc /* BLESS <<HW_FAILED>> on a Boolean data port:  its value is HW_FAILED(), true iff
-          * a hardware failure has occurred (not that one has, at every instant) */}
+      @Assert{k=AssertKind::'assume'; f="<< HW_FAILED() >>";
+        doc /* BLESS's <<HW_FAILED>>.  An event port (2027-01-01):  a data port, as in the AADL,
+          * dispatches nothing, so the LED was never lit */}
     }
     port light : BLESS_Types::BooleanPort {
       doc /* light emitted by LED  (put into Actuator feature group) */
-      @Assert{k=AssertKind::guaranty; f="<< (I[[light::itm::value,now]] = true implies "+
-        "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";
-        doc /* BLESS:  light iff (exists t~time which t<=now that (POST_Failure or ...)@t) */}
+      @Assert{k=AssertKind::guaranty; f="<< I[[light::itm::value,now]] = true implies HW_FAILED() >>";
+        doc /* lit only if a hardware failure has occurred.  BLESS:  iff one has, which an event
+          * can't give at every instant, as it takes time to arrive;  state lit says that it is
+          * lit once illuminate has been heard (2027-01-01) */}
     }
     port stop : '~EventPort' { doc /* replace "stop" for parent halting of thread */ }
   }
@@ -120,20 +120,31 @@ package Safety {
     state Failure_LED_States : StateMachine {
       doc
       /*
-       * Changes from Failure_LED.i's BLESS annex:  "on dispatch illuminate", a data port, is
-       * Arrived(illuminate);  BLESS's light!(true) puts out illuminate's value (2026-12-08), as
-       * light's guaranty needs:  light is true iff a hardware failure has occurred, which
-       * illuminate's value says, true or not;  initial state start is powerOn, done is done_.
+       * Changes from Failure_LED.i's BLESS annex:  illuminate is an event port, as led1's "on
+       * dispatch illuminate" needs, and led1 accepts the event;  led0 puts the light out at first;
+       * state lit, where led1 goes rather than back to run, says that the LED is lit, and led3
+       * ends it (2027-01-01);  initial state start is powerOn, done is done_.
        * Here, in the implementation, as in the AADL (2026-12-18), not in the device type.
        */
-      state powerOn : InitialState;  /* BLESS start */
-      state run : CompleteState;
+      state powerOn : InitialState {  /* BLESS start */
+        @Assert{k=AssertKind::stateAssertion; f="<< seconds(now) = 0 >>";} }
+      state run : CompleteState {  /* dark */
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[light::itm::value,now]] = false >>";}
+      }
+      state lit : CompleteState {
+        @Assert{k=AssertKind::stateAssertion; f="<< I[[light::itm::value,now]] = true and HW_FAILED() >>";}
+      }
       state done_ : FinalState;  /* BLESS done */
-
-      // powerOn, the InitialState, is entered at start
 
       transition led0 : Transition
         first powerOn
+        do action {
+          first start;
+          then assign light.itm.value := false {
+            @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = false >>";} }
+          then send light.itm via light;
+          then done;
+        }
         then run;
 
       transition led1 : DispatchTransition
@@ -141,16 +152,28 @@ package Safety {
         if Arrived(illuminate)
         do action {
           first start;
-          then assign light.itm.value := illuminate.itm.value {  // BLESS light!(true)
-            @Assert{k=AssertKind::post; f="<< (I[[light::itm::value,now]] = true implies "+
-              "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";} }
+          then accept AadlEvent via illuminate {
+            @Assert{k=AssertKind::post; f="<< HW_FAILED() >>";} }
+          then assign light.itm.value := true {  // BLESS light!(true)
+            @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = true and HW_FAILED() >>";} }
           then send light.itm via light;
           then done;
         }
-        then run;
+        then lit;
 
       transition led2 : DispatchTransition
         first run
+        if Arrived(stop)
+        do action {
+          first start;
+          then accept AadlEvent via stop {
+            @Assert{k=AssertKind::post; f="<< stop@now >>";} }
+          then done;
+        }
+        then done_;
+
+      transition led3 : DispatchTransition  // the same, when lit
+        first lit
         if Arrived(stop)
         do action {
           first start;
@@ -205,12 +228,12 @@ package Safety {
     doc /* detects hardware faults, then halts the pump, lights the LED and tells the fault log, all
       * by hardware.  Deliberately it raises no alarm:  threads issue alarms, and cannot be assumed
       * to be operating */
-    port illuminate : BLESS_Types::BooleanPort {
+    port illuminate : EventPort {
       doc /* turn-on led */
-      @Assert{k=AssertKind::guaranty; f="<< (I[[illuminate::itm::value,now]] = true implies "+
-        "HW_FAILED()) and (HW_FAILED() implies I[[illuminate::itm::value,now]] = true) >>";
-        doc /* Not in BLESS (Error_Detector has no BLESS annex):  illuminate is true iff a hardware
-          * failure has occurred, what Failure_LED's illuminate assumes (2026-12-08) */}
+      @Assert{k=AssertKind::guaranty; f="<< HW_FAILED() >>";
+        doc /* Not in BLESS (Error_Detector has no BLESS annex):  sent when a hardware failure has
+          * occurred, what Failure_LED's illuminate assumes (2026-12-08).  That it is sent for each
+          * failure is relied on (an event port since 2027-01-01) */}
     }
     port hardware_fault : EventDataPort {
       doc /* Error_Indication.hardware;  --tell logger hardware fault detected */

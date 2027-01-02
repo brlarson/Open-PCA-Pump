@@ -24,11 +24,11 @@ Alarm_Thread.i: <<M(powerOn) and x>> A <<M(normal)>> for go: powerOn-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [672] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
+P [674] << I[[Alarm_Thread::currentAlarm,now]] = AlarmType::No_Alarm
                and I[[Alarm_Thread::currentWarning,now]] = WarningType::No_Warning
                and I[[iPCA_Assertions::NO_ALARM,now]] = true
                and I[[iPCA_Assertions::NO_WARNING,now]] = true >>
-S [684] // BLESS's concurrent composition (&):  a fork of disjoint branches
+S [686] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first start;
                 then fork concurrently;
                   then alarm_out;
@@ -53,7 +53,7 @@ S [684] // BLESS's concurrent composition (&):  a fork of disjoint branches
                 first warning_out then joined;
                 join joined;
                 then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::go`):  no theorem.  As a theorem
@@ -68,7 +68,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for md: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [712] << (max_dose_warning@now and (exists v~Item that
+P [714] << (max_dose_warning@now and (exists v~Item that
                                         v in I[[max_dose_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -295,7 +295,7 @@ P [712] << (max_dose_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [716] first start;
+S [718] first start;
         then accept AadlEvent via max_dose_warning {
           @Assert{k=AssertKind::post; f="<< max_dose_warning@now >>";} }
         then send new AadlEvent() via pump_at_KVO_rate {
@@ -321,7 +321,7 @@ S [716] first start;
           then assign issued_max_dose := true;
         }
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::md`):  no theorem.  As a theorem
@@ -336,7 +336,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bw: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [745] << (bolus_withheld@now and (exists v~Item that
+P [747] << (bolus_withheld@now and (exists v~Item that
                                       v in I[[bolus_withheld::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -563,7 +563,7 @@ P [745] << (bolus_withheld@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [749] first start;
+S [751] first start;
         then accept AadlEvent via bolus_withheld {
           @Assert{k=AssertKind::post; f="<< bolus_withheld@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::at_max_drug_per_hour {
@@ -582,7 +582,7 @@ S [749] first start;
             "WarningType::at_max_drug_per_hour >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bw`):  no theorem.  As a theorem
@@ -597,7 +597,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for hlv: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [771] << (hard_limit_violation@now and (exists v~Item that
+P [773] << (hard_limit_violation@now and (exists v~Item that
                                             v in
                                            I[[hard_limit_violation::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -825,7 +825,7 @@ P [771] << (hard_limit_violation@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [775] first start;
+S [777] first start;
         then accept AadlEvent via hard_limit_violation {
           @Assert{k=AssertKind::post; f="<< hard_limit_violation@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::hard_limit_violated {
@@ -844,7 +844,7 @@ S [775] first start;
             "WarningType::hard_limit_violated >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::hlv`):  no theorem.  As a theorem
@@ -859,7 +859,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dnl: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [797] << (drug_not_in_library@now and (exists v~Item that
+P [799] << (drug_not_in_library@now and (exists v~Item that
                                            v in
                                             I[[drug_not_in_library::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -1087,7 +1087,7 @@ P [797] << (drug_not_in_library@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [801] first start;
+S [803] first start;
         then accept AadlEvent via drug_not_in_library {
           @Assert{k=AssertKind::post; f="<< drug_not_in_library@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::drug_not_in_library {
@@ -1106,7 +1106,7 @@ S [801] first start;
             "WarningType::drug_not_in_library >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dnl`):  no theorem.  As a theorem
@@ -1121,7 +1121,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sec: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [823] << (security_fault@now and (exists v~Item that
+P [825] << (security_fault@now and (exists v~Item that
                                       v in I[[security_fault::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1348,7 +1348,7 @@ P [823] << (security_fault@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [827] first start;
+S [829] first start;
         then accept AadlEvent via security_fault {
           @Assert{k=AssertKind::post; f="<< security_fault@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::Security_Fault {
@@ -1367,7 +1367,7 @@ S [827] first start;
             "WarningType::Security_Fault >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sec`):  no theorem.  As a theorem
@@ -1382,7 +1382,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for er: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [849] << (empty_res@now and (exists v~Item that
+P [851] << (empty_res@now and (exists v~Item that
                                  v in I[[empty_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1609,7 +1609,7 @@ P [849] << (empty_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [853] first start;
+S [855] first start;
         then accept AadlEvent via empty_res {
           @Assert{k=AssertKind::post; f="<< empty_res@now >>";} }
         then send new AadlEvent() via stop_pumping_completely {
@@ -1630,7 +1630,7 @@ S [853] first start;
             "AlarmType::Empty_Reservoir >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::er`):  no theorem.  As a theorem
@@ -1645,7 +1645,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lr: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [877] << (low_res@now and (exists v~Item that
+P [879] << (low_res@now and (exists v~Item that
                                v in I[[low_res::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -1872,7 +1872,7 @@ P [877] << (low_res@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [881] first start;
+S [883] first start;
         then accept AadlEvent via low_res {
           @Assert{k=AssertKind::post; f="<< low_res@now >>";} }
         then send new AadlEvent() via pump_at_KVO_rate {
@@ -1893,7 +1893,7 @@ S [881] first start;
             "WarningType::Low_Reservoir >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::lr`):  no theorem.  As a theorem
@@ -1908,7 +1908,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for pf: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [905] << (priming_failure@now and (exists v~Item that
+P [907] << (priming_failure@now and (exists v~Item that
                                        v in I[[priming_failure::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2135,7 +2135,7 @@ P [905] << (priming_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [909] first start;
+S [911] first start;
         then accept AadlEvent via priming_failure {
           @Assert{k=AssertKind::post; f="<< priming_failure@now >>";} }
         then assign currentWarning := iPCA_Types::WarningType::Priming_Failure {
@@ -2154,7 +2154,7 @@ S [909] first start;
             "WarningType::Priming_Failure >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::pf`):  no theorem.  As a theorem
@@ -2169,7 +2169,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ph: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [931] << (pump_hpt@now and (exists v~Item that
+P [933] << (pump_hpt@now and (exists v~Item that
                                 v in I[[pump_hpt::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2396,7 +2396,7 @@ P [931] << (pump_hpt@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [935] first start;
+S [937] first start;
         then accept AadlEvent via pump_hpt {
           @Assert{k=AssertKind::post; f="<< pump_hpt@now >>";} }
         then send new AadlEvent() via stop_pumping_completely {
@@ -2417,7 +2417,7 @@ S [935] first start;
             "AlarmType::Pump_Overheated >>";} }
         then send log_fault.itm via log_fault;
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ph`):  no theorem.  As a theorem
@@ -2432,7 +2432,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for d: normal-[x]->normal{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [959] << (defective_btty@now and (exists v~Item that
+P [961] << (defective_btty@now and (exists v~Item that
                                       v in I[[defective_btty::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
                   not ((max_dose_warning@u and (exists v~Item that
@@ -2659,7 +2659,7 @@ P [959] << (defective_btty@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [963] first start;
+S [965] first start;
         then accept AadlEvent via defective_btty {
           @Assert{k=AssertKind::post; f="<< defective_btty@now >>";} }
         then if not issued_defective_battery {
@@ -2683,7 +2683,7 @@ S [963] first start;
           then assign issued_defective_battery := true;
         }
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::d`):  no theorem.  As a theorem
@@ -2698,7 +2698,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for btlo: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [990] << (low_battery_warning@now and (exists v~Item that
+P [992] << (low_battery_warning@now and (exists v~Item that
                                            v in
                                             I[[low_battery_warning::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(normal) ., now are
@@ -2926,7 +2926,7 @@ P [990] << (low_battery_warning@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [994] first start;
+S [996] first start;
         then accept AadlEvent via low_battery_warning {
           @Assert{k=AssertKind::post; f="<< low_battery_warning@now >>";} }
         then send new AadlEvent() via pump_at_KVO_rate {
@@ -2952,7 +2952,7 @@ S [994] first start;
           then assign issued_low_battery := true;
         }
         then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::btlo`):  no theorem.  As a theorem
@@ -2967,7 +2967,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for voo: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1023] << (voltage_oor@now and (exists v~Item that
+P [1025] << (voltage_oor@now and (exists v~Item that
                                     v in I[[voltage_oor::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3179,7 +3179,7 @@ P [1023] << (voltage_oor@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1027] first start;
+S [1029] first start;
          then accept AadlEvent via voltage_oor {
            @Assert{k=AssertKind::post; f="<< voltage_oor@now >>";} }
          then if not issued_voltage_oor {
@@ -3203,7 +3203,7 @@ S [1027] first start;
            then assign issued_voltage_oor := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::voo`):  no theorem.  As a theorem
@@ -3218,7 +3218,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for psf: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1054] << (supply_failure@now and (exists v~Item that
+P [1056] << (supply_failure@now and (exists v~Item that
                                        v in I[[supply_failure::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3430,7 +3430,7 @@ P [1054] << (supply_failure@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1058] first start;
+S [1060] first start;
          then accept AadlEvent via supply_failure {
            @Assert{k=AssertKind::post; f="<< supply_failure@now >>";} }
          then if not issued_supply_failure {
@@ -3454,7 +3454,7 @@ S [1058] first start;
            then assign issued_supply_failure := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::psf`):  no theorem.  As a theorem
@@ -3469,7 +3469,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bbu: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1085] << (battery_backup@now and (exists v~Item that
+P [1087] << (battery_backup@now and (exists v~Item that
                                        v in I[[battery_backup::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3681,7 +3681,7 @@ P [1085] << (battery_backup@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1089] first start;
+S [1091] first start;
          then accept AadlEvent via battery_backup {
            @Assert{k=AssertKind::post; f="<< battery_backup@now >>";} }
          then if not issued_battery_backup {
@@ -3705,7 +3705,7 @@ S [1089] first start;
            then assign issued_battery_backup := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bbu`):  no theorem.  As a theorem
@@ -3720,7 +3720,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for np: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1116] << (no_power@now and (exists v~Item that
+P [1118] << (no_power@now and (exists v~Item that
                                  v in I[[no_power::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -3932,13 +3932,13 @@ P [1116] << (no_power@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1120] first start;
+S [1122] first start;
          then accept AadlEvent via no_power {
            @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
            @Assert{k=AssertKind::post; f="<< no_power@now >>";} }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::np`):  no theorem.  As a theorem
@@ -3953,7 +3953,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for uso: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1129] << (upstream_occlusion@now and (exists v~Item that
+P [1131] << (upstream_occlusion@now and (exists v~Item that
                                            v in
                                              I[[upstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -4166,7 +4166,7 @@ P [1129] << (upstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1133] first start;
+S [1135] first start;
          then accept AadlEvent via upstream_occlusion {
            @Assert{k=AssertKind::post; f="<< upstream_occlusion@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4187,7 +4187,7 @@ S [1133] first start;
              "AlarmType::upstream_occlusion >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::uso`):  no theorem.  As a theorem
@@ -4202,7 +4202,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for dso: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1157] << (downstream_occlusion@now and (exists v~Item that
+P [1159] << (downstream_occlusion@now and (exists v~Item that
                                              v in
                                            I[[downstream_occlusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -4415,7 +4415,7 @@ P [1157] << (downstream_occlusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1161] first start;
+S [1163] first start;
          then accept AadlEvent via downstream_occlusion {
            @Assert{k=AssertKind::post; f="<< downstream_occlusion@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4436,7 +4436,7 @@ S [1161] first start;
              "AlarmType::downstream_occlusion >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::dso`):  no theorem.  As a theorem
@@ -4451,7 +4451,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bub: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1185] << (bubble@now and (exists v~Item that
+P [1187] << (bubble@now and (exists v~Item that
                                v in I[[bubble::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4663,7 +4663,7 @@ P [1185] << (bubble@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1189] first start;
+S [1191] first start;
          then accept AadlEvent via bubble {
            @Assert{k=AssertKind::post; f="<< bubble@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -4684,7 +4684,7 @@ S [1189] first start;
              "AlarmType::Air_In_Line >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bub`):  no theorem.  As a theorem
@@ -4699,7 +4699,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for door: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1213] << (door_opened@now and (exists v~Item that
+P [1215] << (door_opened@now and (exists v~Item that
                                     v in I[[door_opened::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -4911,7 +4911,7 @@ P [1213] << (door_opened@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1217] first start;
+S [1219] first start;
          then accept AadlEvent via door_opened {
            @Assert{k=AssertKind::post; f="<< door_opened@now >>";} }
          then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off {
@@ -4932,7 +4932,7 @@ S [1217] first start;
            then send log_fault.itm via log_fault;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::door`):  no theorem.  As a theorem
@@ -4947,7 +4947,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for ass: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1241] << (alert_stop_start@now and (exists v~Item that
+P [1243] << (alert_stop_start@now and (exists v~Item that
                                          v in I[[alert_stop_start::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -5159,7 +5159,7 @@ P [1241] << (alert_stop_start@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1245] first start;
+S [1247] first start;
          then accept AadlEvent via alert_stop_start {
            @Assert{k=AssertKind::post; f="<< alert_stop_start@now >>";} }
          then send new AadlEvent() via stop_pumping_completely {
@@ -5180,7 +5180,7 @@ S [1245] first start;
              "AlarmType::Alert_Stop_Start >>";} }
          then send log_fault.itm via log_fault;
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::ass`):  no theorem.  As a theorem
@@ -5195,7 +5195,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for lp: normal-[x]->normal{A
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1269] << (long_pause@now and (exists v~Item that
+P [1271] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -5407,7 +5407,7 @@ P [1269] << (long_pause@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1273] first start;
+S [1275] first start;
          then accept AadlEvent via long_pause {
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then assign currentWarning := iPCA_Types::WarningType::Long_Pause {
@@ -5428,7 +5428,7 @@ S [1273] first start;
            @Assert{k=AssertKind::post; f="<< I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>";} }
          then if pumping_mode.itm.value != iPCA_Types::PumpingMode::Off { send new AadlEvent() via pump_at_KVO_rate; }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::lp`):  no theorem.  As a theorem
@@ -5443,7 +5443,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for baso: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1297] << (basal_overinfusion@now and (exists v~Item that
+P [1299] << (basal_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[basal_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5656,7 +5656,7 @@ P [1297] << (basal_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1301] first start;
+S [1303] first start;
          then accept AadlEvent via basal_overinfusion {
            @Assert{k=AssertKind::post; f="<< basal_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -5682,7 +5682,7 @@ S [1301] first start;
            then assign issued_basal_over := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::baso`):  no theorem.  As a theorem
@@ -5697,7 +5697,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolo: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1330] << (bolus_overinfusion@now and (exists v~Item that
+P [1332] << (bolus_overinfusion@now and (exists v~Item that
                                            v in
                                              I[[bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -5910,7 +5910,7 @@ P [1330] << (bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1334] first start;
+S [1336] first start;
          then accept AadlEvent via bolus_overinfusion {
            @Assert{k=AssertKind::post; f="<< bolus_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -5936,7 +5936,7 @@ S [1334] first start;
            then assign issued_bolus_over := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bolo`):  no theorem.  As a theorem
@@ -5951,7 +5951,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbo: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
+P [1365] << (square_bolus_overinfusion@now and (exists v~Item that
                                                   v in
                                       I[[square_bolus_overinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -6164,7 +6164,7 @@ P [1363] << (square_bolus_overinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1367] first start;
+S [1369] first start;
          then accept AadlEvent via square_bolus_overinfusion {
            @Assert{k=AssertKind::post; f="<< square_bolus_overinfusion@now >>";} }
          then send new AadlEvent() via pump_at_KVO_rate {
@@ -6190,7 +6190,7 @@ S [1367] first start;
            then assign issued_square_bolus_over := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sbo`):  no theorem.  As a theorem
@@ -6205,7 +6205,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for basu: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1396] << (basal_underinfusion@now and (exists v~Item that
+P [1398] << (basal_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[basal_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -6418,7 +6418,7 @@ P [1396] << (basal_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1400] first start;
+S [1402] first start;
          then accept AadlEvent via basal_underinfusion {
            @Assert{k=AssertKind::post; f="<< basal_underinfusion@now >>";} }
          then if not issued_basal_under {
@@ -6442,7 +6442,7 @@ S [1400] first start;
            then assign issued_basal_under := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::basu`):  no theorem.  As a theorem
@@ -6457,7 +6457,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for bolu: normal-[x]->normal
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1427] << (bolus_underinfusion@now and (exists v~Item that
+P [1429] << (bolus_underinfusion@now and (exists v~Item that
                                             v in
                                             I[[bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -6670,7 +6670,7 @@ P [1427] << (bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1431] first start;
+S [1433] first start;
          then accept AadlEvent via bolus_underinfusion {
            @Assert{k=AssertKind::post; f="<< bolus_underinfusion@now >>";} }
          then if not issued_bolus_under {
@@ -6694,7 +6694,7 @@ S [1431] first start;
            then assign issued_bolus_under := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::bolu`):  no theorem.  As a theorem
@@ -6709,7 +6709,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(normal)>> for sbu: normal-[x]->normal{
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
+P [1460] << (square_bolus_underinfusion@now and (exists v~Item that
                   v in I[[square_bolus_underinfusion::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -6921,7 +6921,7 @@ P [1458] << (square_bolus_underinfusion@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1462] first start;
+S [1464] first start;
          then accept AadlEvent via square_bolus_underinfusion {
            @Assert{k=AssertKind::post; f="<< square_bolus_underinfusion@now >>";} }
          then if not issued_square_bolus_under {
@@ -6945,7 +6945,7 @@ S [1462] first start;
            then assign issued_square_bolus_under := true;
          }
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::sbu`):  no theorem.  As a theorem
@@ -6960,7 +6960,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for reset: normal-[x]->cle
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1489] << (cp_reset_alarm@now and (exists v~Item that
+P [1491] << (cp_reset_alarm@now and (exists v~Item that
                                        v in I[[cp_reset_alarm::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -7172,10 +7172,10 @@ P [1489] << (cp_reset_alarm@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1493] first start;
+S [1495] first start;
          then accept AadlEvent via cp_reset_alarm;
          then done;
-Q [677] << true >>
+Q [679] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::reset`):  no theorem.  As a theorem
@@ -7190,7 +7190,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(clearing)>> for stop: normal-[x]->clea
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1499] << (stop_button_pressed@now and (exists v~Item that
+P [1501] << (stop_button_pressed@now and (exists v~Item that
                                             v in
                                             I[[stop_button_pressed::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
@@ -7403,10 +7403,10 @@ P [1499] << (stop_button_pressed@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1503] first start;
+S [1505] first start;
          then accept AadlEvent via stop_button_pressed;
          then done;
-Q [677] << true >>
+Q [679] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::stop`):  no theorem.  As a theorem
@@ -7421,8 +7421,8 @@ Alarm_Thread.i: <<M(clearing) and x>> A <<M(normal)>> for clear: clearing-[x]->n
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1509] << true >>
-S [1512] first start;
+P [1511] << true >>
+S [1514] first start;
          then assign currentAlarm := iPCA_Types::AlarmType::No_Alarm {
            @Assert{k=AssertKind::post; f="<< I[[Alarm_Thread::currentAlarm,now]] = "+
              "AlarmType::No_Alarm >>";} }
@@ -7475,7 +7475,7 @@ S [1512] first start;
              "false >>";} }
          then assign issued_square_bolus_under := false;
          then done;
-Q [676] << true >>
+Q [678] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::clear`):  no theorem.  As a theorem
@@ -7490,7 +7490,7 @@ Alarm_Thread.i: <<M(normal) and x>> A <<M(done_)>> for quit_normal: normal-[x]->
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [1568] << (quit@now and (exists v~Item that
+P [1570] << (quit@now and (exists v~Item that
                              v in I[[quit::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(normal) ., now are
                    not ((max_dose_warning@u and (exists v~Item that
@@ -7702,11 +7702,11 @@ P [1568] << (quit@now and (exists v~Item that
                                                                                                    v in
                                                            I[[quit::incomingBuffer::elements,u]]))))
                                                                                                   >>
-S [1572] first start;
+S [1574] first start;
          then accept AadlEvent via quit {
            @Assert{k=AssertKind::post; f="<< quit@now >>";} }
          then done;
-Q [678] << true >>
+Q [680] << true >>
 ```
 
 Reduced in `AT_1` (its obligations derived from `Alarm_Thread.i::quit_normal`):  no theorem.  As a theorem

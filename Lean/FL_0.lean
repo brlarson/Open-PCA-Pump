@@ -17,28 +17,51 @@ changed is kept in a comment after `sorry`.  Anything else added here is not kep
 
 namespace FL_0.Failure_LED.i
 
-/-! ### Failure_LED.i::led1
+/-! ### Failure_LED.i::led0
 
-Failure_LED.i: <<M(run) and x>> A <<M(run)>> for led1: run-[x]->run{A}
+Failure_LED.i: <<M(powerOn) and x>> A <<M(run)>> for led0: powerOn-[x]->run{A}
 
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [139] << (illuminate@now and (exists v~Item that
-                                  v in I[[illuminate::incomingBuffer::elements,now]]))
+P [130] << seconds(now) = 0 >>
+S [142] first start;
+        then assign light.itm.value := false {
+          @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = false >>";} }
+        then send light.itm via light;
+        then done;
+Q [132] << I[[light::itm::value,now]] = false >>
+```
+
+Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led0`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `FL_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Failure_LED.i::led1
+
+Failure_LED.i: <<M(run) and x>> A <<M(lit)>> for led1: run-[x]->lit{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [132] << (I[[light::itm::value,now]] = false)
+           and (illuminate@now and (exists v~Item that
+                                      v in I[[illuminate::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
                                             v in I[[illuminate::incomingBuffer::elements,u]]))
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [143] first start;
-        then assign light.itm.value := illuminate.itm.value {  // BLESS light!(true)
-          @Assert{k=AssertKind::post; f="<< (I[[light::itm::value,now]] = true implies "+
-            "HW_FAILED()) and (HW_FAILED() implies I[[light::itm::value,now]] = true) >>";} }
+S [154] first start;
+        then accept AadlEvent via illuminate {
+          @Assert{k=AssertKind::post; f="<< HW_FAILED() >>";} }
+        then assign light.itm.value := true {  // BLESS light!(true)
+          @Assert{k=AssertKind::post; f="<< I[[light::itm::value,now]] = true and HW_FAILED() >>";} }
         then send light.itm via light;
         then done;
-Q [130] << true >>
+Q [135] << I[[light::itm::value,now]] = true and HW_FAILED() >>
 ```
 
 Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led1`):  no theorem.  As a theorem
@@ -53,22 +76,48 @@ Failure_LED.i: <<M(run) and x>> A <<M(done_)>> for led2: run-[x]->done_{A}
 The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
 
 ```
-P [152] << (stop@now and (exists v~Item that
-                            v in I[[stop::incomingBuffer::elements,now]]))
+P [132] << (I[[light::itm::value,now]] = false)
+           and (stop@now and (exists v~Item that
+                                v in I[[stop::incomingBuffer::elements,now]]))
            and (forall u~Instant in birth(run) ., now are
                   not ((illuminate@u and (exists v~Item that
                                             v in I[[illuminate::incomingBuffer::elements,u]]))
                                                 or (stop@u and (exists v~Item that
                                                       v in I[[stop::incomingBuffer::elements,u]]))))
                                                           >>
-S [156] first start;
+S [168] first start;
         then accept AadlEvent via stop {
           @Assert{k=AssertKind::post; f="<< stop@now >>";} }
         then done;
-Q [131] << true >>
+Q [137] << true >>
 ```
 
 Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led2`):  no theorem.  As a theorem
+it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
+effect by its action's rules from `FL_1`'s obligations, as a proof of the part puts together
+(`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/
+
+/-! ### Failure_LED.i::led3
+
+Failure_LED.i: <<M(lit) and x>> A <<M(done_)>> for led3: lit-[x]->done_{A}
+
+The Hoare triple `Triple(P, effect, Q)`, unfolded:  `P` at the effect's start implies `Q` when it is done.  It holds only with the semantics of the action (below):  reducing it by the action's rule (`Sequence`, `Send`, `Assignment`, ...) derives the next generation's obligations.
+
+```
+P [135] << (I[[light::itm::value,now]] = true and HW_FAILED())
+           and (stop@now and (exists v~Item that
+                                v in I[[stop::incomingBuffer::elements,now]]))
+           and (forall u~Instant in birth(lit) ., now are
+                  not (stop@u and (exists v~Item that
+                                     v in I[[stop::incomingBuffer::elements,u]]))) >>
+S [179] first start;
+        then accept AadlEvent via stop {
+          @Assert{k=AssertKind::post; f="<< stop@now >>";} }
+        then done;
+Q [137] << true >>
+```
+
+Reduced in `FL_1` (its obligations derived from `Failure_LED.i::led3`):  no theorem.  As a theorem
 it would be false, `holds` closing over `effect`, any occurrence; it holds of the transition's
 effect by its action's rules from `FL_1`'s obligations, as a proof of the part puts together
 (`reduce_succession`, `reduce_if_then_else`, `reduce_assignment`, ...). -/

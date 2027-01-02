@@ -4324,7 +4324,7 @@ Q [79] << mo_t_c = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
 -- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_not_too_soon
 --   to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_not_too_soon
 Theorem PCA_Function.i::o_g_9
-P [2428] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -4357,7 +4357,7 @@ Q [89] << PATIENT_REQUEST_NOT_TOO_SOON(now) >>
 -- operation_subsystem.operation_process.operation_threads.patient_bolus_checker.patient_request_too_soon
 --   to gui_subsystem.control_panel.ui_process.ui_thread.patient_request_too_soon
 Theorem PCA_Function.i::o_g_10
-P [2437] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2438] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -4817,10 +4817,6 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                            implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true)
           and (0 <= I[[drug_library::dc,now]])
           and (0 <= I[[drug_library::k,now]])
-          and (load_drug_library@now implies (I[[load_drug_library::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
-          and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (not (exists j~Nat that
                       j < ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
@@ -4922,8 +4918,6 @@ P [1926] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -5025,7 +5019,7 @@ Q [472] << I[[iPCA_Assertions::MAX_DOSE_INFUSED,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to
 --   safety_subsystem.alarm_process.alarm_thr.bolus_withheld
 Theorem PCA_Function.i::o_s_11
-P [2433] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2434] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -5059,7 +5053,7 @@ Q [591] << (realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) +
 --   operation_subsystem.operation_process.operation_threads.patient_bolus_checker.bolus_withheld to
 --   safety_subsystem.error_detect.to_operation.bolus_withheld
 Theorem PCA_Function.i::o_s_12
-P [2433] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2434] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -5446,7 +5440,7 @@ Q [663] << o_s = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Safe
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to
 --   safety_subsystem.alarm_process.alarm_thr.long_pause
 Theorem PCA_Function.i::o_s_34
-P [2615] << (TimedOut({authentication_pass},180.0,now)
+P [2616] << (TimedOut({authentication_pass},180.0,now)
                 implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
@@ -5472,7 +5466,7 @@ Q [602] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.bolus_authorizer.long_pause to
 --   safety_subsystem.error_detect.to_operation.long_pause
 Theorem PCA_Function.i::o_s_35
-P [2615] << (TimedOut({authentication_pass},180.0,now)
+P [2616] << (TimedOut({authentication_pass},180.0,now)
                 implies I[[iPCA_Assertions::LONG_PAUSE,now]] = true)
             and (I[[pumping_mode::itm::value,now]] =
                 (if (I[[Rate_Controller::la,now]] = LastAction::SafetyStopPump
@@ -5530,7 +5524,7 @@ Q [671] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to
 --   safety_subsystem.alarm_process.alarm_thr.low_res
 Theorem PCA_Function.i::o_s_38
-P [2849] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5552,7 +5546,7 @@ Q [487] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.low_reservoir to
 --   safety_subsystem.error_detect.to_operation.low_reservoir
 Theorem PCA_Function.i::o_s_39
-P [2849] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5574,7 +5568,7 @@ Q [674] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to
 --   safety_subsystem.alarm_process.alarm_thr.empty_res
 Theorem PCA_Function.i::o_s_40
-P [2853] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5596,7 +5590,7 @@ Q [483] << I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true >>
 --   operation_subsystem.operation_process.operation_threads.reservoir_tracker.empty_reservoir to
 --   safety_subsystem.error_detect.to_operation.empty_reservoir
 Theorem PCA_Function.i::o_s_41
-P [2853] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -5738,7 +5732,7 @@ Q [188] << o_sa = (if (I[[iPCA_Assertions::LAST_ACTION_A,now]] = LastAction::Saf
 Theorem PCA_Function.i::o_sa_5
 P [148] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 S [127] ->
-Q [2423] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
+Q [2424] << I[[iPCA_Assertions::PATIENT_BUTTON_REQUEST,now]] = true >>
 
 -- PCA_Function.i: <<M(sensors_actuators.from_operation.scan_done)>> ->
 --   <<M(operation_subsystem.to_peripherals.scan_done)>> for connection o_sa_6:
@@ -5761,7 +5755,7 @@ Theorem PCA_Function.i::o_sa_7_value
 Values: o_sa
 P [209] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 S [127] ->
-Q [2844] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
+Q [2845] << o_sa = realOf(I[[iPCA_Assertions::UPSTREAM_FLOW_RATE,now]]) >>
 
 -- PCA_Function.i: <<M(safety_subsystem.alarm_process.alarm_thr.alarm)>> ->
 --   <<M(operation_subsystem.operation_process.operation_threads.rate_controller.alarm)>> for
@@ -6818,8 +6812,6 @@ P [1890] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -6848,10 +6840,6 @@ P [89] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                            implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true)
           and (0 <= I[[drug_library::dc,now]])
           and (0 <= I[[drug_library::k,now]])
-          and (load_drug_library@now implies (I[[load_drug_library::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
-          and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (I[[tdr::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 S [518] ->
@@ -6877,10 +6865,6 @@ P [95] << ((I[[drug_library::dl,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]])
                            implies I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true)
           and (0 <= I[[drug_library::dc,now]])
           and (0 <= I[[drug_library::k,now]])
-          and (load_drug_library@now implies (I[[load_drug_library::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_LIBRARY,now]]))
-          and (get_drug_record@now implies (I[[get_drug_record::itm::value,now]] =
-              I[[iPCA_Assertions::DRUG_CODE,now]]))
           and (I[[iPCA_Properties::Drug_Library_Size,now]] = 500)
           and (not (exists j~Nat that
                       j < ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]])))
@@ -6965,7 +6949,7 @@ Q [423] << (I[[iPCA_Assertions::RxOKAY,now]] = true) >>
 --   patient_bolus_checker.patient_request_not_too_soon to
 --   rate_controller.patient_request_not_too_soon
 Theorem Operation_Thread_Group.i::rcprnts
-P [2428] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
+P [2429] << (I[[patient_bolus_checker::last_patient_bolus,now]] =
                 I[[iPCA_Assertions::LAST_PATIENT_BOLUS,now]])
             and (patient_button_request@now implies
                 I[[patient_bolus_checker::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
@@ -7049,7 +7033,7 @@ P [416] << (I[[rate_controller::la,now]] = I[[iPCA_Assertions::LAST_ACTION_A,now
                (I[[rate_controller::la,now]] = LastAction::StartPriming) then PumpingMode::Priming
                else PumpingMode::Basal)) >>
 S [905] ->
-Q [2602] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
+Q [2603] << bapm = (if (I[[rate_controller::la,now]] = LastAction::SafetyStopPump
                 or I[[rate_controller::la,now]] = LastAction::StopButton
                 or I[[rate_controller::la,now]] = LastAction::EndPriming) then PumpingMode::Off
                 else if (I[[rate_controller::la,now]] = LastAction::KVOcommand
@@ -7075,7 +7059,7 @@ P [95] << (TimedOut({begin_priming},6.0,now) implies I[[iPCA_Assertions::PRIME_F
           and (empty_reservoir@now implies (I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true))
           and (I[[iPCA_Assertions::LONG_PAUSE,now]] = true) >>
 S [920] ->
-Q [3093] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
+Q [3094] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 
 -- Operation_Thread_Group.i: <<M(boss.long_pause)>> -> <<M(prescription_checker.long_pause)>> for
 --   connection pclp: boss.long_pause to prescription_checker.long_pause
@@ -7088,7 +7072,7 @@ Q [3093] << I[[iPCA_Assertions::LONG_PAUSE,now]] = true >>
 -- Operation_Thread_Group.i: <<M(reservoir_tracker.low_reservoir)>> -> <<M(boss.low_reservoir)>> for
 --   connection blr: reservoir_tracker.low_reservoir to boss.low_reservoir
 Theorem Operation_Thread_Group.i::blr
-P [2849] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2850] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -7107,7 +7091,7 @@ Q [108] << I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true >>
 -- Operation_Thread_Group.i: <<M(reservoir_tracker.empty_reservoir)>> -> <<M(boss.empty_reservoir)>>
 --   for connection ber: reservoir_tracker.empty_reservoir to boss.empty_reservoir
 Theorem Operation_Thread_Group.i::ber
-P [2853] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
+P [2854] << ((I[[iPCA_Assertions::LOW_RESERVOIR,now]] = true)
                 iff (realOf(I[[reservoir_tracker::volume,now]]) <
                 realOf(I[[iPCA_Properties::Low_Reservoir_Volume,now]])))
             and ((I[[iPCA_Assertions::EMPTY_RESERVOIR,now]] = true)
@@ -7368,8 +7352,6 @@ P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7473,8 +7455,6 @@ P [1866] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7578,8 +7558,6 @@ P [1861] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7683,8 +7661,6 @@ P [1871] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7787,8 +7763,6 @@ P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7892,8 +7866,6 @@ P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -7999,8 +7971,6 @@ P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -8012,7 +7982,7 @@ P [1876] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]])) >>
 S [979] ->
-Q [2404] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
+Q [2405] << mtbb = realOf(I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.vtbi)>> -> <<M(patient_bolus_checker.vtbi)>>
 --   for connection pvt: prescription_checker.vtbi to patient_bolus_checker.vtbi
@@ -8103,8 +8073,6 @@ P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -8116,7 +8084,7 @@ P [1856] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]])) >>
 S [981] ->
-Q [2409] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
+Q [2410] << pvt = realOf(I[[iPCA_Assertions::PRESCRIBED_VTBI,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.max_drug_per_hour)>> ->
 --   <<M(patient_bolus_checker.max_drug_per_hour)>> for connection pmd:
@@ -8208,8 +8176,6 @@ P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =
@@ -8221,7 +8187,7 @@ P [1882] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
             and (I[[prescription::itm::value,now]] = I[[iPCA_Assertions::PATIENT_PRESCRIPTION,now]])
             and (pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]])) >>
 S [983] ->
-Q [2414] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
+Q [2415] << pmd = realOf(I[[iPCA_Assertions::MAX_DRUG_PER_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(max_drug_watcher.drug_in_last_hour)>> ->
 --   <<M(patient_bolus_checker.drug_in_last_hour)>> for connection dlh:
@@ -8278,7 +8244,7 @@ P [36] << (realOf(I[[infusion_flow_rate::itm::value,now]]) =
           and (I[[iPCA_Properties::Samples_Per_Hour,now]] = 3600)
           and (dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]])) >>
 S [986] ->
-Q [2419] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
+Q [2420] << dlh = realOf(I[[iPCA_Assertions::DRUG_IN_LAST_HOUR,now]]) >>
 
 -- Operation_Thread_Group.i: <<M(prescription_checker.prescription_okay)>> ->
 --   <<M(boss.prescription_okay)>> for connection rxok: prescription_checker.prescription_okay to
@@ -8364,8 +8330,6 @@ P [1851] << ((not (realOf(I[[prescription_checker::myRx::vtbi,now]]) >=
                 and I[[iPCA_Assertions::MINIMUM_TIME_BETWEEN_BOLUS,now]] =
                 I[[prescription_checker::myRx::minimum_time_between_bolus,now]])
             and (I[[prescription::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]])
-            and (the_drug_record@now implies (I[[the_drug_record::itm::value::code,now]] =
-                I[[iPCA_Assertions::DRUG_CODE,now]]))
             and (drug_not_in_library@now implies ((not (exists j~Nat that
                   j < (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                       and I[[iPCA_Assertions::DRUG_LIBRARY::records::code,now]]#(j + 1) =

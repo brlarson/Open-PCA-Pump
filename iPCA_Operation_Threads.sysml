@@ -1991,7 +1991,8 @@ package iPCA_Operation_Threads {
         do action {
           first start;
           then accept AadlEvent via the_drug_record {
-            @Assert{k=AssertKind::post; f="<< the_drug_record@now >>";} }
+            @Assert{k=AssertKind::post; f="<< the_drug_record@now and "+
+              "I[[the_drug_record::itm::value::code,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
           then assign myDrugRecord := the_drug_record.itm.value {
             @Assert{k=AssertKind::post; f="<< DRUG_RECORD_HAS_CODE() >>";} }
           then done;

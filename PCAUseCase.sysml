@@ -117,29 +117,31 @@ package PCAUseCase {
   private import iPCA_Types::AlarmInactivation;
   private import iPCA_Types::PumpingMode;
   private import Domain::seconds;
+  private import Tangibility::Virtual;
 
-  // the events that stop or suspend a timer, at the pump (2026-12-30)
+  // the events that stop or suspend a timer, at the pump (2026-12-30);  each is news of something, not
+  // the thing, so it is Virtual (2027-01-02)
 
-  item def Wristband_Scanned { doc /* the scanner's scan_done, the wristband asked for */ }
-  item def Label_Scanned { doc /* the scanner's scan_done, the drug's label asked for */ }
-  item def Door_Closed { doc /* the reservoir door's door_closed */ }
-  item def Start_Pressed { doc /* the control panel's start_button_pressed */ }
-  item def Badge_Scanned { doc /* the scanner's scan_done, the badge asked for */ }
-  item def Soft_Limit_Answer {
+  item def Wristband_Scanned :> Virtual { doc /* the scanner's scan_done, the wristband asked for */ }
+  item def Label_Scanned :> Virtual { doc /* the scanner's scan_done, the drug's label asked for */ }
+  item def Door_Closed :> Virtual { doc /* the reservoir door's door_closed */ }
+  item def Start_Pressed :> Virtual { doc /* the control panel's start_button_pressed */ }
+  item def Badge_Scanned :> Virtual { doc /* the scanner's scan_done, the badge asked for */ }
+  item def Soft_Limit_Answer :> Virtual {
     doc /* the clinician's confirmation or rejection, at the pump, of a prescription over a soft limit
       * (UC1.9, EC2.4):  Prescription_Checker's confirm_soft_limit_exception or
       * reject_soft_limit_exception */
   }
 
-  item def Stop_Pressed { doc /* the control panel's stop_button_pressed */ }
-  item def Authentication_Passed { doc /* the security subsystem's authentication_pass */ }
-  item def Authentication_Failed { doc /* its authentication_fail */ }
-  item def Alarms_Reactivated {
+  item def Stop_Pressed :> Virtual { doc /* the control panel's stop_button_pressed */ }
+  item def Authentication_Passed :> Virtual { doc /* the security subsystem's authentication_pass */ }
+  item def Authentication_Failed :> Virtual { doc /* its authentication_fail */ }
+  item def Alarms_Reactivated :> Virtual {
     doc /* the clinician's choice, at the control panel or the clinician console, to hear alarms again */ }
-  item def Maximum_Dose_Reached { doc /* Max_Drug_Per_Hour_Watcher's at_max_drug_per_hour */ }
-  item def Patient_Bolus_Begun { doc /* a patient's bolus, UC2:  Patient_Bolus_Checker's
+  item def Maximum_Dose_Reached :> Virtual { doc /* Max_Drug_Per_Hour_Watcher's at_max_drug_per_hour */ }
+  item def Patient_Bolus_Begun :> Virtual { doc /* a patient's bolus, UC2:  Patient_Bolus_Checker's
     * patient_request_not_too_soon */ }
-  item def Patient_Bolus_Ended { doc /* it has been infused */ }
+  item def Patient_Bolus_Ended :> Virtual { doc /* it has been infused */ }
 
   abstract use case def Scenario_Use_Case {
     doc /* a use case whose decisions and conditions read, and whose steps set, the scenario

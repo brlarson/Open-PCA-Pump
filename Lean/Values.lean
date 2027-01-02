@@ -95,7 +95,6 @@ structure PCWiring (ep : PC.Env) (eg : SYS.Operation_Thread_Group_i.Env) : Prop 
   itm : eg.itm = ep.itm
   value : eg.value = ep.value
   DRUG_CODE : eg.DRUG_CODE = ep.DRUG_CODE
-  the_drug_record : eg.the_drug_record = ep.the_drug_record
   drug_not_in_library : eg.drug_not_in_library = ep.drug_not_in_library
   iPCA_Properties : eg.iPCA_Properties = ep.iPCA_Properties
   Drug_Library_Size : eg.Drug_Library_Size = ep.Drug_Library_Size
@@ -155,7 +154,7 @@ theorem pbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«patient_bolu
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -191,7 +190,7 @@ theorem sbr_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«square_bolus
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -227,7 +226,7 @@ theorem bar_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«basal_rate/V
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -263,7 +262,7 @@ theorem vtb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep 
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -299,7 +298,7 @@ theorem mdh_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -335,7 +334,7 @@ theorem pvt_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«vtbi/V» ep 
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -371,7 +370,7 @@ theorem pmd_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«max_drug_per
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢
@@ -407,7 +406,7 @@ theorem mtbb_value_source (w : PCWiring ep eg) {t : Time} (hV : PC.«oksoft.7/Q�
       w.square_bolus_rate_typical, w.PATIENT_BOLUS_RATE, w.patient_bolus_rate_feature,
       w.MAX_DRUG_PER_HOUR, w.max_drug_per_hour_feature, w.BASAL_RATE, w.PRESCRIBED_VTBI,
       w.MINIMUM_TIME_BETWEEN_BOLUS, w.minimum_time_between_bolus_feature, w.prescription, w.itm,
-      w.value, w.DRUG_CODE, w.the_drug_record, w.drug_not_in_library, w.iPCA_Properties,
+      w.value, w.DRUG_CODE, w.drug_not_in_library, w.iPCA_Properties,
       w.Drug_Library_Size, w.DRUG_LIBRARY, w.records, w.confirm_soft_limit_exception,
       w.reject_soft_limit_exception, w.PATIENT_PRESCRIPTION]
   simp only [PO.dsl_and] at hA ⊢

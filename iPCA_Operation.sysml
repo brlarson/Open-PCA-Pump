@@ -1295,7 +1295,7 @@ package iPCA_Operation {
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
               "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
               "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
-              "log_event@now >>";} }
+              "log_event@now and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";} }
           then assign an_event := log_event.itm.value {
             @Assert{k=AssertKind::pre; f="<< "+
               "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+

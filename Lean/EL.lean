@@ -37,7 +37,6 @@ attribute [local instance 10000] Classical.propDecidable
 /-- Event_Logger_Thread.i's features, as its obligations bind them, and its assumptions (VCgen's, every
 obligation's `A`), which hold at every instant. -/
 structure Env where
-  log_event : Occurrence
   pending : KerML.Root.Element
   Event_Logger_Thread : Occurrence
   EVENT_LOG : KerML.Root.Element
@@ -46,15 +45,16 @@ structure Env where
   overwritten : KerML.Root.Element
   event_count : KerML.Root.Element
   an_event : KerML.Root.Element
-  itm : KerML.Root.Element
-  value : KerML.Root.Element
-  NEW_EVENT_RECORD : KerML.Root.Element
   Event_Log_Size : KerML.Root.Element
   iPCA_Properties : Occurrence
   log : KerML.Root.Element
   get_event_log : Occurrence
+  log_event : Occurrence
   incomingBuffer : KerML.Root.Element
   elements : KerML.Root.Element
+  itm : KerML.Root.Element
+  value : KerML.Root.Element
+  NEW_EVENT_RECORD : KerML.Root.Element
   the_event_log : Occurrence
   assume : ∀ condNow : Time,
     Assert.DSLAnd.conj (Assert.DSLEq.eq (Get Event_Logger_Thread pending condNow) trueItem →
@@ -64,10 +64,8 @@ structure Env where
     : Set Item) (Get Event_Logger_Thread event_count condNow)) (Assert.DSLAnd.conj (Assert.DSLLe.le
     (0 : Set Item) (Get Event_Logger_Thread overwritten condNow)) (Assert.DSLAnd.conj
     (Assert.DSLOr.disj (Assert.DSLEq.eq (Get Event_Logger_Thread pending condNow) trueItem)
-    (Assert.DSLEq.eq (Get Event_Logger_Thread pending condNow) falseItem)) (Assert.DSLAnd.conj
-    (interpAt (Assert.DSLCond.toCond log_event) condNow → Assert.DSLEq.eq (GetIn log_event itm value
-    condNow) (Get iPCA_Assertions NEW_EVENT_RECORD condNow)) (Assert.DSLEq.eq (Get iPCA_Properties
-    Event_Log_Size condNow) (1500 : Set Item))))))
+    (Assert.DSLEq.eq (Get Event_Logger_Thread pending condNow) falseItem)) (Assert.DSLEq.eq (Get
+    iPCA_Properties Event_Log_Size condNow) (1500 : Set Item)))))
 
 /-! ## Its conditions, as `cond%` elaborates them -/
 
@@ -133,7 +131,18 @@ def «received/serban» (e : Env) : Condition := fun condNow =>
     Assert.DSLOr.disj (Assert.DSLLt.lt (Get e.Event_Logger_Thread e.event_count condNow) (1500 : Set
     Item)) (Assert.DSLEq.eq (Get e.Event_Logger_Thread e.event_count condNow) (1500 : Set Item))
 
-/-- `elt1.1/Q`:  << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now) and (ELT(valNat(I[[Even ... >> -/
+/-- `elt1.1/R`:  << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and (size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])) and (valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])) and log_event@now >> -/
+def «elt1.1/R» (e : Env) : Condition := fun condNow =>
+    Assert.DSLAnd.conj (∀ k ∈ Set.Icc (1 : ℕ) (valNat (Get e.Event_Logger_Thread e.event_count
+    condNow)), Assert.DSLEq.eq (seqIndex (GetSeq e.Event_Logger_Thread e.log condNow) k) (seqIndex
+    (GetSeqIn e.iPCA_Assertions e.EVENT_LOG e.records condNow) (valNat (Get e.Event_Logger_Thread
+    e.overwritten condNow) + k))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetSeq e.Event_Logger_Thread
+    e.log condNow).length (valNat (Get e.Event_Logger_Thread e.event_count condNow)))
+    (Assert.DSLAnd.conj (Assert.DSLLe.le (valNat (Get e.Event_Logger_Thread e.event_count condNow))
+    (valNat (Get e.iPCA_Properties e.Event_Log_Size condNow))) (interpAt (Assert.DSLCond.toCond
+    e.log_event) condNow)))
+
+/-- `elt1.1/Q`:  << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now and I[[log_event::itm::v ... >> -/
 def «elt1.1/Q» (e : Env) : Condition := fun condNow =>
     Assert.DSLAnd.conj (Assert.DSLAnd.conj (∀ k ∈ Set.Icc (1 : ℕ) (valNat (Get e.Event_Logger_Thread
     e.event_count condNow)), Assert.DSLEq.eq (seqIndex (GetSeq e.Event_Logger_Thread e.log condNow)
@@ -141,15 +150,21 @@ def «elt1.1/Q» (e : Env) : Condition := fun condNow =>
     e.Event_Logger_Thread e.overwritten condNow) + k))) (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetSeq
     e.Event_Logger_Thread e.log condNow).length (valNat (Get e.Event_Logger_Thread e.event_count
     condNow))) (Assert.DSLAnd.conj (Assert.DSLLe.le (valNat (Get e.Event_Logger_Thread e.event_count
-    condNow)) (valNat (Get e.iPCA_Properties e.Event_Log_Size condNow))) (interpAt
-    (Assert.DSLCond.toCond e.log_event) condNow)))) (Assert.DSLAnd.conj (∀ k ∈ Set.Icc (1 : ℕ)
-    (valNat (Get e.Event_Logger_Thread e.event_count condNow)), Assert.DSLEq.eq (seqIndex (GetSeq
-    e.Event_Logger_Thread e.log condNow) k) (seqIndex (GetSeqIn e.iPCA_Assertions e.EVENT_LOG
-    e.records condNow) (valNat (Get e.Event_Logger_Thread e.overwritten condNow) + k)))
+    condNow)) (valNat (Get e.iPCA_Properties e.Event_Log_Size condNow))) (Assert.DSLAnd.conj
+    (interpAt (Assert.DSLCond.toCond e.log_event) condNow) (Assert.DSLEq.eq (GetIn e.log_event e.itm
+    e.value condNow) (Get e.iPCA_Assertions e.NEW_EVENT_RECORD condNow)))))) (Assert.DSLAnd.conj (∀
+    k ∈ Set.Icc (1 : ℕ) (valNat (Get e.Event_Logger_Thread e.event_count condNow)), Assert.DSLEq.eq
+    (seqIndex (GetSeq e.Event_Logger_Thread e.log condNow) k) (seqIndex (GetSeqIn e.iPCA_Assertions
+    e.EVENT_LOG e.records condNow) (valNat (Get e.Event_Logger_Thread e.overwritten condNow) + k)))
     (Assert.DSLAnd.conj (Assert.DSLEq.eq (GetSeq e.Event_Logger_Thread e.log condNow).length (valNat
     (Get e.Event_Logger_Thread e.event_count condNow))) (Assert.DSLLe.le (valNat (Get
     e.Event_Logger_Thread e.event_count condNow)) (valNat (Get e.iPCA_Properties e.Event_Log_Size
     condNow)))))
+
+/-- `V_log_event`:  << I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >> -/
+def V_log_event (e : Env) : Condition := fun condNow =>
+    Assert.DSLEq.eq (GetIn e.log_event e.itm e.value condNow) (Get e.iPCA_Assertions
+    e.NEW_EVENT_RECORD condNow)
 
 /-- `elt1.2/Q`:  << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and I[[Event_Logger_Thread::an_event,now]]  ... >> -/
 def «elt1.2/Q» (e : Env) : Condition := fun condNow =>
@@ -379,7 +394,7 @@ def «the_event_log/M» (e : Env) : Condition := fun condNow =>
 
 /-- What a performance `a` of `elt1.1`:  `accept AadlEvent via log_event` does. -/
 def «sem:elt1.1» (e : Env) (a : Occurrence) : Prop :=
-  ((«elt1.1/Q» e) (birth a) → («elt1.1/Q» e) (effectiveEnd a))
+  ((«elt1.1/R» e) (birth a) → («elt1.1/R» e) (effectiveEnd a)) ∧ (V_log_event e) (effectiveEnd a)
 
 /-- What a performance `a` of `elt1.2`:  `assign an_event := log_event.itm.value` does. -/
 def «sem:elt1.2» (e : Env) (a : Occurrence) : Prop :=
@@ -392,7 +407,7 @@ def «sem:elt1.3» (e : Env) (a : Occurrence) : Prop :=
 /-- What a performance `a` of `elt1`:  `first start; then accept AadlEvent via log_event { @Assert{k=AssertKind::post; f` does. -/
 def «sem:elt1» (e : Env) (a : Occurrence) : Prop :=
   ∃ a1 a2 a3 : Occurrence,
-    CarryStart («elt1.1/Q» e) a a1 ∧ Carry («elt1.1/Q» e) a1 a2 ∧ Carry («elt1.2/Q» e) a2 a3 ∧ CarryDone (M_received e) a3 a ∧
+    CarryStart («elt1.1/R» e) a a1 ∧ Carry («elt1.1/Q» e) a1 a2 ∧ Carry («elt1.2/Q» e) a2 a3 ∧ CarryDone (M_received e) a3 a ∧
     «sem:elt1.1» e a1 ∧ «sem:elt1.2» e a2 ∧ «sem:elt1.3» e a3
 
 /-- What a performance `a` of `append.1`:  `assign log := (log, an_event)` does. -/
@@ -452,8 +467,8 @@ def «sem:elt2» (e : Env) (a : Occurrence) : Prop :=
 open EL_2.Event_Logger_Thread.i in
 section
 theorem «tri:elt1.1» (e : Env) (a : Occurrence) (h : «sem:elt1.1» e a) :
-    Triple («elt1.1/Q» e) a («elt1.1/Q» e) :=
-  reduce_accept h (fun _ h => h)
+    Triple («elt1.1/R» e) a («elt1.1/Q» e) :=
+  fun hp => («elt1.1.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) ⟨h.1 hp, h.2⟩)
 
 theorem «tri:elt1.2» (e : Env) (a : Occurrence) (h : «sem:elt1.2» e a) :
     Triple («elt1.1/Q» e) a («elt1.2/Q» e) :=
@@ -461,10 +476,10 @@ theorem «tri:elt1.2» (e : Env) (a : Occurrence) (h : «sem:elt1.2» e a) :
 
 theorem «tri:elt1.3» (e : Env) (a : Occurrence) (h : «sem:elt1.3» e a) :
     Triple («elt1.2/Q» e) a (M_received e) :=
-  reduce_assignment h (fun t h => («elt1.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («elt1.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:elt1» (e : Env) (a : Occurrence) (h : «sem:elt1» e a) :
-    Triple («elt1.1/Q» e) a (M_received e) :=
+    Triple («elt1.1/R» e) a (M_received e) :=
   by obtain ⟨a1, a2, a3, hst, hc1, hc2, hd, hs1, hs2, hs3⟩ := h
      exact reduce_succession (fun _ h => h) hst
        (span_step (span_step (span_one («tri:elt1.1» e a1 hs1)) hc1 («tri:elt1.2» e a2 hs2)) hc2 («tri:elt1.3» e a3 hs3))
@@ -472,15 +487,15 @@ theorem «tri:elt1» (e : Env) (a : Occurrence) (h : «sem:elt1» e a) :
 
 theorem «tri:append.1» (e : Env) (a : Occurrence) (h : «sem:append.1» e a) :
     Triple («append/P» e) a («append.1/Q» e) :=
-  reduce_assignment h (fun t h => («append.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («append.1.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:append.2» (e : Env) (a : Occurrence) (h : «sem:append.2» e a) :
     Triple («append.1/Q» e) a («append.2/Q» e) :=
-  reduce_assignment h (fun t h => («append.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («append.2.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:append.3» (e : Env) (a : Occurrence) (h : «sem:append.3» e a) :
     Triple («append.2/Q» e) a (M_powerOn e) :=
-  reduce_assignment h (fun t h => («append.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («append.3.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:append» (e : Env) (a : Occurrence) (h : «sem:append» e a) :
     Triple («append/P» e) a (M_powerOn e) :=
@@ -491,15 +506,15 @@ theorem «tri:append» (e : Env) (a : Occurrence) (h : «sem:append» e a) :
 
 theorem «tri:overwrite.1» (e : Env) (a : Occurrence) (h : «sem:overwrite.1» e a) :
     Triple («overwrite/P» e) a («overwrite.1/Q» e) :=
-  reduce_assignment h (fun t h => («overwrite.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («overwrite.1.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:overwrite.2» (e : Env) (a : Occurrence) (h : «sem:overwrite.2» e a) :
     Triple («overwrite.1/Q» e) a («overwrite.2/Q» e) :=
-  reduce_assignment h (fun t h => («overwrite.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («overwrite.2.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:overwrite.3» (e : Env) (a : Occurrence) (h : «sem:overwrite.3» e a) :
     Triple («overwrite.2/Q» e) a (M_powerOn e) :=
-  reduce_assignment h (fun t h => («overwrite.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («overwrite.3.1» _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:overwrite» (e : Env) (a : Occurrence) (h : «sem:overwrite» e a) :
     Triple («overwrite/P» e) a (M_powerOn e) :=
@@ -514,12 +529,12 @@ theorem «tri:elt2.1» (e : Env) (a : Occurrence) (h : «sem:elt2.1» e a) :
 
 theorem «tri:elt2.2» (e : Env) (a : Occurrence) (h : «sem:elt2.2» e a) :
     Triple («elt2.1/Q» e) a («elt2.2/Q» e) :=
-  reduce_assignment h (fun t h => («elt2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
+  reduce_assignment h (fun t h => («elt2.2.1» _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))
 
 theorem «tri:elt2.3» (e : Env) (a : Occurrence) (h : «sem:elt2.3» e a) :
     Triple («elt2.2/Q» e) a (M_powerOn e) :=
   (reduce_send_event_port (M := («elt2.2/Q» e)) h.1 h.2 (fun _ h => h)
-    (fun t h => («elt2.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
+    (fun t h => («elt2.3.2» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h))).1
 
 theorem «tri:elt2» (e : Env) (a : Occurrence) (h : «sem:elt2» e a) :
     Triple («elt2.1/Q» e) a (M_powerOn e) :=
@@ -533,7 +548,7 @@ sends, with the port's guaranty true when the send starts -/
 
 theorem «out:elt2.3@elt2.3» (e : Env) (a : Occurrence) (h : «sem:elt2.3» e a) (hP : («elt2.2/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.the_event_log (effectiveEnd snd) ∧ («the_event_log/M» e) (birth snd) :=
-  ⟨a, h.2, («elt2.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
+  ⟨a, h.2, («elt2.3.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume _) hP)⟩
 
 theorem «out:elt2.3@elt2» (e : Env) (a : Occurrence) (h : «sem:elt2» e a) (hP : («elt2.1/Q» e) (birth a)) :
     ∃ snd : Occurrence, Occurs e.the_event_log (effectiveEnd snd) ∧ («the_event_log/M» e) (birth snd) :=
@@ -596,7 +611,7 @@ def execution : State → Prop
 gives at the dispatch carried to `eff`'s start, and what each of `eff`'s actions does. -/
 def performs (e : Env) : Trans → Occurrence → Occurrence → Prop
   | .elt0, _, a => (M_powerOn e) (birth a) → (M_powerOn e) (effectiveEnd a)
-  | .elt1, _, a => ∃ eff : Occurrence, CarryTest («elt1.1/Q» e) a eff ∧
+  | .elt1, _, a => ∃ eff : Occurrence, CarryTest («elt1.1/R» e) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:elt1» e eff
   | .append, _, a => ∃ eff : Occurrence, CarryTest («append/P» e) a eff ∧
       effectiveEnd eff = effectiveEnd a ∧ «sem:append» e eff
@@ -626,10 +641,10 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     Triple ((machine e).pre τ o) a (assertion e (target τ)) := by
   cases τ
   · -- elt0:  powerOn -> run
-    exact triple_no_effect hp (fun t h => (elt0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
+    exact triple_no_effect hp (fun t h => (elt0 _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h.1))
   · -- elt1:  run -> received
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.elt1 o t → («elt1.1/Q» e) t := fun t h => («elt1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.elt1 o t → («elt1.1/R» e) t := fun t h => («elt1.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:elt1» e eff hs (hc (hpre _ hP))
   · -- append:  received -> run
     obtain ⟨eff, hc, he, hs⟩ := hp
@@ -641,7 +656,7 @@ theorem vc_transition (e : Env) (τ : Trans) (o a : Occurrence) (hp : performs e
     exact fun hP => he ▸ «tri:overwrite» e eff hs (hc (hpre _ hP))
   · -- elt2:  run -> run
     obtain ⟨eff, hc, he, hs⟩ := hp
-    have hpre : ∀ t, (machine e).pre Trans.elt2 o t → («elt2.1/Q» e) t := fun t h => («elt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+    have hpre : ∀ t, (machine e).pre Trans.elt2 o t → («elt2.1/Q» e) t := fun t h => («elt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
     exact fun hP => he ▸ «tri:elt2» e eff hs (hc (hpre _ hP))
 
 open EL_2.Event_Logger_Thread.i in
@@ -651,13 +666,13 @@ theorem vcs (e : Env) : VCs (machine e) where
   invariant s hs t hM := by
     cases s
     · exact hs.elim
-    · exact (run_invariant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · exact (run_invariant _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
     · exact hs.elim
   serban s hs t hM := by
     cases s
     · exact ⟨.elt0, rfl, fun _ => trivial⟩
     · exact hs.elim
-    · have h : («received/serban» e) t := (received_serban _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
+    · have h : («received/serban» e) t := (received_serban _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) hM)
       rcases h with h | h
       · exact ⟨.append, rfl, fun _ => h⟩
       · exact ⟨.overwrite, rfl, fun _ => h⟩
@@ -692,7 +707,7 @@ theorem «sends:elt2.3» (e : Env) {n : ℕ} (r : Run (machine e) n)
     ⟨by rw [r.source_step i hi]; exact (EL_correct e r hinit).assertion i hi, r.taken i hi⟩
   rw [hτ] at hp hP
   obtain ⟨eff, hc, he, hs⟩ := hp
-  have hpre : ∀ t, (machine e).pre Trans.elt2 (r.stateOcc i) t → («elt2.1/Q» e) t := fun t h => («elt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
+  have hpre : ∀ t, (machine e).pre Trans.elt2 (r.stateOcc i) t → («elt2.1/Q» e) t := fun t h => («elt2.1.1» _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (e.assume t) h)
   exact «out:elt2.3@elt2» e eff hs (hc (hpre _ hP))
 
 end EL

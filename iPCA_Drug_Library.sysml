@@ -203,7 +203,8 @@ package iPCA_Drug_Library {
           then accept AadlEvent via load_drug_library {
             @Assert{k=AssertKind::post; f="<< not (exists v~Item that "+
               "v in I[[Drug_Library_Thread::dl,now]]) and "+
-              "load_drug_library@now >>";} }
+              "load_drug_library@now and "+
+              "I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";} }
           then assign dl := load_drug_library.itm.value;
           then done;
         }
@@ -215,7 +216,8 @@ package iPCA_Drug_Library {
         do action {
           first start;
           then accept AadlEvent via load_drug_library {
-            @Assert{k=AssertKind::post; f="<< DLL() and load_drug_library@now >>";} }
+            @Assert{k=AssertKind::post; f="<< DLL() and load_drug_library@now and "+
+              "I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";} }
           then assign dl := load_drug_library.itm.value;
           then done;
         }
@@ -227,7 +229,8 @@ package iPCA_Drug_Library {
         do action {
           first start;
           then accept AadlEvent via get_drug_record {
-            @Assert{k=AssertKind::post; f="<< DLL() and get_drug_record@now >>";} }
+            @Assert{k=AssertKind::post; f="<< DLL() and get_drug_record@now and "+
+              "I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
           // read drug code from in port queue
           then assign dc := get_drug_record.itm.value {
             @Assert{k=AssertKind::pre; f="<< DLL() >>";}

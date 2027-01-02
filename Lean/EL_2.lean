@@ -31,13 +31,12 @@ P [1269] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
 S [1268] ->
 Q [1231] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) >>
 ``` -/
-theorem run_invariant : holds (cond% << run_invariant : log_event~Occurrence :
+theorem run_invariant : holds (cond% << run_invariant :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -65,13 +64,12 @@ S [1274] ->
 Q [1319] << (I[[Event_Logger_Thread::event_count,now]] < 1500)
             or (I[[Event_Logger_Thread::event_count,now]] = 1500) >>
 ``` -/
-theorem received_serban : holds (cond% << received_serban : log_event~Occurrence :
+theorem received_serban : holds (cond% << received_serban :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -83,7 +81,7 @@ theorem received_serban : holds (cond% << received_serban : log_event~Occurrence
     ((I[[Event_Logger_Thread::event_count,now]] < 1500) or (I[[Event_Logger_Thread::event_count,now]] = 1500))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
   -- event_count is an integer, at most 1500:  it is less, or 1500
-  obtain ⟨-, ⟨m, n, hm, hn, hmn⟩, -, -, -, hN⟩ := hA
+  obtain ⟨-, ⟨m, n, hm, hn, hmn⟩, -, -, hN⟩ := hA
   obtain ⟨-, -, hle, -⟩ := hP
   unfold IsInt at hm hn
   have hm0 : (0 : ℤ) = m := ofInt_injective hm
@@ -112,13 +110,12 @@ Q [1269] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
 ``` -/
-theorem elt0 : holds (cond% << elt0 : log_event~Occurrence :
+theorem elt0 : holds (cond% << elt0 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -134,7 +131,7 @@ theorem elt0 : holds (cond% << elt0 : log_event~Occurrence :
       and I[[Event_Logger_Thread::pending,now]] = false)) >>) := by
   po_tauto
 
-/-- Event_Logger_Thread.i: <<P>> -> <<Q>> for input on port log_event (Accept) in elt1.1
+/-- Event_Logger_Thread.i: <<P>> -> <<R>> for input on port log_event (Accept) in elt1.1
 
 `P implies Q` at every instant `now`.
 
@@ -157,16 +154,12 @@ P [1269] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                                                   I[[get_event_log::incomingBuffer::elements,u]]))))
                                                           >>
 S [1293] ->
-Q [1294] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])
-                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
-                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now)
-            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
-                and size(I[[Event_Logger_Thread::log,now]]) =
-                valNat(I[[Event_Logger_Thread::event_count,now]])
-                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
-                valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
+Q [1294] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+            and (valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]))
+            and log_event@now >>
 ``` -/
 theorem «elt1.1.1» : holds (cond% << elt1_1_1 : get_event_log,log_event,run~Occurrence :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
@@ -174,7 +167,6 @@ theorem «elt1.1.1» : holds (cond% << elt1_1_1 : get_event_log,log_event,run~Oc
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -187,11 +179,59 @@ theorem «elt1.1.1» : holds (cond% << elt1_1_1 : get_event_log,log_event,run~Oc
       and (exists v~Item that v in I[[log_event::incomingBuffer::elements,u]]))
       or (get_event_log@u and (exists v~Item that v in I[[get_event_log::incomingBuffer::elements,u]])))))
     implies
+    ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k) =
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and (size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]))
+      and (valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]))
+      and log_event@now)) >>) := by
+  po_tauto
+
+/-- Event_Logger_Thread.i: <<R and V(log_event)>> -> <<Q>> for input on port log_event (Accept) in elt1.1
+
+`P implies Q` at every instant `now`.
+
+```
+From: Event_Logger_Thread.i::elt1.1
+By: Accept
+P [1294] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and (size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and (valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])) and log_event@now)
+            and (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
+S [1293] ->
+Q [1294] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now
+                and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])
+            and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
+                and size(I[[Event_Logger_Thread::log,now]]) =
+                valNat(I[[Event_Logger_Thread::event_count,now]])
+                and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]])) >>
+``` -/
+theorem «elt1.1.2» : holds (cond% << elt1_1_2 : log_event~Occurrence :
+    (((I[[Event_Logger_Thread::pending,now]] = true implies
+      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
+      valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
+      and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
+      and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
+      and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
+    implies
+    ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
+      = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
+      and (size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]))
+      and (valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]))
+      and log_event@now) and (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
+    implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
       = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
       and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
       and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
-      and log_event@now) and ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
+      and log_event@now and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])
+      and ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
       I[[Event_Logger_Thread::log,now]]#(k) =
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
       and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
@@ -209,7 +249,8 @@ P [1294] << (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
-                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now)
+                valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and log_event@now
+                and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])
             and (ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and size(I[[Event_Logger_Thread::log,now]]) =
                 valNat(I[[Event_Logger_Thread::event_count,now]])
@@ -229,14 +270,14 @@ theorem «elt1.2.1» : holds (cond% << elt1_2_1 : log_event~Occurrence :
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
       = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
       and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
       and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]])
-      and log_event@now) and ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
+      and log_event@now and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]])
+      and ((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are
       I[[Event_Logger_Thread::log,now]]#(k) =
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) + k))
       and size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]])
@@ -270,13 +311,12 @@ Q [1310] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and true = true >>
 ``` -/
-theorem «elt1.3.1» : holds (cond% << elt1_3_1 : log_event~Occurrence :
+theorem «elt1.3.1» : holds (cond% << elt1_3_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -318,13 +358,12 @@ Q [1325] << (forall k~Nat in 1 .. (valNat(I[[Event_Logger_Thread::event_count,no
                    and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                    valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
 ``` -/
-theorem «append.1.1» : holds (cond% << append_1_1 : log_event~Occurrence :
+theorem «append.1.1» : holds (cond% << append_1_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -340,7 +379,7 @@ theorem «append.1.1» : holds (cond% << append_1_1 : log_event~Occurrence :
       and (size(I[[Event_Logger_Thread::log,now]]) + 1) = valNat(I[[Event_Logger_Thread::event_count,now]]) + 1
       and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  obtain ⟨hNext, ⟨m, n, hm, hn, hmn⟩, -, -, -, hN⟩ := hA
+  obtain ⟨hNext, ⟨m, n, hm, hn, hmn⟩, -, -, hN⟩ := hA
   obtain ⟨⟨hE, hs, hle, hp⟩, hG⟩ := hP
   unfold IsInt at hm hn
   have hm0 : (0 : ℤ) = m := ofInt_injective hm
@@ -376,13 +415,12 @@ Q [1330] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]) + 1)
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) + 1 <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and false = false >>
 ``` -/
-theorem «append.2.1» : holds (cond% << append_2_1 : log_event~Occurrence :
+theorem «append.2.1» : holds (cond% << append_2_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. (valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) are
@@ -423,13 +461,12 @@ Q [1336] << (forall k~Nat in 1 .. valNat((I[[Event_Logger_Thread::event_count,no
                    valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                    and I[[Event_Logger_Thread::pending,now]] = false >>
 ``` -/
-theorem «append.3.1» : holds (cond% << append_3_1 : log_event~Occurrence :
+theorem «append.3.1» : holds (cond% << append_3_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. (valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) are
@@ -481,13 +518,12 @@ Q [1351] << (forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now
                    and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                    valNat(I[[iPCA_Properties::Event_Log_Size,now]]) >>
 ``` -/
-theorem «overwrite.1.1» : holds (cond% << overwrite_1_1 : log_event~Occurrence :
+theorem «overwrite.1.1» : holds (cond% << overwrite_1_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -503,7 +539,7 @@ theorem «overwrite.1.1» : holds (cond% << overwrite_1_1 : log_event~Occurrence
       and ((size(I[[Event_Logger_Thread::log,now]]) - 1) + 1) = valNat(I[[Event_Logger_Thread::event_count,now]])
       and valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]))) >>) := by
   simp only [holds, id]; intros; rename_i hA hP
-  obtain ⟨hNext, -, -, -, -, hN⟩ := hA
+  obtain ⟨hNext, -, -, -, hN⟩ := hA
   obtain ⟨⟨hE, hs, hle, hp⟩, hG⟩ := hP
   have hc : _ = (1500 : ℕ) := (congrArg valNat hG).trans (valNat_ofInt 1500)
   have hs1 := (Nat.sub_add_cancel (le_of_le_of_eq (show 1 ≤ 1500 by norm_num) (hs.trans hc).symm)).trans hs
@@ -536,13 +572,12 @@ Q [1356] << ELT_NEXT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 and valNat(I[[Event_Logger_Thread::event_count,now]]) <=
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and false = false >>
 ``` -/
-theorem «overwrite.2.1» : holds (cond% << overwrite_2_1 : log_event~Occurrence :
+theorem «overwrite.2.1» : holds (cond% << overwrite_2_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -581,13 +616,12 @@ Q [1362] << (forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now
                    valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                    and I[[Event_Logger_Thread::pending,now]] = false >>
 ``` -/
-theorem «overwrite.3.1» : holds (cond% << overwrite_3_1 : log_event~Occurrence :
+theorem «overwrite.3.1» : holds (cond% << overwrite_3_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -655,7 +689,6 @@ theorem «elt2.1.1» : holds (cond% << elt2_1_1 : get_event_log,log_event,run~Oc
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -712,13 +745,12 @@ Q [1389] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                            + k)) >>
 ``` -/
-theorem «elt2.2.1» : holds (cond% << elt2_2_1 : get_event_log,log_event~Occurrence :
+theorem «elt2.2.1» : holds (cond% << elt2_2_1 : get_event_log~Occurrence :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -765,13 +797,12 @@ Q [1207] << forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]
      I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                   + k) >>
 ``` -/
-theorem «elt2.3.1» : holds (cond% << elt2_3_1 : log_event~Occurrence :
+theorem «elt2.3.1» : holds (cond% << elt2_3_1 :  :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     (((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)
@@ -814,13 +845,12 @@ Q [1398] << ELT(valNat(I[[Event_Logger_Thread::event_count,now]]))
                 valNat(I[[iPCA_Properties::Event_Log_Size,now]])
                 and I[[Event_Logger_Thread::pending,now]] = false >>
 ``` -/
-theorem «elt2.3.2» : holds (cond% << elt2_3_2 : log_event,the_event_log~Occurrence :
+theorem «elt2.3.2» : holds (cond% << elt2_3_2 : the_event_log~Occurrence :
     (((I[[Event_Logger_Thread::pending,now]] = true implies
       I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]]) +
       valNat(I[[Event_Logger_Thread::event_count,now]]) + 1) = I[[Event_Logger_Thread::an_event,now]]))
       and (0 <= I[[Event_Logger_Thread::event_count,now]]) and (0 <= I[[Event_Logger_Thread::overwritten,now]])
       and (I[[Event_Logger_Thread::pending,now]] = true or I[[Event_Logger_Thread::pending,now]] = false)
-      and (log_event@now implies (I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]))
       and (I[[iPCA_Properties::Event_Log_Size,now]] = 1500))
     implies
     ((((forall k~Nat in 1 .. valNat(I[[Event_Logger_Thread::event_count,now]]) are I[[Event_Logger_Thread::log,now]]#(k)

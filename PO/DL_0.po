@@ -19,6 +19,11 @@ EventPort Drug_Library_Thread.i::the_drug_record [89] << I[[the_drug_record::itm
                                                              = I[[iPCA_Assertions::DRUG_CODE,now]]
                                                              >>
 EventPort Drug_Library_Thread.i::no_drug_found [95] << NDF(DLS()) >>
+InPort Drug_Library_Thread.i::load_drug_library [79] << I[[load_drug_library::itm::value,now]] =
+                                                            I[[iPCA_Assertions::DRUG_LIBRARY,now]]
+                                                            >>
+InPort Drug_Library_Thread.i::get_drug_record [84] << I[[get_drug_record::itm::value,now]] =
+                                                          I[[iPCA_Assertions::DRUG_CODE,now]] >>
 Assume Drug_Library_Thread.i [146] << DLL() implies
                                           (forall j~Nat are
                                           I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
@@ -28,12 +33,6 @@ Assume Drug_Library_Thread.i [152] << NDF(DLS()) implies
                                           I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true >>
 Assume Drug_Library_Thread.i [159] << 0 <= I[[Drug_Library_Thread::dc,now]] >>
 Assume Drug_Library_Thread.i [161] << 0 <= I[[Drug_Library_Thread::k,now]] >>
-Assume Drug_Library_Thread.i [79] << load_drug_library@now
-                                         implies (I[[load_drug_library::itm::value,now]] =
-                                         I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
-Assume Drug_Library_Thread.i [84] << get_drug_record@now
-                                         implies (I[[get_drug_record::itm::value,now]] =
-                                         I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 Assume Drug_Library_Thread.i [105] << I[[iPCA_Properties::Drug_Library_Size,now]] = 500 >>
 
 -- Drug_Library_Thread.i: <<M(wait)>> -> <<I>> from invariant I when complete state wait has
@@ -81,7 +80,8 @@ S [202] first start;
         then accept AadlEvent via load_drug_library {
           @Assert{k=AssertKind::post; f="<< not (exists v~Item that "+
             "v in I[[Drug_Library_Thread::dl,now]]) and "+
-            "load_drug_library@now >>";} }
+            "load_drug_library@now and "+
+            "I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";} }
         then assign dl := load_drug_library.itm.value;
         then done;
 Q [189] << DLL() >>
@@ -99,9 +99,10 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [216] first start;
+S [217] first start;
         then accept AadlEvent via load_drug_library {
-          @Assert{k=AssertKind::post; f="<< DLL() and load_drug_library@now >>";} }
+          @Assert{k=AssertKind::post; f="<< DLL() and load_drug_library@now and "+
+            "I[[load_drug_library::itm::value,now]] = I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>";} }
         then assign dl := load_drug_library.itm.value;
         then done;
 Q [189] << DLL() >>
@@ -118,9 +119,10 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [228] first start;
+S [230] first start;
         then accept AadlEvent via get_drug_record {
-          @Assert{k=AssertKind::post; f="<< DLL() and get_drug_record@now >>";} }
+          @Assert{k=AssertKind::post; f="<< DLL() and get_drug_record@now and "+
+            "I[[get_drug_record::itm::value,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] >>";} }
         // read drug code from in port queue
         then assign dc := get_drug_record.itm.value {
           @Assert{k=AssertKind::pre; f="<< DLL() >>";}
@@ -176,7 +178,7 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [279] first start;
+S [282] first start;
         then accept AadlEvent via quit {
           @Assert{k=AssertKind::post; f="<< DLL() and quit@now >>";} }
         then done;
@@ -211,7 +213,7 @@ Q [190] << true >>
 [84] << get_drug_recordValue : := I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- V:  on Drug_Library_Thread.i::Drug_Library_Thread_States::dlt3::effect::body, bound
-[248] << V : := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
+[251] << V : := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
              valNat(I[[Drug_Library_Thread::k,now]]) >>
 
 -- DLS:  on iPCA_Assertions, for Drug_Library_Thread.i, value

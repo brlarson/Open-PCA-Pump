@@ -17,10 +17,10 @@ Occurrences Clinician_Reauthenticator.i : long_pause, do_scan, scan_done, authen
                                           authentication_pass, authentication_fail, display_message,
                                           powerOn, ready, timed_out, scanning, authenticating,
                                           refused
-EventPort Clinician_Reauthenticator.i::do_scan [3095]
-EventPort Clinician_Reauthenticator.i::authenticate_clinician [3097]
-EventPort Clinician_Reauthenticator.i::display_message [3100]
-Assume Clinician_Reauthenticator.i [3093] << long_pause@now
+EventPort Clinician_Reauthenticator.i::do_scan [3096]
+EventPort Clinician_Reauthenticator.i::authenticate_clinician [3098]
+EventPort Clinician_Reauthenticator.i::display_message [3101]
+Assume Clinician_Reauthenticator.i [3094] << long_pause@now
                                                  implies
                                                  (I[[iPCA_Assertions::LONG_PAUSE,now]] = true) >>
 
@@ -54,12 +54,12 @@ Assume Clinician_Reauthenticator.i [3093] << long_pause@now
 -- Clinician_Reauthenticator.i: <<M(ready) and x>> A <<M(timed_out)>> for pause:
 --   ready-[x]->timed_out{A}
 Theorem Clinician_Reauthenticator.i::pause
-P [3121] << (long_pause@now and (exists v~Item that
+P [3122] << (long_pause@now and (exists v~Item that
                                    v in I[[long_pause::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(ready) ., now are
                    not (long_pause@u and (exists v~Item that
                                             v in I[[long_pause::incomingBuffer::elements,u]]))) >>
-S [3125] first start;
+S [3126] first start;
          then accept AadlEvent via long_pause {
            @Assert{k=AssertKind::post; f="<< long_pause@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Inactivity_Timeout {
@@ -67,15 +67,15 @@ S [3125] first start;
              "Message::Inactivity_Timeout >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [3110] << true >>
+Q [3111] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(timed_out) and x>> A <<M(scanning)>> for ask:
 --   timed_out-[x]->scanning{A}
 Theorem Clinician_Reauthenticator.i::ask
-P [3136] << TimedOut({long_pause},3.0,now)
+P [3137] << TimedOut({long_pause},3.0,now)
             and (forall u~Instant in birth(timed_out) ., now are
                    not TimedOut({long_pause},3.0,u)) >>
-S [3140] first start;
+S [3141] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -84,33 +84,33 @@ S [3140] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3111] << true >>
+Q [3112] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(scanning) and x>> A <<M(authenticating)>> for scanned:
 --   scanning-[x]->authenticating{A}
 Theorem Clinician_Reauthenticator.i::scanned
-P [3152] << (scan_done@now and (exists v~Item that
+P [3153] << (scan_done@now and (exists v~Item that
                                   v in I[[scan_done::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3156] first start;
+S [3157] first start;
          then accept AadlEvent via scan_done {
            @Assert{k=AssertKind::post; f="<< scan_done@now >>";} }
          then send new AadlEvent() via authenticate_clinician;
          then done;
-Q [3112] << true >>
+Q [3113] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(scanning) and x>> A <<M(scanning)>> for check_scanner:
 --   scanning-[x]->scanning{A}
 Theorem Clinician_Reauthenticator.i::check_scanner
-P [3164] << TimedOut({do_scan},60.0,now)
+P [3165] << TimedOut({do_scan},60.0,now)
             and (forall u~Instant in birth(scanning) ., now are
                    not ((scan_done@u and (exists v~Item that
                                             v in I[[scan_done::incomingBuffer::elements,u]]))
                                                 or TimedOut({do_scan},60.0,u))) >>
-S [3168] first start;
+S [3169] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge_Or_Check_Scanner {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge_Or_Check_Scanner >>";} }
@@ -119,12 +119,12 @@ S [3168] first start;
              "Message::Scan_Badge_Or_Check_Scanner >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3111] << true >>
+Q [3112] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(authenticating)
 --   and x>> A <<M(ready)>> for pass: authenticating-[x]->ready{A}
 Theorem Clinician_Reauthenticator.i::pass
-P [3180] << (authentication_pass@now and (exists v~Item that
+P [3181] << (authentication_pass@now and (exists v~Item that
                                             v in
                                             I[[authentication_pass::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -133,15 +133,15 @@ P [3180] << (authentication_pass@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3184] first start;
+S [3185] first start;
          then accept AadlEvent via authentication_pass;
          then done;
-Q [3109] << true >>
+Q [3110] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(authenticating)
 --   and x>> A <<M(refused)>> for fail: authenticating-[x]->refused{A}
 Theorem Clinician_Reauthenticator.i::fail
-P [3190] << (authentication_fail@now and (exists v~Item that
+P [3191] << (authentication_fail@now and (exists v~Item that
                                             v in
                                             I[[authentication_fail::incomingBuffer::elements,now]]))
             and (forall u~Instant in birth(authenticating) ., now are
@@ -150,7 +150,7 @@ P [3190] << (authentication_fail@now and (exists v~Item that
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3194] first start;
+S [3195] first start;
          then accept AadlEvent via authentication_fail {
            @Assert{k=AssertKind::post; f="<< authentication_fail@now >>";} }
          then assign display_message.itm.value := iPCA_Types::Message::Clinician_Not_Authenticated {
@@ -158,15 +158,15 @@ S [3194] first start;
              "Message::Clinician_Not_Authenticated >>";} }
          then send display_message.itm via display_message;
          then done;
-Q [3113] << true >>
+Q [3114] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(refused) and x>> A <<M(scanning)>> for ask_again:
 --   refused-[x]->scanning{A}
 Theorem Clinician_Reauthenticator.i::ask_again
-P [3205] << TimedOut({authentication_fail},3.0,now)
+P [3206] << TimedOut({authentication_fail},3.0,now)
             and (forall u~Instant in birth(refused) ., now are
                    not TimedOut({authentication_fail},3.0,u)) >>
-S [3209] first start;
+S [3210] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -175,19 +175,19 @@ S [3209] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3111] << true >>
+Q [3112] << true >>
 
 -- Clinician_Reauthenticator.i: <<M(authenticating)
 --   and x>> A <<M(scanning)>> for no_answer: authenticating-[x]->scanning{A}
 Theorem Clinician_Reauthenticator.i::no_answer
-P [3221] << TimedOut({authenticate_clinician},180.0,now)
+P [3222] << TimedOut({authenticate_clinician},180.0,now)
             and (forall u~Instant in birth(authenticating) ., now are
                    not ((authentication_pass@u and (exists v~Item that
                          v in I[[authentication_pass::incomingBuffer::elements,u]]))
                              or (authentication_fail@u and (exists v~Item that
                                    v in I[[authentication_fail::incomingBuffer::elements,u]]))
                                        or TimedOut({authenticate_clinician},180.0,u))) >>
-S [3225] first start;
+S [3226] first start;
          then assign display_message.itm.value := iPCA_Types::Message::Scan_Badge {
            @Assert{k=AssertKind::post; f="<< I[[display_message::itm::value,now]] = "+
              "Message::Scan_Badge >>";} }
@@ -196,5 +196,5 @@ S [3225] first start;
              "Message::Scan_Badge >>";} }
          then send new AadlEvent() via do_scan;
          then done;
-Q [3111] << true >>
+Q [3112] << true >>
 

@@ -21,15 +21,13 @@ EventPort Event_Logger_Thread.i::the_event_log [1207] << forall k~Nat in 1 ..
                                                      I[[the_event_log::itm::value::records,now]]#(k)
                                                              = I[[iPCA_Assertions::EVENT_LOG::records,now]]#(valNat(I[[Event_Logger_Thread::overwritten,now]])
                                                              + k) >>
+InPort Event_Logger_Thread.i::log_event [1201] << I[[log_event::itm::value,now]] =
+                                                      I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>
 Assume Event_Logger_Thread.i [1226] << AXIOM_NEXT() >>
 Assume Event_Logger_Thread.i [1237] << 0 <= I[[Event_Logger_Thread::event_count,now]] >>
 Assume Event_Logger_Thread.i [1238] << 0 <= I[[Event_Logger_Thread::overwritten,now]] >>
 Assume Event_Logger_Thread.i [1240] << I[[Event_Logger_Thread::pending,now]] = true
                                            or I[[Event_Logger_Thread::pending,now]] = false >>
-Assume Event_Logger_Thread.i [1201] << log_event@now
-                                           implies
-                                           (I[[log_event::itm::value,now]] =
-                                           I[[iPCA_Assertions::NEW_EVENT_RECORD,now]]) >>
 Assume Event_Logger_Thread.i [107] << I[[iPCA_Properties::Event_Log_Size,now]] = 1500 >>
 
 -- Event_Logger_Thread.i: <<M(run)>> -> <<I>> from invariant I when complete state run has Assertion
@@ -100,7 +98,7 @@ S [1292] first start;
              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+
              "size(I[[Event_Logger_Thread::log,now]]) = valNat(I[[Event_Logger_Thread::event_count,now]]) and "+
              "valNat(I[[Event_Logger_Thread::event_count,now]]) <= valNat(I[[iPCA_Properties::Event_Log_Size,now]]) and "+
-             "log_event@now >>";} }
+             "log_event@now and I[[log_event::itm::value,now]] = I[[iPCA_Assertions::NEW_EVENT_RECORD,now]] >>";} }
          then assign an_event := log_event.itm.value {
            @Assert{k=AssertKind::pre; f="<< "+
              "ELT(valNat(I[[Event_Logger_Thread::event_count,now]])) and "+

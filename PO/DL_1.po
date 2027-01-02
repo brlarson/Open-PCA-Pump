@@ -6,6 +6,11 @@ EventPort Drug_Library_Thread.i::the_drug_record [89] << I[[the_drug_record::itm
                                                              = I[[iPCA_Assertions::DRUG_CODE,now]]
                                                              >>
 EventPort Drug_Library_Thread.i::no_drug_found [95] << NDF(DLS()) >>
+InPort Drug_Library_Thread.i::load_drug_library [79] << I[[load_drug_library::itm::value,now]] =
+                                                            I[[iPCA_Assertions::DRUG_LIBRARY,now]]
+                                                            >>
+InPort Drug_Library_Thread.i::get_drug_record [84] << I[[get_drug_record::itm::value,now]] =
+                                                          I[[iPCA_Assertions::DRUG_CODE,now]] >>
 Assume Drug_Library_Thread.i [146] << DLL() implies
                                           (forall j~Nat are
                                           I[[Drug_Library_Thread::dl::records::code,now]]#(j) =
@@ -15,12 +20,6 @@ Assume Drug_Library_Thread.i [152] << NDF(DLS()) implies
                                           I[[iPCA_Assertions::DRUG_NOT_IN_LIBRARY,now]] = true >>
 Assume Drug_Library_Thread.i [159] << 0 <= I[[Drug_Library_Thread::dc,now]] >>
 Assume Drug_Library_Thread.i [161] << 0 <= I[[Drug_Library_Thread::k,now]] >>
-Assume Drug_Library_Thread.i [79] << load_drug_library@now
-                                         implies (I[[load_drug_library::itm::value,now]] =
-                                         I[[iPCA_Assertions::DRUG_LIBRARY,now]]) >>
-Assume Drug_Library_Thread.i [84] << get_drug_record@now
-                                         implies (I[[get_drug_record::itm::value,now]] =
-                                         I[[iPCA_Assertions::DRUG_CODE,now]]) >>
 Assume Drug_Library_Thread.i [105] << I[[iPCA_Properties::Drug_Library_Size,now]] = 500 >>
 
 -- Drug_Library_Thread.i: <<M(wait)>> -> <<I>> from invariant I when complete state wait has
@@ -64,15 +63,19 @@ P [186] << (not (exists v~Item that
                                                       >>
 S [203] accept AadlEvent via load_drug_library
 Q [204] << not (exists v~Item that
-                  v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
+                  v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now
+                      and I[[load_drug_library::itm::value,now]] =
+                      I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
 
 -- Drug_Library_Thread.i: <<Q1>> S2 <<Q>> in sequential composition for dlt1
 Theorem Drug_Library_Thread.i::dlt1.2
 From: Drug_Library_Thread.i::dlt1
 By: reduce succession
 P [204] << not (exists v~Item that
-                  v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now >>
-S [207] assign dl := load_drug_library.itm.value
+                  v in I[[Drug_Library_Thread::dl,now]]) and load_drug_library@now
+                      and I[[load_drug_library::itm::value,now]] =
+                      I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
+S [208] assign dl := load_drug_library.itm.value
 Q [189] << DLL() >>
 
 -- Drug_Library_Thread.i: <<P>> S1 <<Q1>> in sequential composition for dlt2
@@ -90,15 +93,17 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [217] accept AadlEvent via load_drug_library
-Q [218] << DLL() and load_drug_library@now >>
+S [218] accept AadlEvent via load_drug_library
+Q [219] << DLL() and load_drug_library@now and I[[load_drug_library::itm::value,now]] =
+               I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
 
 -- Drug_Library_Thread.i: <<Q1>> S2 <<Q>> in sequential composition for dlt2
 Theorem Drug_Library_Thread.i::dlt2.2
 From: Drug_Library_Thread.i::dlt2
 By: reduce succession
-P [218] << DLL() and load_drug_library@now >>
-S [219] assign dl := load_drug_library.itm.value
+P [219] << DLL() and load_drug_library@now and I[[load_drug_library::itm::value,now]] =
+               I[[iPCA_Assertions::DRUG_LIBRARY,now]] >>
+S [221] assign dl := load_drug_library.itm.value
 Q [189] << DLL() >>
 
 -- Drug_Library_Thread.i: <<P>> S1 <<Q1 and P2>> in sequential composition for dlt3
@@ -115,26 +120,28 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [229] accept AadlEvent via get_drug_record
-Q [230] << (DLL() and get_drug_record@now)
+S [231] accept AadlEvent via get_drug_record
+Q [232] << (DLL() and get_drug_record@now and I[[get_drug_record::itm::value,now]] =
+               I[[iPCA_Assertions::DRUG_CODE,now]])
            and DLL() >>
 
 -- Drug_Library_Thread.i: <<Q1 and P2>> S2 <<Q2>> in sequential composition for dlt3
 Theorem Drug_Library_Thread.i::dlt3.2
 From: Drug_Library_Thread.i::dlt3
 By: reduce succession
-P [230] << (DLL() and get_drug_record@now)
+P [232] << (DLL() and get_drug_record@now and I[[get_drug_record::itm::value,now]] =
+               I[[iPCA_Assertions::DRUG_CODE,now]])
            and DLL() >>
-S [232] assign dc := get_drug_record.itm.value
-Q [234] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [235] assign dc := get_drug_record.itm.value
+Q [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
 
 -- Drug_Library_Thread.i: <<Q2>> S3 <<Q3>> in sequential composition for dlt3
 Theorem Drug_Library_Thread.i::dlt3.3
 From: Drug_Library_Thread.i::dlt3
 By: reduce succession
-P [234] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
-S [236] assign k := 0
-Q [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL() >>
+S [239] assign k := 0
+Q [240] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and I[[Drug_Library_Thread::k,now]] = 0 >>
 
 -- Drug_Library_Thread.i: <<I and not W>> -> <<Q>> for while (WhileLoop) in dlt3.4
@@ -144,45 +151,45 @@ Q [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]
 Theorem Drug_Library_Thread.i::dlt3.4.1
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [237] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
+P [240] << I[[Drug_Library_Thread::dc,now]] = I[[iPCA_Assertions::DRUG_CODE,now]] and DLL()
                and I[[Drug_Library_Thread::k,now]] = 0 >>
-S [241] ->
-Q [243] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+S [244] ->
+Q [246] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
 
 -- Drug_Library_Thread.i: <<Pb>> S <<J>> for while (WhileLoop) in dlt3.4
 Theorem Drug_Library_Thread.i::dlt3.4.2
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [243] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [246] << (INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
            and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)) >>
-S [251] assign k := k + 1
-Q [243] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+S [254] assign k := k + 1
+Q [246] << INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) >>
 
 -- Drug_Library_Thread.i: <<Pb and V = V0>> S <<V < V0>> (Variant) for while (WhileLoop) in dlt3.4
 Theorem Drug_Library_Thread.i::dlt3.4.3
 From: Drug_Library_Thread.i::dlt3.4
 By: reduce while
-P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [246] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1))) and (500 - I[[Drug_Library_Thread::k,now]] > 0)))
            and ((valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat(I[[Drug_Library_Thread::k,now]])) = V0) >>
-S [251] assign k := k + 1
-Q [248] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
+S [254] assign k := k + 1
+Q [251] << (valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
                valNat(I[[Drug_Library_Thread::k,now]])) < V0 >>
 
 -- Drug_Library_Thread.i: <<P>> S1 <<Q1>> in sequential composition for dlt3.5.1
 Theorem Drug_Library_Thread.i::dlt3.5.1.1
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [246] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -190,32 +197,32 @@ P [243] << ((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            and
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]]) >>
-S [256] assign dr := dl.records#(k + 1)
-Q [257] << DLL() and DRUG_RECORD_HAS_CODE() >>
+S [259] assign dr := dl.records#(k + 1)
+Q [260] << DLL() and DRUG_RECORD_HAS_CODE() >>
 
 -- Drug_Library_Thread.i: <<Q1>> S2 <<Q2>> in sequential composition for dlt3.5.1
 Theorem Drug_Library_Thread.i::dlt3.5.1.2
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [257] << DLL() and DRUG_RECORD_HAS_CODE() >>
-S [258] assign the_drug_record.itm.value := dr
-Q [259] << DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [260] << DLL() and DRUG_RECORD_HAS_CODE() >>
+S [261] assign the_drug_record.itm.value := dr
+Q [262] << DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- Drug_Library_Thread.i: <<Q2>> S3 <<Q>> in sequential composition for dlt3.5.1
 Theorem Drug_Library_Thread.i::dlt3.5.1.3
 From: Drug_Library_Thread.i::dlt3.5.1
 By: reduce succession
-P [259] << DLL() and I[[the_drug_record::itm::value::code,now]] =
+P [262] << DLL() and I[[the_drug_record::itm::value::code,now]] =
                I[[iPCA_Assertions::DRUG_CODE,now]] >>
-S [262] send the_drug_record.itm via the_drug_record
+S [265] send the_drug_record.itm via the_drug_record
 Q [189] << DLL() >>
 
 -- Drug_Library_Thread.i: <<P and B>> -> <<P1>> for if in dlt3.5.2
 Theorem Drug_Library_Thread.i::dlt3.5.2.1
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [246] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -225,24 +232,24 @@ P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (500 - I[[Drug_Library_Thread::k,now]] <= 0) >>
-S [265] ->
-Q [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+S [268] ->
+Q [269] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
 
 -- Drug_Library_Thread.i: <<P and B>> S <<Q>> for if in dlt3.5.2
 Theorem Drug_Library_Thread.i::dlt3.5.2.2
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [266] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
+P [269] << INVW() and valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) =
                valNat(I[[Drug_Library_Thread::k,now]]) >>
-S [265] send new AadlEvent() via no_drug_found
-Q [269] << DLL() >>
+S [268] send new AadlEvent() via no_drug_found
+Q [272] << DLL() >>
 
 -- Drug_Library_Thread.i: <<P and not B>> -> <<Q>> for if (IfThen) in dlt3.5.2
 Theorem Drug_Library_Thread.i::dlt3.5.2.3
 From: Drug_Library_Thread.i::dlt3.5.2
 By: reduce if
-P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
+P [246] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
                valNat(I[[iPCA_Properties::Drug_Library_Size,now]]))
                and (not ((not (I[[Drug_Library_Thread::dc,now]] =
             I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
@@ -252,7 +259,7 @@ P [243] << (((INVW() and valNat(I[[Drug_Library_Thread::k,now]]) <=
            (I[[Drug_Library_Thread::dl::records::code,now]]#(valNat(I[[Drug_Library_Thread::k,now]])
                + 1) = I[[Drug_Library_Thread::dc,now]])))
            and (not (500 - I[[Drug_Library_Thread::k,now]] <= 0)) >>
-S [263] ->
+S [266] ->
 Q [189] << DLL() >>
 
 -- Drug_Library_Thread.i: <<P>> S1 <<Q1>> in sequential composition for dlt4
@@ -269,8 +276,8 @@ P [189] << DLL()
                                   v in I[[get_drug_record::incomingBuffer::elements,u]]))
                                       or (quit@u and (exists v~Item that
                                             v in I[[quit::incomingBuffer::elements,u]])))) >>
-S [280] accept AadlEvent via quit
-Q [281] << DLL() and quit@now >>
+S [283] accept AadlEvent via quit
+Q [284] << DLL() and quit@now >>
 
 -- Drug_Library_Thread.i: <<Q1>> -> <<Q>> in sequential composition for dlt4
 --   trivially true:  Q is true
@@ -304,7 +311,7 @@ Q [281] << DLL() and quit@now >>
 [84] << get_drug_recordValue : := I[[iPCA_Assertions::DRUG_CODE,now]] >>
 
 -- V:  on Drug_Library_Thread.i::Drug_Library_Thread_States::dlt3::effect::body, bound
-[248] << V : := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
+[251] << V : := valNat(I[[iPCA_Properties::Drug_Library_Size,now]]) -
              valNat(I[[Drug_Library_Thread::k,now]]) >>
 
 -- DLS:  on iPCA_Assertions, for Drug_Library_Thread.i, value

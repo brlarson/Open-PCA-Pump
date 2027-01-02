@@ -2333,7 +2333,8 @@ package PCAVerification {
         * The network's duration goes to the same port of Rate_Controller as the control panel's.
         * Proved:  the bolus lasts the duration last chosen before it, if within its limits
         * (R4.3.0(5), (6)), as for R4.3.0(1).  A duration that comes while the pump infuses at any
-        * but the basal rate, or is stopped, is not heard.  Not proved:  that the duration set at
+        * but the basal rate, or is stopped, is not heard:  that of a clinician's bolus must not be
+        * changed during the bolus (decided 2027-01-02), and is not.  Not proved:  that the duration set at
         * the console is the one that arrives (the port has no assertion to carry it). */
       @VerificationMethod {
         kind = (VerificationMethodKind::analyze, VerificationMethodKind::test);
@@ -2342,6 +2343,7 @@ package PCAVerification {
       attribute :>> actualValue : Boolean;
       constraint :>> criterion : ObservedCriterion;
       attribute :>> proof = ("PCA.PCA_correct",
+          "VolumeDelivered.duration_fixed",
           "VolumeDelivered.lasts_its_duration",
           "VolumeDelivered.a_bolus");
       attribute :>> po = ("PO/PCA_0.po Rate_Controller.i::choose_duration",

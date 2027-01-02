@@ -19,6 +19,7 @@ between them:
 
 - `inside`:  between them the pump is in `PumpCCBRate` or `ButtonDuringSquare`, a patient's bolus, and
   nowhere else;
+- `duration_fixed`:  its duration is not changed during it, whatever is chosen meanwhile, and however it ends;
 - `lasts_its_duration`:  the time it spends in `PumpCCBRate` is the duration chosen, however often it is
   interrupted;
 - `delivers_vtbi`:  so what it infuses there, above the basal rate, is `vtbi`, if `vtbi` over the
@@ -138,6 +139,40 @@ theorem steps_between (hj : j < n) (hend : r.step j = Trans.square_delivered)
   have h' := inside hj hend hno (k + 1) (by omega) (by omega)
   constructor <;> intro h <;> rw [h] at hs <;> rw [← ht] at h' ⊢ <;>
     generalize r.step k = τ at hs h' ⊢ <;> cases τ <;> simp_all [machine, source, target]
+
+/-- A clinician's bolus is going on:  it is being infused, or a patient's during it. -/
+def InBolus (s : State) : Prop := s = State.PumpCCBRate ∨ s = State.ButtonDuringSquare
+
+/-- **No duration is taken during a clinician's bolus**, neither one chosen (`choose_duration`) nor a
+prescription's (`pbrok`), the two transitions that assign `square_duration`. -/
+theorem none_taken {k : ℕ} (hk : k < n) (h : InBolus (r.state k)) :
+    r.step k ≠ Trans.choose_duration ∧ r.step k ≠ Trans.pbrok := by
+  have hs := r.source_step k hk
+  constructor <;> intro e' <;> rw [e'] at hs <;> rcases h with h | h <;> rw [h] at hs <;> cases hs
+
+/-- **The duration of a clinician's bolus is not changed during the bolus**, from its start until it ends,
+however it ends:  in every state of it, and when it is left, it is what it was when the bolus started.
+Assumed, as the model's assignments have it:  a variable keeps its value in a state (`waits`), and through a
+transition that does not assign it (`kept`). -/
+theorem duration_fixed
+    (waits : ∀ k < n, val e e.square_duration (birth (r.perf k)) =
+      val e e.square_duration (birth (r.stateOcc k)))
+    (kept : ∀ k, k + 1 < n → r.step k ≠ Trans.choose_duration → r.step k ≠ Trans.pbrok →
+      val e e.square_duration (birth (r.stateOcc (k + 1))) = val e e.square_duration (birth (r.perf k)))
+    (hi : r.step i = Trans.square_bolus) {k : ℕ} (hik : i < k) (hk : k < n)
+    (hin : ∀ m, i < m → m ≤ k → InBolus (r.state m)) :
+    val e e.square_duration (birth (r.stateOcc k)) = val e e.square_duration (birth (r.perf i)) ∧
+      val e e.square_duration (birth (r.perf k)) = val e e.square_duration (birth (r.perf i)) := by
+  induction k, hik using Nat.le_induction with
+  | base =>
+    have h := kept i hk (fun h => by cases hi.symm.trans h) (fun h => by cases hi.symm.trans h)
+    exact ⟨h, (waits _ hk).trans h⟩
+  | succ k hik ih =>
+    have hik : i < k := hik
+    have h1 := (ih (by omega) fun m a b => hin m a (by omega)).2
+    obtain ⟨a, b⟩ := none_taken (by omega) (hin k hik (by omega))
+    have h := (kept k hk a b).trans h1
+    exact ⟨h, (waits _ hk).trans h⟩
 
 /-- The time spent in `PumpCCBRate` after the bolus starts and before the `k`th transition. -/
 noncomputable def infusing (r : Run (machine e) n) (i k : ℕ) : ℝ :=

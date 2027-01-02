@@ -90,6 +90,9 @@ package PCARequirements {
    *   - a clinician's bolus whose duration is outside its limits (R4.3.0(5), (6)):  nothing says
    *     what the pump does.  Decided (2026-12-29):  it is refused, basal infusion goes on, and the
    *     control panel says so;
+   *   - nor what it does with a duration chosen during a clinician's bolus (R4.3.0(1), R5.7.0(3)).
+   *     Decided (2027-01-02):  the duration must not be changed during the bolus, and the clinician
+   *     is not told;
    *   - alert-stop-start sequence (R5.5.0(18), EC23) stops infusion;  the alarm table's pump rate
    *     for it was KVO, and is off here (2026-12-29);  low-reservoir warning's is KVO, EC20.3's was
    *     basal.  Decided (2026-12-29):  KVO, which EC20 now says;  EC7 requires infusion halted,

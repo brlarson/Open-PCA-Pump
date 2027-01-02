@@ -323,9 +323,9 @@ package iPCA_Operation_Threads {
      *   - the clinician's bolus ends when it has been infused for its duration (2026-12-29):
      *     square_remaining is what is left of it on entering PumpCCBRate, Elapsed(...) its end, and
      *     pb_square, which suspends it for a patient's bolus, takes off the time since tla.  The
-     *     annex's timeout (cp_clinician_request_bolus) square_duration counted the patient's bolus
-     *     too, cutting the clinician's short, and was never seen, so the bolus never ended, if it
-     *     fell within the patient's.  VolumeDelivered.lean proves the volume is the vtbi.
+     *     annex's timeout (cp_clinician_request_bolus) square_duration counted the patient's bolus too, cutting
+     *     the clinician's short, and was never seen, so the bolus never ended, if it fell within the patient's.
+     *     Its volume is the vtbi, and its duration must not be changed during it (2027-01-02;  VolumeDelivered.lean).
      *   - an alarm's KVO rate commanded while stopped (alarm_kvo_WaitForStart) leaves the pump
      *     stopped, and 'start' does not resume;  and an alarm is heard while priming, which it
      *     stops, and at an alarm's KVO rate (alarm_halt_PumpKVORate_<p>;  2026-12-29).  A KVO rate
@@ -472,7 +472,7 @@ package iPCA_Operation_Threads {
       doc /* square bolus request from control panel */
     }
     port cp_bolus_duration : Physical_Types::'~MinuteEventPort' {
-      doc /* set square bolus time from control panel */
+      doc /* set square bolus time from control panel;  not heard during a clinician's bolus (2027-01-02) */
     }
     port bolus_refused : EventPort {
       doc /* a clinician's bolus refused, its duration outside the limits:  to the control panel
